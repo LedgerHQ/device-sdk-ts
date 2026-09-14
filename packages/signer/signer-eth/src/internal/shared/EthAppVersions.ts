@@ -27,3 +27,10 @@ export const MIN_ETH_APP_VERSION_FOR_WEB3_CHECKS = "1.15.0";
  * join identifier instead of the device asset slot returned by PROVIDE_ERC20_TOKEN_INFORMATION.
  */
 export const MIN_ETH_APP_VERSION_FOR_EIP712_JOIN_ID = "1.23.0";
+
+/**
+ * Minimum Ethereum app version that supports the EIP-712 V2 protocol (EIP712_SCHEMA +
+ * EIP712_VALUES + a bare SIGN). The app configuration carries no capability flag for it,
+ * so the version is the only signal available.
+ */
+export const MIN_ETH_APP_VERSION_FOR_EIP712_V2 = "1.24.0";
