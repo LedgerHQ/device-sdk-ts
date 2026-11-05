@@ -1,11 +1,10 @@
 import {
   DeviceModelId,
+  getLogger,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { Eip712V2DescriptorDataSource } from "@/modules/ethereum/typed-data-v2/data/Eip712V2DescriptorDataSource";
 import { typedDataV2Types } from "@/modules/ethereum/typed-data-v2/di/typedDataV2Types";
 import { ContextLoader } from "@/shared/domain/ContextLoader";
@@ -33,16 +32,12 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class Eip712V2ContextLoader
   implements ContextLoader<Eip712V2ContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("ContextModule", "Eip712V2ContextLoader");
 
   constructor(
     @inject(typedDataV2Types.Eip712V2DescriptorDataSource)
     private readonly dataSource: Eip712V2DescriptorDataSource,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("Eip712V2ContextLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

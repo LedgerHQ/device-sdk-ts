@@ -1,7 +1,4 @@
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { array, Codec, optional, string } from "purify-ts";
 
@@ -52,7 +49,10 @@ const solanaTokenInfoInputCodec = Codec.interface({
 export class TokenInfoContextLoader
   implements ContextLoader<SolanaTokenInfoContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "TokenInfoContextLoader",
+  );
 
   constructor(
     @inject(tokenInfoTypes.TokenInfoDataSource)
@@ -61,11 +61,7 @@ export class TokenInfoContextLoader
     private readonly config: ContextModuleServiceConfig,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("TokenInfoContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

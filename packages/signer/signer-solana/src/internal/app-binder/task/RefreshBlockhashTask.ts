@@ -1,4 +1,4 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 
 import { BlockhashService } from "@internal/app-binder/services/BlockhashService";
 
@@ -9,7 +9,6 @@ export type RefreshBlockhashTaskArgs = {
   /** The input transaction already holds signatures (see `BlockhashService.getRefreshBlocker`). */
   readonly hasSignatures?: boolean;
   readonly blockhashService?: BlockhashService;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 /**
@@ -21,11 +20,10 @@ export type RefreshBlockhashTaskArgs = {
  * resolves to the bytes to sign (patched on success, original otherwise).
  */
 export class RefreshBlockhashTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("SignerSolana", "RefreshBlockhashTask");
   private readonly blockhashService: BlockhashService;
 
   constructor(private readonly args: RefreshBlockhashTaskArgs) {
-    this.logger = args.loggerFactory("RefreshBlockhashTask");
     this.blockhashService = args.blockhashService ?? new BlockhashService();
   }
 

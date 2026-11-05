@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { configTypes } from "@/config/di/configTypes";
@@ -37,7 +37,7 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class LifiContextLoader
   implements ContextLoader<SolanaTransactionContext>
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "LifiContextLoader");
 
   constructor(
     @inject(lifiTypes.LifiDataSource)
@@ -46,11 +46,7 @@ export class LifiContextLoader
     private readonly config: ContextModuleServiceConfig,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("LifiContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

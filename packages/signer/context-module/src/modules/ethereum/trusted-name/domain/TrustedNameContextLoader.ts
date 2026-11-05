@@ -1,11 +1,10 @@
 import {
   DeviceModelId,
+  getLogger,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { TrustedNameDataSource } from "@/modules/ethereum/trusted-name/data/TrustedNameDataSource";
 import { trustedNameTypes } from "@/modules/ethereum/trusted-name/di/trustedNameTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
@@ -30,18 +29,14 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class TrustedNameContextLoader
   implements ContextLoader<TrustedNameContextInput>
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "TrustedNameContextLoader");
 
   constructor(
     @inject(trustedNameTypes.TrustedNameDataSource)
     private _dataSource: TrustedNameDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("TrustedNameContextLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

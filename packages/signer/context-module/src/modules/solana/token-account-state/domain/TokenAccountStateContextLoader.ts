@@ -1,11 +1,7 @@
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { array, Codec, string } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
 import { type PkiCertificateLoader } from "@/modules/multichain/pki/domain/PkiCertificateLoader";
 import { type SolanaTokenAccountStatePayload } from "@/modules/solana/model/SolanaPayloads";
@@ -51,18 +47,17 @@ const solanaTokenAccountStateInputCodec = Codec.interface({
 export class TokenAccountStateContextLoader
   implements ContextLoader<SolanaTokenAccountStateContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "TokenAccountStateContextLoader",
+  );
 
   constructor(
     @inject(tokenAccountStateTypes.TokenAccountStateDataSource)
     private readonly dataSource: TokenAccountStateDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("TokenAccountStateContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

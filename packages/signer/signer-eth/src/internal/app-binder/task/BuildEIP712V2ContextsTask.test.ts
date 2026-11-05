@@ -89,21 +89,12 @@ describe("BuildEIP712V2ContextsTask", () => {
     getContexts: vi.fn(),
     getFieldContext: vi.fn(),
   };
-  const loggerFactory = () => ({
-    debug: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    subscribers: [],
-  });
-
   const run = (data: TypedData = PERMIT_SINGLE) =>
     new BuildEIP712V2ContextsTask(api as unknown as InternalApi, {
       contextModule: contextModule as unknown as ContextModule,
       data,
       parser: new DefaultTypedDataParserService(),
       deviceModelId: DeviceModelId.FLEX,
-      loggerFactory,
     }).run();
 
   beforeEach(() => {

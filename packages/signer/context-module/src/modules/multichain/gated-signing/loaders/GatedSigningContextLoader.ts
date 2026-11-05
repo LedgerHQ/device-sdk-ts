@@ -1,12 +1,11 @@
 import {
   DeviceModelId,
+  getLogger,
   HexaString,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { ProxyDataSource } from "@/modules/ethereum/proxy/data/ProxyDataSource";
 import { proxyTypes } from "@/modules/ethereum/proxy/di/proxyTypes";
 import { type GatedDescriptorDataSource } from "@/modules/multichain/gated-signing/data/GatedDescriptorDataSource";
@@ -41,7 +40,10 @@ function normalizeAddress(address: string): HexaString {
 export class GatedSigningContextLoader
   implements ContextLoader<GatedSigningContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "GatedSigningContextLoader",
+  );
 
   constructor(
     @inject(gatedSigningTypes.GatedDescriptorDataSource)
@@ -50,11 +52,7 @@ export class GatedSigningContextLoader
     private readonly _certificateLoader: PkiCertificateLoader,
     @inject(proxyTypes.ProxyDataSource)
     private readonly _proxyDataSource: ProxyDataSource,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("GatedSigningContextLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

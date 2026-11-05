@@ -1,12 +1,11 @@
 import {
   DeviceModelId,
+  getLogger,
   HexaString,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { TokenDataSource } from "@/modules/ethereum/token/data/TokenDataSource";
 import { tokenTypes } from "@/modules/ethereum/token/di/tokenTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
@@ -43,19 +42,16 @@ export type TokenContextInput = {
 export class TokenContextLoader implements ContextLoader<TokenContextInput> {
   private _dataSource: TokenDataSource;
   private _certificateLoader: PkiCertificateLoader;
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "TokenContextLoader");
 
   constructor(
     @inject(tokenTypes.TokenDataSource)
     dataSource: TokenDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._dataSource = dataSource;
     this._certificateLoader = certificateLoader;
-    this.logger = loggerFactory("TokenContextLoader");
   }
 
   canHandle(

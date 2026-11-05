@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 
-import { type LoggerPublisherService } from "@api/types";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 
 export interface RefresherController {
   start(): void;
@@ -9,14 +9,9 @@ export interface RefresherController {
 
 export class RefresherService {
   private readonly _refresherBlockers = new Set<string>();
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("refresher-service");
 
-  constructor(
-    loggerModuleFactory: (tag: string) => LoggerPublisherService,
-    private readonly _refresher: RefresherController,
-  ) {
-    this._logger = loggerModuleFactory("refresher-service");
-  }
+  constructor(private readonly _refresher: RefresherController) {}
 
   public disableRefresher(id: string): () => void {
     const uniqueId = `${id}-${uuidv4()}`;

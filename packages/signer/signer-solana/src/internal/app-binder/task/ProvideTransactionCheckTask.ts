@@ -5,9 +5,9 @@ import {
   SolanaTransactionScanChainId,
 } from "@ledgerhq/context-module";
 import {
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { GetChallengeCommand } from "@internal/app-binder/command/GetChallengeCommand";
@@ -22,7 +22,6 @@ export type ProvideTransactionCheckTaskArgs = {
   readonly derivationPath: string;
   readonly transactionBytes: Uint8Array;
   readonly contextModule: ContextModule;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
   readonly serializedTransactionForTransactionCheck?: Uint8Array;
   readonly transactionSerializer?: SolanaTransactionSerializer;
 };
@@ -33,14 +32,16 @@ export type ProvideTransactionCheckTaskArgs = {
  * is logged and skipped so signing still proceeds.
  */
 export class ProvideTransactionCheckTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "SignerSolana",
+    "ProvideTransactionCheckTask",
+  );
   private readonly transactionSerializer: SolanaTransactionSerializer;
 
   constructor(
     private readonly api: InternalApi,
     private readonly args: ProvideTransactionCheckTaskArgs,
   ) {
-    this.logger = args.loggerFactory("ProvideTransactionCheckTask");
     this.transactionSerializer =
       args.transactionSerializer ?? new DefaultSolanaTransactionSerializer();
   }

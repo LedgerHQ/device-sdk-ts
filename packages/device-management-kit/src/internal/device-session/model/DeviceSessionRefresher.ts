@@ -10,6 +10,7 @@ import {
 } from "rxjs";
 
 import { DeviceModelId } from "@api/device/DeviceModel";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { type TransportConnectedDevice } from "@api/transport/model/TransportConnectedDevice";
 import { type LoggerPublisherService } from "@api/types";
 import {
@@ -29,17 +30,15 @@ export interface DeviceSessionRefresherOptions {
 export class DeviceSessionRefresher {
   private _refresherSubscription!: Subscription | undefined;
   private _refresherOptions: DeviceSessionRefresherOptions;
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("device-session-refresher");
   private _connectedDeviceID: DeviceModelId;
 
   constructor(
-    loggerModuleFactory: (tag: string) => LoggerPublisherService,
     refresherOptions: DeviceSessionRefresherOptions,
     private _sessionEventDispatcher: DeviceSessionEventDispatcher,
     connectedDevice: TransportConnectedDevice,
   ) {
     this._refresherOptions = refresherOptions;
-    this._logger = loggerModuleFactory("device-session-refresher");
     this._connectedDeviceID = connectedDevice.deviceModel.id;
   }
 

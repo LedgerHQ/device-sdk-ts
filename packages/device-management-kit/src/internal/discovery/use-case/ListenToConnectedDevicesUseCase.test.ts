@@ -1,5 +1,4 @@
 import { type DmkConfig } from "@api/DmkConfig";
-import { type LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
 import { ConnectedDevice } from "@api/transport/model/ConnectedDevice";
 import { connectedDeviceStubBuilder } from "@api/transport/model/TransportConnectedDevice.stub";
 import { DEVICE_SESSION_REFRESHER_DEFAULT_OPTIONS } from "@internal/device-session/data/DeviceSessionRefresherConst";
@@ -8,7 +7,6 @@ import { deviceSessionStubBuilder } from "@internal/device-session/model/DeviceS
 import { DefaultDeviceSessionService } from "@internal/device-session/service/DefaultDeviceSessionService";
 import { type DeviceSessionService } from "@internal/device-session/service/DeviceSessionService";
 import { ListenToConnectedDevicesUseCase } from "@internal/discovery/use-case/ListenToConnectedDevicesUseCase";
-import { DefaultLoggerPublisherService } from "@internal/logger-publisher/service/DefaultLoggerPublisherService";
 import { HttpManagerApiDataSource } from "@internal/manager-api/data/HttpManagerApiDataSource";
 import { DefaultManagerApiService } from "@internal/manager-api/service/DefaultManagerApiService";
 import { type ManagerApiService } from "@internal/manager-api/service/ManagerApiService";
@@ -18,7 +16,6 @@ import { type SecureChannelService } from "@internal/secure-channel/service/Secu
 
 vi.mock("@internal/manager-api/data/HttpManagerApiDataSource");
 
-let logger: LoggerPublisherService;
 let sessionService: DeviceSessionService;
 let managerApi: ManagerApiService;
 let secureChannel: SecureChannelService;
@@ -29,7 +26,6 @@ const buildDeviceSession = (id: string): DeviceSession =>
       id,
       connectedDevice: connectedDeviceStubBuilder({ id: `device-${id}` }),
     },
-    () => logger,
     managerApi,
     secureChannel,
     DEVICE_SESSION_REFRESHER_DEFAULT_OPTIONS,
@@ -43,17 +39,13 @@ const toConnectedDevice = (deviceSession: DeviceSession) =>
 
 describe("ListenToConnectedDevicesUseCase", () => {
   beforeEach(() => {
-    logger = new DefaultLoggerPublisherService(
-      [],
-      "listen-to-connected-devices-use-case",
-    );
     managerApi = new DefaultManagerApiService(
-      new HttpManagerApiDataSource({} as DmkConfig, () => logger),
+      new HttpManagerApiDataSource({} as DmkConfig),
     );
     secureChannel = new DefaultSecureChannelService(
       new DefaultSecureChannelDataSource({} as DmkConfig),
     );
-    sessionService = new DefaultDeviceSessionService(() => logger);
+    sessionService = new DefaultDeviceSessionService();
   });
 
   it("should emit the connected devices when sessions are added or removed", () => {
@@ -62,10 +54,7 @@ describe("ListenToConnectedDevicesUseCase", () => {
     const sessionB = buildDeviceSession("session-b");
     sessionService.addDeviceSession(sessionA);
     const emittedLists: ConnectedDevice[][] = [];
-    const subscription = new ListenToConnectedDevicesUseCase(
-      sessionService,
-      () => logger,
-    )
+    const subscription = new ListenToConnectedDevicesUseCase(sessionService)
       .execute()
       .subscribe((connectedDevices) => emittedLists.push(connectedDevices));
 
@@ -91,10 +80,7 @@ describe("ListenToConnectedDevicesUseCase", () => {
     const emittedLists: ConnectedDevice[][] = [];
 
     // when
-    const subscription = new ListenToConnectedDevicesUseCase(
-      sessionService,
-      () => logger,
-    )
+    const subscription = new ListenToConnectedDevicesUseCase(sessionService)
       .execute()
       .subscribe((connectedDevices) => emittedLists.push(connectedDevices));
 

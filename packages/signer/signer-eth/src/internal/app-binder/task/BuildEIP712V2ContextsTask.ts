@@ -11,9 +11,9 @@ import {
 import {
   bufferToHexaString,
   type DeviceModelId,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { TypedDataEncoder } from "ethers";
 import { Either, Left, Right } from "purify-ts";
@@ -38,7 +38,6 @@ export type BuildEIP712V2ContextsTaskArgs = {
   readonly data: TypedData;
   readonly parser: TypedDataParserService;
   readonly deviceModelId: DeviceModelId;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 type SubcontextCallback = () => Promise<ClearSignContext>;
@@ -67,14 +66,15 @@ type MessageScope = {
  * device refuses ends the whole flow, so a partial description is worse than none.
  */
 export class BuildEIP712V2ContextsTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerEth",
+    "BuildEIP712V2ContextsTask",
+  );
 
   constructor(
     private readonly _api: InternalApi,
     private readonly _args: BuildEIP712V2ContextsTaskArgs,
-  ) {
-    this._logger = _args.loggerFactory("BuildEIP712V2ContextsTask");
-  }
+  ) {}
 
   async run(): Promise<ContextWithSubContexts[]> {
     const { data, parser, contextModule, deviceModelId } = this._args;

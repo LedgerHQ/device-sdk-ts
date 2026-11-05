@@ -1,7 +1,6 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
 import { type PkiCertificateLoader } from "@/modules/multichain/pki/domain/PkiCertificateLoader";
 import { KeyUsage } from "@/modules/multichain/pki/model/KeyUsage";
@@ -22,18 +21,14 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class OwnerInfoContextLoader
   implements ContextLoader<SolanaTransactionContext>
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "OwnerInfoContextLoader");
 
   constructor(
     @inject(ownerInfoTypes.OwnerInfoDataSource)
     private readonly _dataSource: OwnerInfoDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("OwnerInfoContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

@@ -2,7 +2,6 @@ import { type ContextModule } from "@ledgerhq/context-module";
 import {
   type DeviceManagementKit,
   type DeviceSessionId,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { Container } from "inversify";
 
@@ -32,14 +31,6 @@ export const makeContainer = ({
   container
     .bind<ContextModule>(externalTypes.ContextModule)
     .toConstantValue(contextModule);
-
-  container
-    .bind<
-      (tag: string) => LoggerPublisherService
-    >(externalTypes.DmkLoggerFactory)
-    .toConstantValue((tag: string) =>
-      dmk.getLoggerFactory()(["SignerXrp", tag]),
-    );
 
   container.loadSync(
     appBindingModuleFactory(),

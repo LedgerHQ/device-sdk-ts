@@ -50,14 +50,6 @@ const SIGNATURE = {
   s: `0x${"bb".repeat(32)}`,
 };
 
-const loggerFactory = () => ({
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-  subscribers: [],
-});
-
 const CONTEXTS = [
   {
     context: {
@@ -104,7 +96,6 @@ describe("SendEIP712V2Task", () => {
       data: DATA,
       parser: realParser(),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -141,7 +132,6 @@ describe("SendEIP712V2Task", () => {
       } as unknown as TypedData,
       parser: realParser(),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -181,7 +171,6 @@ describe("SendEIP712V2Task", () => {
       } as unknown as TypedData,
       parser: realParser(),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -213,7 +202,6 @@ describe("SendEIP712V2Task", () => {
       data: DATA,
       parser: realParser(),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -238,7 +226,6 @@ describe("SendEIP712V2Task", () => {
       data: DATA,
       parser: realParser(),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -273,7 +260,6 @@ describe("SendEIP712V2Task", () => {
         data: DATA,
         parser: realParser(),
         contexts: CONTEXTS,
-        loggerFactory,
       },
       provideContexts,
     ).run();
@@ -283,7 +269,6 @@ describe("SendEIP712V2Task", () => {
     expect(provideContexts).toHaveBeenCalledWith(api, {
       contexts: CONTEXTS,
       derivationPath: DERIVATION_PATH,
-      loggerFactory,
     });
     expect(order.slice(-3)).toStrictEqual([
       "sendEIP712Values",
@@ -340,7 +325,6 @@ describe("SendEIP712V2Task", () => {
             ],
           },
         ] as ContextWithSubContexts[],
-        loggerFactory,
       },
       provideContexts,
     ).run();
@@ -367,7 +351,6 @@ describe("SendEIP712V2Task", () => {
         data: DATA,
         parser: realParser(),
         contexts: [],
-        loggerFactory,
       },
       provideContexts,
     ).run();
@@ -396,7 +379,6 @@ describe("SendEIP712V2Task", () => {
         data: DATA,
         parser: realParser(),
         contexts: CONTEXTS,
-        loggerFactory,
       },
       provideContexts,
     ).run();
@@ -417,7 +399,6 @@ describe("SendEIP712V2Task", () => {
       data: DATA,
       parser: parserReturning(Left(new Error("unparseable"))),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN
@@ -441,7 +422,6 @@ describe("SendEIP712V2Task", () => {
       data: DATA,
       parser: parserReturning(Right({ ...PARSED, types: {} })),
       contexts: [],
-      loggerFactory,
     }).run();
 
     // THEN

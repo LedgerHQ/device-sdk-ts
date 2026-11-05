@@ -11,9 +11,9 @@ import {
   type CommandResult,
   CommandResultFactory,
   type DeviceModelId,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
   UnknownDeviceExchangeError,
 } from "@ledgerhq/device-management-kit";
 
@@ -62,7 +62,6 @@ export type ProvideGenericClearSignContextTaskArgs = {
   /** Challenge-bound Phase A requirements, fetched (with a fresh challenge each) here. */
   readonly challengeBoundRequirements: ChallengeBoundRequirements;
   readonly contextModule: ContextModule;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
   readonly network?: string;
   readonly normaliser?: SolanaMessageNormaliser;
 };
@@ -83,7 +82,10 @@ export type ProvideGenericClearSignContextTaskResult = {
  * delegated to the shared {@link dispatchProvideContext} registry.
  */
 export class ProvideGenericClearSignContextTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "SignerSolana",
+    "ProvideGenericClearSignContextTask",
+  );
   private readonly deps: ProvideContextDeps;
   private readonly network: string;
 
@@ -91,7 +93,6 @@ export class ProvideGenericClearSignContextTask {
     private readonly api: InternalApi,
     private readonly args: ProvideGenericClearSignContextTaskArgs,
   ) {
-    this.logger = args.loggerFactory("ProvideGenericClearSignContextTask");
     this.network = args.network ?? DEFAULT_NETWORK;
     this.deps = {
       api,
@@ -669,7 +670,6 @@ export class ProvideGenericClearSignContextTask {
           isFirstChunk: !chunkArgs.extend,
           hasMore: chunkArgs.more,
         }),
-      loggerFactory: this.args.loggerFactory,
     }).run();
 
     if (!isSuccessCommandResult(result)) {

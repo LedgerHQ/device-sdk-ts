@@ -7,7 +7,7 @@ import {
   type DeviceModelDataSource,
   type DmkError,
   GeneralDmkError,
-  type LoggerPublisherService,
+  getLogger,
   OpeningConnectionError,
   type Transport,
   TransportConnectedDevice,
@@ -50,7 +50,7 @@ type DeviceRegistryEntry = {
 };
 
 export class WebBleTransport implements Transport {
-  private _logger: LoggerPublisherService;
+  private _logger = getLogger("WebBleTransport");
 
   private _connectionStateMachinesByDeviceId = new Map<
     string,
@@ -63,12 +63,9 @@ export class WebBleTransport implements Transport {
 
   constructor(
     private readonly _deviceModelDataSource: DeviceModelDataSource,
-    private loggerFactory: (tag: string) => LoggerPublisherService,
     private readonly _apduSenderFactory: ApduSenderServiceFactory,
     private readonly _apduReceiverFactory: ApduReceiverServiceFactory,
-  ) {
-    this._logger = loggerFactory("WebBleTransportRnStyle");
-  }
+  ) {}
 
   isSupported(): boolean {
     return typeof navigator !== "undefined" && !!navigator.bluetooth;
@@ -166,15 +163,12 @@ export class WebBleTransport implements Transport {
         ledgerServiceInfo,
       );
 
-      const apduSender = new WebBleApduSender(
-        {
-          writeCharacteristic: gattWriteCharacteristic,
-          notifyCharacteristic: gattNotifyCharacteristic,
-          apduSenderFactory: this._apduSenderFactory,
-          apduReceiverFactory: this._apduReceiverFactory,
-        },
-        this.loggerFactory,
-      );
+      const apduSender = new WebBleApduSender({
+        writeCharacteristic: gattWriteCharacteristic,
+        notifyCharacteristic: gattNotifyCharacteristic,
+        apduSenderFactory: this._apduSenderFactory,
+        apduReceiverFactory: this._apduReceiverFactory,
+      });
 
       const connectionStateMachine =
         new DeviceConnectionStateMachine<WebBleApduSenderDependencies>({
@@ -630,13 +624,11 @@ export class WebBleTransport implements Transport {
 
 export const webBleTransportFactory: TransportFactory = ({
   deviceModelDataSource,
-  loggerServiceFactory,
   apduSenderServiceFactory,
   apduReceiverServiceFactory,
 }) =>
   new WebBleTransport(
     deviceModelDataSource,
-    loggerServiceFactory,
     apduSenderServiceFactory,
     apduReceiverServiceFactory,
   );

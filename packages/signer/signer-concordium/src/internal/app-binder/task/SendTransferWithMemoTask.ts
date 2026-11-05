@@ -2,10 +2,10 @@ import {
   APDU_MAX_PAYLOAD,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type Signature } from "@api/model/Signature";
@@ -35,10 +35,14 @@ type SendTransferWithMemoTaskArgs = {
 };
 
 export class SendTransferWithMemoTask {
+  private readonly logger = getLogger(
+    "SignerConcordium",
+    "SendTransferWithMemoTask",
+  );
+
   constructor(
     private readonly api: InternalApi,
     private readonly args: SendTransferWithMemoTaskArgs,
-    private readonly logger: LoggerPublisherService,
   ) {}
 
   async run(): Promise<

@@ -1,6 +1,6 @@
 import {
   type DmkNetworkClient,
-  type LoggerPublisherService,
+  getLogger,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { type Either, Left, Right } from "purify-ts";
@@ -17,18 +17,18 @@ import { type SignReporterDatasource } from "./SignReporterDatasource";
 @injectable()
 export class HttpSignReporterDatasource implements SignReporterDatasource {
   private readonly http: DmkNetworkClient;
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "HttpSignReporterDatasource",
+  );
 
   constructor(
     @inject(configTypes.Config)
     private readonly config: ContextModuleServiceConfig,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(networkTypes.NetworkClient)
     networkClient?: DmkNetworkClient,
   ) {
     this.http = networkClient ?? networkClientFactory(config);
-    this.logger = loggerFactory("HttpSignReporterDatasource");
   }
 
   async report(params: SignReportParams): Promise<Either<Error, void>> {

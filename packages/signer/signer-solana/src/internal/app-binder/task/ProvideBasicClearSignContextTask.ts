@@ -5,9 +5,9 @@ import {
   type SolanaContext,
 } from "@ledgerhq/context-module";
 import {
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type TokenAccountOwners } from "@api/app-binder/TokenAccountOwners";
@@ -22,18 +22,19 @@ import { type BasicClearSignContext } from "./BuildBasicClearSignContextTask";
 
 export type ProvideBasicClearSignContextTaskArgs = BasicClearSignContext & {
   readonly transactionBytes: Uint8Array;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
   readonly normaliser?: SolanaMessageNormaliser;
 };
 
 export class ProvideBasicClearSignContextTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerSolana",
+    "ProvideBasicClearSignContextTask",
+  );
   private readonly _deps: ProvideContextDeps;
   constructor(
     api: InternalApi,
     private readonly args: ProvideBasicClearSignContextTaskArgs,
   ) {
-    this._logger = args.loggerFactory("ProvideBasicClearSignContextTask");
     this._deps = {
       api,
       logger: this._logger,

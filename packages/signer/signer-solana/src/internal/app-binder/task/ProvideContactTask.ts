@@ -3,9 +3,9 @@ import {
   type SendProvideContactPayloadArgs,
 } from "@ledgerhq/device-contacts-kit";
 import {
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type TokenAccountOwners } from "@api/app-binder/TokenAccountOwners";
@@ -36,7 +36,6 @@ export type ProvideContactTaskArgs = {
   readonly addressBook: SolanaAddressBook;
   readonly messageBytes: Uint8Array;
   readonly match: ContactMatch;
-  readonly logger?: LoggerPublisherService;
 };
 
 /**
@@ -50,13 +49,15 @@ export type ProvideContactTaskArgs = {
  * @returns whether a contact was sent to the device, accepted or not.
  */
 export class ProvideContactTask {
+  private readonly logger = getLogger("SignerSolana", "ProvideContactTask");
+
   constructor(
     private readonly api: InternalApi,
     private readonly args: ProvideContactTaskArgs,
   ) {}
 
   async run(): Promise<boolean> {
-    const { addressBook, messageBytes, logger } = this.args;
+    const { addressBook, messageBytes } = this.args;
     if (addressBook.contactGroups.length === 0) return false;
 
     const recipient = await extractTransferRecipient(messageBytes);
@@ -67,10 +68,9 @@ export class ProvideContactTask {
 
     const result = await sendProvideContactPayload(this.api, {
       payload,
-      logger,
     } satisfies SendProvideContactPayloadArgs);
     if (!isSuccessCommandResult(result)) {
-      logger?.warn("[run] Contact rejected, signing without it", {
+      this.logger.warn("[run] Contact rejected, signing without it", {
         data: { error: result.error },
       });
     }

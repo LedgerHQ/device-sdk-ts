@@ -5,10 +5,10 @@ import {
 import {
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   LoadCertificateCommand,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { ProvideEnumCommand } from "@internal/app-binder/command/ProvideEnumCommand";
@@ -46,7 +46,6 @@ export type ProvideContextTaskArgs = {
   /**
    * Logger factory for creating loggers with custom tags.
    */
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type ProvideContextTaskResult = CommandResult<unknown, EthErrorCodes>;
@@ -55,7 +54,7 @@ export type ProvideContextTaskResult = CommandResult<unknown, EthErrorCodes>;
  * This task is responsible for providing a single context to the device.
  */
 export class ProvideContextTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerEth", "ProvideContextTask");
 
   constructor(
     private _api: InternalApi,
@@ -64,9 +63,7 @@ export class ProvideContextTask {
       api: InternalApi,
       args: SendPayloadInChunksTaskArgs<unknown>,
     ) => new SendPayloadInChunksTask(api, args),
-  ) {
-    this._logger = _args.loggerFactory("ProvideContextTask");
-  }
+  ) {}
 
   async run(): Promise<ProvideContextTaskResult> {
     const { type, payload, certificate } = this._args.context;

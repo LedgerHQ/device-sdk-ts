@@ -328,9 +328,6 @@ export class SignTransactionDeviceAction extends XStateDeviceAction<
   }
 
   extractDependencies(internalApi: InternalApi): MachineDependencies {
-    const loggerFactory =
-      this.input.loggerFactory ?? this.getLoggerFactory(internalApi);
-
     return {
       getAppConfig: () => internalApi.sendCommand(new GetAppConfigCommand()),
       buildContext: ({ input }) =>
@@ -363,7 +360,6 @@ export class SignTransactionDeviceAction extends XStateDeviceAction<
           derivationPath: input.derivationPath,
           serializedTransaction: input.transaction,
           curve: input.curve,
-          loggerFactory,
         }).run();
       },
     };

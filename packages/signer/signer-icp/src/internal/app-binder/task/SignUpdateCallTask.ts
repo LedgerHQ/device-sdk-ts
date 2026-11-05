@@ -2,10 +2,10 @@ import {
   APDU_MAX_PAYLOAD,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { type Maybe, Nothing } from "purify-ts";
 
@@ -30,10 +30,11 @@ type SignUpdateCallTaskArgs = {
 };
 
 export class SignUpdateCallTask {
+  private readonly logger = getLogger("SignerIcp", "SignUpdateCallTask");
+
   constructor(
     private api: InternalApi,
     private args: SignUpdateCallTaskArgs,
-    private logger: LoggerPublisherService,
   ) {}
 
   // Combined-sign message: [u32LE readStateLen][readState][u32LE callLen][call].

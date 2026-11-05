@@ -1,9 +1,9 @@
 import {
   ByteArrayBuilder,
   type CommandResult,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import {
   type CommandFactory,
@@ -21,18 +21,15 @@ type SignDataTaskArgs<T = Maybe<Signature>> = {
   sendingData: Uint8Array;
   derivationPath: string;
   commandFactory: CommandFactory<T, SolanaAppErrorCodes>;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class SignDataTask<T = Maybe<Signature>> {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("SignerSolana", "SignDataTask");
 
   constructor(
     private api: InternalApi,
     private args: SignDataTaskArgs<T>,
-  ) {
-    this.logger = args.loggerFactory("SignDataTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<T, SolanaAppErrorCodes>> {
     const { sendingData, derivationPath, commandFactory } = this.args;

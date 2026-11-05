@@ -1,10 +1,9 @@
 import { inject, injectable } from "inversify";
 
 import { type DeviceSessionId } from "@api/device-session/types";
-import { LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { deviceSessionTypes } from "@internal/device-session/di/deviceSessionTypes";
 import { type DeviceSessionService } from "@internal/device-session/service/DeviceSessionService";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 
 export type DisableDeviceSessionRefresherUseCaseArgs = {
   sessionId: DeviceSessionId;
@@ -16,15 +15,11 @@ export type DisableDeviceSessionRefresherUseCaseArgs = {
  */
 @injectable()
 export class DisableDeviceSessionRefresherUseCase {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("DisableDeviceSessionRefresherUseCase");
   constructor(
     @inject(deviceSessionTypes.DeviceSessionService)
     private readonly _sessionService: DeviceSessionService,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this._logger = loggerFactory("DisableDeviceSessionRefresherUseCase");
-  }
+  ) {}
 
   execute({ sessionId, blockerId }: DisableDeviceSessionRefresherUseCaseArgs) {
     const errorOrDeviceSession =

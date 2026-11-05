@@ -80,7 +80,7 @@ const useBuiltKits = (
       dmk,
       sessionId,
       originToken,
-      contextModule: chain => buildContextModule(dmk, chain, originToken),
+      contextModule: chain => buildContextModule(chain, originToken),
     };
     return SIGNER_KITS.map(kit => {
       try {

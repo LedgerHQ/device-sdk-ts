@@ -29,14 +29,6 @@ describe("HttpSolanaGatedDescriptorDataSource", () => {
     signatures: { prod: "abcd", test: "0000" },
   });
 
-  const mockLoggerFactory = () => ({
-    debug: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    subscribers: [],
-  });
-
   let httpMock: { get: ReturnType<typeof vi.fn> };
   let dataSource: HttpSolanaGatedDescriptorDataSource;
 
@@ -45,7 +37,6 @@ describe("HttpSolanaGatedDescriptorDataSource", () => {
     httpMock = { get: vi.fn() };
     dataSource = new HttpSolanaGatedDescriptorDataSource(
       config,
-      mockLoggerFactory,
       httpMock as unknown as DmkNetworkClient,
     );
   });

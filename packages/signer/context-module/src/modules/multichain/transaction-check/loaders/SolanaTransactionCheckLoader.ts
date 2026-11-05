@@ -1,11 +1,7 @@
-import {
-  type DeviceModelId,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { Codec, number, string } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
 import { type PkiCertificateLoader } from "@/modules/multichain/pki/domain/PkiCertificateLoader";
 import { KeyUsage } from "@/modules/multichain/pki/model/KeyUsage";
@@ -52,19 +48,18 @@ const solanaTransactionCheckInputCodec = Codec.interface({
 export class SolanaTransactionCheckLoader
   implements TransactionCheckLoader<SolanaTransactionCheckContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "SolanaTransactionCheckLoader",
+  );
 
   constructor(
     @inject(transactionCheckTypes.TransactionCheckDataSource)
     private readonly transactionCheckDataSource: TransactionCheckDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     private readonly bs58Encoder: Bs58Encoder = DefaultBs58Encoder,
-  ) {
-    this.logger = loggerFactory("SolanaTransactionCheckLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

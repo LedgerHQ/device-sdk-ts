@@ -6,8 +6,8 @@ import {
 } from "@ledgerhq/context-module";
 import {
   type DeviceModelId,
+  getLogger,
   hexaStringToBuffer,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type ClearSignMode } from "@api/app-binder/SignTransactionDeviceActionTypes";
@@ -77,7 +77,6 @@ export type BuildGenericClearSignContextTaskArgs = {
   readonly contextModule: ContextModule;
   readonly transaction: Uint8Array;
   readonly deviceModelId: DeviceModelId;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
   readonly network?: string;
   /** Enum-variant decoder override; defaults to the real type-pool decoder. */
   readonly selectEnumVariants?: BuildRequirementsOptions["selectEnumVariants"];
@@ -93,11 +92,13 @@ export type BuildGenericClearSignContextTaskArgs = {
  * forward as requirements and resolved by the provide task.
  */
 export class BuildGenericClearSignContextTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "SignerSolana",
+    "BuildGenericClearSignContextTask",
+  );
   private readonly network: string;
 
   constructor(private readonly args: BuildGenericClearSignContextTaskArgs) {
-    this.logger = args.loggerFactory("BuildGenericClearSignContextTask");
     this.network = args.network ?? DEFAULT_NETWORK;
   }
 

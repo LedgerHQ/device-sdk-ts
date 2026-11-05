@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { Either, Left, Right } from "purify-ts";
 
@@ -34,18 +31,17 @@ type TokenAccountStateResponseDto = {
 export class HttpTokenAccountStateDataSource
   implements TokenAccountStateDataSource
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger(
+    "ContextModule",
+    "HttpTokenAccountStateDataSource",
+  );
 
   constructor(
     @inject(configTypes.Config)
     private readonly config: ContextModuleServiceConfig,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(networkTypes.NetworkClient)
     private readonly http: DmkNetworkClient,
-  ) {
-    this.logger = loggerFactory("HttpTokenAccountStateDataSource");
-  }
+  ) {}
 
   public async getTokenAccountState({
     tokenAccount,

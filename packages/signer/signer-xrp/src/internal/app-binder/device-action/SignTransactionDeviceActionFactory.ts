@@ -1,5 +1,4 @@
 import { type ContextModule } from "@ledgerhq/context-module";
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 
 import { type Curve } from "@api/model/Curve";
 import { DEFAULT_CURVE } from "@internal/app-binder/constants";
@@ -30,7 +29,6 @@ export const SignTransactionDeviceActionFactory = (args: {
   /** Curve to sign with. Defaults to `Curve.Secp256k1`. */
   curve?: Curve;
   contextModule: ContextModule;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 }): SignTransactionDeviceAction =>
   new SignTransactionDeviceAction({
     input: {
@@ -39,7 +37,5 @@ export const SignTransactionDeviceActionFactory = (args: {
       skipOpenApp: args.skipOpenApp,
       curve: args.curve ?? DEFAULT_CURVE,
       contextModule: args.contextModule,
-      loggerFactory: args.loggerFactory,
     },
-    logger: args.loggerFactory("SignTransactionDeviceAction"),
   });

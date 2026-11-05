@@ -1,9 +1,9 @@
 import {
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { RegisteredWallet, type WalletPolicy } from "@api/model/Wallet";
@@ -19,7 +19,6 @@ import type { WalletSerializer } from "@internal/wallet/service/WalletSerializer
 
 export type RegisterWalletTaskArgs = {
   walletPolicy: WalletPolicy;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type RegisterWalletTaskResult = CommandResult<
@@ -28,7 +27,7 @@ export type RegisterWalletTaskResult = CommandResult<
 >;
 
 export class RegisterWalletTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerBtc", "RegisterWalletTask");
 
   constructor(
     private readonly _api: InternalApi,
@@ -40,9 +39,7 @@ export class RegisterWalletTask {
       api: InternalApi,
       dataStore: DataStore,
     ) => new ContinueTask(api, dataStore),
-  ) {
-    this._logger = this._args.loggerFactory("RegisterWalletTask");
-  }
+  ) {}
 
   async run(): Promise<RegisterWalletTaskResult> {
     const { walletPolicy } = this._args;
