@@ -4,7 +4,7 @@ import {
   ERC7730Client,
   setupInterceptorWithCertificates,
 } from "@ledgerhq/cal-interceptor";
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { readFileSync } from "fs";
 
 /** The deployed sample app, whose API is the signer unless ERC7730_API_URL names another. */
@@ -42,7 +42,7 @@ const parseResigningProxyVersion = (text: string): number | undefined => {
 };
 
 /**
- * Serves test-mode CAL for the whole process, through the sample app's signer.
+ * Serves test-mode CAL for the thread it runs in, through the sample app's signer.
  *
  * CAL's certificates certify the prod keys on every branch, while its `test`
  * signatures are made with the staging key. The signer bridges the two: it
@@ -51,9 +51,9 @@ const parseResigningProxyVersion = (text: string): number | undefined => {
  */
 export class CalInterceptorService {
   private interceptor: CalInterceptor | null = null;
+  private readonly logger = getLogger("cal-interceptor");
 
   constructor(
-    private readonly logger: LoggerPublisherService,
     private readonly signerUrl: string = process.env["ERC7730_API_URL"] ||
       DEFAULT_SIGNER_URL,
   ) {}

@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -8,18 +8,14 @@ import { type DeviceSetupService } from "@root/src/domain/services/DeviceSetupSe
 
 @injectable()
 export class DefaultDeviceSetupService implements DeviceSetupService {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("device-setup-service");
 
   constructor(
     @inject(TYPES.SignerConfig)
     private readonly signerConfig: SignerConfig,
     @inject(TYPES.DeviceController)
     private readonly deviceController: DeviceController,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("device-setup-service");
-  }
+  ) {}
 
   async setup(): Promise<void> {
     if (this.signerConfig.blindSigningEnabled) {

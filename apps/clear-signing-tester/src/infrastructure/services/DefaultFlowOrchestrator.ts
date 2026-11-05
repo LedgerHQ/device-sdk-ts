@@ -1,6 +1,6 @@
 import {
   DeviceActionStatus,
-  LoggerPublisherService,
+  getLogger,
   UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
@@ -40,11 +40,9 @@ const SIGN_INACTIVITY_TIMEOUT_MS = 120_000;
  */
 @injectable()
 export class DefaultFlowOrchestrator implements FlowOrchestrator {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("signing-flow-orchestrator");
 
   constructor(
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(TYPES.CompleteStateHandler)
     private readonly completeStateHandler: CompleteStateHandler,
     @inject(TYPES.ErrorStateHandler)
@@ -65,9 +63,7 @@ export class DefaultFlowOrchestrator implements FlowOrchestrator {
     private readonly speculinhoConfig: SpeculinhoConfig,
     @inject(TYPES.LogLevel)
     private readonly logLevel: CliLogLevel,
-  ) {
-    this.logger = loggerFactory("signing-flow-orchestrator");
-  }
+  ) {}
 
   async orchestrateSigningFlow(
     { observable }: SigningServiceResult,

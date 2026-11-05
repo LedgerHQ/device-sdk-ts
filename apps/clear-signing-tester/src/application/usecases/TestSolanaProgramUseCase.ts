@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -24,18 +24,14 @@ export type TestSolanaProgramConfig = {
 
 @injectable()
 export class TestSolanaProgramUseCase {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("test-solana-program");
 
   constructor(
     @inject(TYPES.SolanaTransactionProgramRepository)
     private readonly txRepository: SolanaTransactionProgramRepository,
     @inject(TYPES.DeviceRepository)
     private readonly deviceRepository: DeviceRepository,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("test-solana-program");
-  }
+  ) {}
 
   async execute(config: TestSolanaProgramConfig): Promise<BatchTestResult> {
     this.logger.info(

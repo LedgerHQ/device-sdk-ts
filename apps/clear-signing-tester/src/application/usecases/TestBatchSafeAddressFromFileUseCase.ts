@@ -1,4 +1,4 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -20,18 +20,14 @@ import { TestSafeAddressUseCase } from "./TestSafeAddressUseCase";
 /** Verify every Safe address in a file. */
 @injectable()
 export class TestBatchSafeAddressFromFileUseCase {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("test-batch-safe-address");
 
   constructor(
     @inject(TYPES.SafeAddressFileRepository)
     private readonly fileRepository: SafeAddressFileRepository,
     @inject(TYPES.TestSafeAddressUseCase)
     private readonly testSafeAddress: TestSafeAddressUseCase,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("test-batch-safe-address");
-  }
+  ) {}
 
   async execute(
     filePath: string,

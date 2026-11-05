@@ -1,4 +1,4 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -25,18 +25,14 @@ import { TestContactUseCase } from "./TestContactUseCase";
  */
 @injectable()
 export class TestBatchContactFromFileUseCase {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("test-batch-contact");
 
   constructor(
     @inject(TYPES.ContactFileRepository)
     private readonly fileRepository: ContactFileRepository,
     @inject(TYPES.TestContactUseCase)
     private readonly testContact: TestContactUseCase,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("test-batch-contact");
-  }
+  ) {}
 
   async execute(filePath: string): Promise<BatchTestResult> {
     this.logger.info(`Processing contacts from: ${filePath}`);

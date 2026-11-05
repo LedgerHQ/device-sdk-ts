@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { randomUUID } from "crypto";
 import { inject, injectable } from "inversify";
 
@@ -74,7 +74,7 @@ const stripTrailingSlashes = (url: string): string => url.replace(/\/+$/, "");
  */
 @injectable()
 export class SpeculinhoServiceController implements ServiceController {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("speculinho-service-controller");
   private readonly baseUrl: string;
   private runId: string | null = null;
 
@@ -83,10 +83,7 @@ export class SpeculinhoServiceController implements ServiceController {
     private readonly config: SpeculinhoConfig,
     @inject(TYPES.CalConfig)
     private readonly calConfig: CalConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
-    this.logger = loggerFactory("speculinho-service-controller");
     const url =
       config.speculinhoUrl ??
       process.env["SPECULINHO_URL"] ??

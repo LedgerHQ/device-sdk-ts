@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -20,11 +20,9 @@ const WAIT_FOR_TX_PAGE_DELAY = 1500;
 
 @injectable()
 export class SignTransactionStateHandler implements StateHandler {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("sign-transaction-state-handler");
 
   constructor(
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    private readonly loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(TYPES.DeviceController)
     private readonly deviceController: DeviceController,
     @inject(TYPES.ScreenAnalyzerService)
@@ -35,9 +33,7 @@ export class SignTransactionStateHandler implements StateHandler {
     private readonly screenshotSaver: ScreenshotSaver,
     @inject(TYPES.SignerConfig)
     private readonly signerConfig: SignerConfig,
-  ) {
-    this.logger = this.loggerFactory("sign-transaction-state-handler");
-  }
+  ) {}
 
   async handle(ctx: { input: SignableInput }): Promise<StateHandlerResult> {
     this.logger.debug("Sign transaction state handler", {

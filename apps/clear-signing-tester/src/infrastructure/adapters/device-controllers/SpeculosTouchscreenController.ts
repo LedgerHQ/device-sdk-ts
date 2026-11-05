@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import {
   type DeviceControllerClient,
   deviceControllerClientFactory,
@@ -21,7 +21,7 @@ const SETTINGS_NAV_DELAY_MS = 1000;
  */
 @injectable()
 export class SpeculosTouchscreenController implements DeviceController {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("touchscreen-controller");
   private readonly config: SpeculinhoConfig;
   private _tap: ReturnType<DeviceControllerClient["tapFactory"]> | null = null;
 
@@ -37,13 +37,8 @@ export class SpeculosTouchscreenController implements DeviceController {
     return this._tap;
   }
 
-  constructor(
-    @inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
+  constructor(@inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig) {
     this.config = config;
-    this.logger = loggerFactory("touchscreen-controller");
     this.logger.info(`Initialized touchscreen controller for ${config.device}`);
   }
 

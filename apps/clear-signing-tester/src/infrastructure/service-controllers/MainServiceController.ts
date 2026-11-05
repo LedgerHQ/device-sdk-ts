@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -7,7 +7,7 @@ import { type ServiceController } from "@root/src/domain/services/ServiceControl
 
 @injectable()
 export class MainServiceController implements ServiceController {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("main-service-controller");
   private readonly controllers: ServiceController[];
 
   constructor(
@@ -15,11 +15,8 @@ export class MainServiceController implements ServiceController {
     controllers: ServiceController[],
     @inject(TYPES.DeviceSetupService)
     private readonly deviceSetupService: DeviceSetupService,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this.controllers = controllers;
-    this.logger = loggerFactory("main-service-controller");
   }
 
   async start(): Promise<void> {

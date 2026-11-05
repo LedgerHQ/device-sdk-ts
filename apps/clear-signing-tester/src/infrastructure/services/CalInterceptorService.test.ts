@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LoggerPublisherService } from "@root/src/services/LoggerPublisherService";
-
 import { CalInterceptorService } from "./CalInterceptorService";
 
 const SIGNER_URL = "http://127.0.0.1:5328";
@@ -39,10 +37,7 @@ describe("CalInterceptorService", () => {
     vi.stubGlobal("fetch", signer);
     // The interceptor narrates every step on the console.
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    service = new CalInterceptorService(
-      new LoggerPublisherService([], "test"),
-      SIGNER_URL,
-    );
+    service = new CalInterceptorService(SIGNER_URL);
   });
 
   afterEach(() => {

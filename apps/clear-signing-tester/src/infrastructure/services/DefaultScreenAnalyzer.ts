@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -16,17 +16,13 @@ const stripWhitespace = (text: string) =>
 
 @injectable()
 export class DefaultScreenAnalyzer implements ScreenAnalyzerService {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("screen-analyzer");
   private accumulatedTexts: string[] = [];
 
   constructor(
     @inject(TYPES.ScreenReader)
     private readonly screenReader: ScreenReader,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("screen-analyzer");
-  }
+  ) {}
 
   async analyzeAccumulatedTexts(
     expectedTexts: string[],

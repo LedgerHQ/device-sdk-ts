@@ -1,4 +1,4 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -16,18 +16,14 @@ import { type TestResult } from "@root/src/domain/types/TestStatus";
  */
 @injectable()
 export class TestContactUseCase {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("test-contact");
 
   constructor(
     @inject(TYPES.ContactsRepository)
     private readonly contactsRepository: ContactsRepository,
     @inject(TYPES.ScreenAnalyzerService)
     private readonly screenAnalyzer: ScreenAnalyzerService,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("test-contact");
-  }
+  ) {}
 
   async execute(contact: ContactInput): Promise<TestResult> {
     this.logger.info(`Registering contact: ${contact.description}`);

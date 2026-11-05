@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -17,20 +17,16 @@ import { type TestResult } from "@root/src/domain/types/TestStatus";
  */
 @injectable()
 export class SpeculosDeviceRepository implements DeviceRepository {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("device-repository");
 
   constructor(
     @inject(TYPES.SigningFlowOrchestrator)
     private readonly orchestrator: FlowOrchestrator,
     @inject(TYPES.SigningService)
     private readonly signingService: SigningService,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(TYPES.ScreenshotSaver)
     private readonly screenshotSaver: ScreenshotSaver,
-  ) {
-    this.logger = loggerFactory("device-repository");
-  }
+  ) {}
 
   /** {@inheritDoc DeviceRepository.performSign} */
   async performSign(

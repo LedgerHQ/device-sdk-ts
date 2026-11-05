@@ -2,7 +2,6 @@
 
 import "@root/src/setup/installUndici";
 
-import { ConsoleLogger } from "@ledgerhq/device-management-kit";
 import { Command } from "commander";
 
 import { RunScenariosUseCase } from "@root/src/application/scenarios/RunScenariosUseCase";
@@ -13,7 +12,6 @@ import {
 import {
   CLI_LOG_LEVELS,
   type CliLogLevel,
-  parseLogLevel,
 } from "@root/src/domain/models/config/LoggerConfig";
 import {
   type Scenario,
@@ -28,17 +26,13 @@ import {
   skipSeedlessScenarios,
 } from "@root/src/domain/scenarios/planRuns";
 import { readCalCommit } from "@root/src/infrastructure/adapters/external/readCalCommit";
-import {
-  ContainerScenarioRunner,
-  type ScenarioRuntime,
-} from "@root/src/infrastructure/scenarios/ContainerScenarioRunner";
+import { type ScenarioRuntime } from "@root/src/infrastructure/scenarios/ContainerScenarioRunner";
 import { countCases } from "@root/src/infrastructure/scenarios/countFixtureCases";
 import {
   isEnabled,
   loadScenarioCatalog,
 } from "@root/src/infrastructure/scenarios/loadScenarioCatalog";
-import { CalInterceptorService } from "@root/src/infrastructure/services/CalInterceptorService";
-import { LoggerPublisherService } from "@root/src/services/LoggerPublisherService";
+import { WorkerScenarioRunner } from "@root/src/infrastructure/scenarios/WorkerScenarioRunner";
 
 import { calBranchWarnings, resolveCalMode } from "./calOptions";
 import { type CalRun, describeCal, reportScenarios } from "./reportScenarios";
@@ -85,7 +79,7 @@ const INTERRUPTED_EXIT_CODE = 130;
  * SIGINT handler tears the process down without unwinding, so Ctrl+C or a
  * cancelled CI job would otherwise strand one pod per worker.
  */
-function releaseOnSignal(runner: ContainerScenarioRunner): () => void {
+function releaseOnSignal(runner: WorkerScenarioRunner): () => void {
   let releasing = false;
 
   const handler = (signal: NodeJS.Signals) => {
@@ -220,6 +214,7 @@ function buildRuntime(
   options: TestOptions,
   calMode: ScenarioRuntime["calMode"],
 ): ScenarioRuntime {
+  const erc7730Files = options.erc7730Files ?? [];
   return {
     ethDerivationPath: options.derivationPath,
     solanaDerivationPath: options.solanaDerivationPath,
@@ -237,6 +232,7 @@ function buildRuntime(
     speculosSeed: readSpeculosSeed(),
     calMode,
     calBranch: options.calBranch,
+    erc7730Files,
     osVersion: options.osVersion,
     ethAppVersion: options.appEthVersion,
     solanaAppVersion: options.appSolVersion,
@@ -325,18 +321,6 @@ async function runTest(
     console.warn(`Warning: ${warning}`);
   }
 
-  // The interceptor patches fetch for the whole process, so it is set up once
-  // rather than per scenario.
-  const cliLogger = new LoggerPublisherService(
-    ((level) => (level === null ? [] : [new ConsoleLogger(level)]))(
-      parseLogLevel(options.logLevel),
-    ),
-    "cli",
-  );
-  const interceptor =
-    calMode === "test" ? new CalInterceptorService(cliLogger) : undefined;
-  await interceptor?.start(files);
-
   const cal: CalRun = {
     branch: options.calBranch,
     mode: calMode,
@@ -350,7 +334,7 @@ async function runTest(
   );
   console.log(`${describeCal(cal)}.`);
 
-  const runner = new ContainerScenarioRunner(runtime);
+  const runner = new WorkerScenarioRunner(runtime);
   const stopListening = releaseOnSignal(runner);
 
   try {
@@ -378,7 +362,6 @@ async function runTest(
     return asExitCode(report.failures);
   } finally {
     stopListening();
-    interceptor?.stop();
   }
 }
 
