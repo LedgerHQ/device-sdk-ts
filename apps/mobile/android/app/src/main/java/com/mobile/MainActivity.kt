@@ -19,7 +19,14 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+      object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
+        // The e2e tests pass the context module origin token as a launch
+        // argument, so it is never built into the app.
+        override fun getLaunchOptions(): Bundle? =
+            this@MainActivity.intent.getStringExtra("originToken")?.let {
+              Bundle().apply { putString("originToken", it) }
+            }
+      }
 
 
   override fun onCreate(savedInstanceState: Bundle?) {

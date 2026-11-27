@@ -89,6 +89,8 @@ jobs:
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           GREP: ${{ inputs.grep }}
+          # The harness serves it to the app on localhost:9753 (adb reverse).
+          GATING_TOKEN: ${{ secrets.GATING_TOKEN }}
         with:
           api-level: 34
           target: google_apis
