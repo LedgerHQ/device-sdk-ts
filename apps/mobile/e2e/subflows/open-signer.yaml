@@ -1,0 +1,9 @@
+# Opens the Signers tab on the kit KIT.
+appId: com.ledger.dmk.samplern
+---
+- runFlow: open-signers.yaml
+- scrollUntilVisible:
+    element:
+      id: "CTA_command-${KIT}"
+- tapOn:
+    id: "CTA_command-${KIT}"

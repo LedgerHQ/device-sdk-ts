@@ -2,18 +2,17 @@
 appId: com.ledger.dmk.samplern
 ---
 - extendedWaitUntil:
-    visible: "Open app"
-    timeout: 30000
-- scrollUntilVisible:
-    element: "Ethereum: Sign transaction"
-# One more scroll, so the debug build's error toasts at the bottom don't cover it.
-- scroll
-- tapOn: "Ethereum: Sign transaction"
-- extendedWaitUntil:
-    visible: "Send"
+    visible:
+      id: "CTA_command-Sign transaction"
     timeout: 30000
 - tapOn:
-    id: "eth-transaction-input"
+    id: "CTA_command-Sign transaction"
+- tapOn:
+    id: "input-text_transaction"
 - inputText: ${TRANSACTION}
 - hideKeyboard
-- tapOn: "Send"
+- scrollUntilVisible:
+    element:
+      id: "CTA_send-device-action"
+- tapOn:
+    id: "CTA_send-device-action"

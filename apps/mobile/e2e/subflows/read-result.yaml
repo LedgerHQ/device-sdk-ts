@@ -1,10 +1,16 @@
-# Waits until the device action output is final, then posts it to RESULT_URL.
+# Waits until the action output is final, then posts it to RESULT_URL. It's
+# final once completed, or once it's an error, which isn't a JSON state.
 appId: com.ledger.dmk.samplern
 ---
+- scrollUntilVisible:
+    element:
+      id: "box_device-commands-responses"
+    visibilityPercentage: 10
+    timeout: ${TIMEOUT}
 - extendedWaitUntil:
     visible:
       id: "box_device-commands-responses"
-      text: '(?s).*("status": "completed"|status: ''error'').*'
+      text: '(?s)(\{.*"status": "completed".*|\{.*status: ''error''.*|[^{].*)'
     timeout: ${TIMEOUT}
 - copyTextFrom:
     id: "box_device-commands-responses"

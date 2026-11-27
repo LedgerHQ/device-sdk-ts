@@ -12,6 +12,8 @@ appId: com.ledger.dmk.samplern
       - evalScript: "${console.log('Launching the app')}"
       - launchApp:
           clearState: true
+          arguments:
+            originToken: ${ORIGIN_TOKEN}
       - extendedWaitUntil:
           visible:
             id: "mock-server-url-input"

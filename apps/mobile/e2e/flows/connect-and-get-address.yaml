@@ -35,16 +35,20 @@ appId: com.ledger.dmk.samplern
 - extendedWaitUntil:
     visible: "Open app"
     timeout: 30000
-- scrollUntilVisible:
-    element: "Ethereum: Get address"
-# One more scroll, so the debug build's error toasts at the bottom don't cover it.
-- scroll
-- tapOn: "Ethereum: Get address"
+- tapOn:
+    id: "CTA_route-to-/signers"
 - extendedWaitUntil:
-    visible: "Send"
+    visible:
+      id: "CTA_command-Ethereum"
     timeout: 30000
-- tapOn: "Send"
+- tapOn:
+    id: "CTA_command-Ethereum"
+- tapOn:
+    id: "CTA_command-Get address"
+- tapOn:
+    id: "CTA_send-device-action"
 - extendedWaitUntil:
     visible: '(?is).*"completed".*${ADDRESS}.*'
     timeout: 120000
-- tapOn: "Cancel"
+- tapOn:
+    id: "CTA_back"
