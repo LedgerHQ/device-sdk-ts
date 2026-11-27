@@ -11,7 +11,9 @@
     "lint:fix": "eslint --fix",
     "start": "ROZENITE_DEV_MODE=@ledgerhq/device-management-kit-devtools-rozenite react-native start",
     "e2e:android:build": "cd android && ./gradlew assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && adb reverse tcp:8081 tcp:8081",
-    "e2e": "vitest run --config vitest.e2e.config.mjs"
+    "e2e:android:build:release": "cd android && ./gradlew assembleRelease && (adb uninstall com.ledger.dmk.samplern || true) && adb install app/build/outputs/apk/release/app-release.apk",
+    "e2e": "vitest run --config vitest.e2e.config.mjs",
+    "e2e:nightly": "vitest run --config vitest.nightly.config.mjs"
   },
   "dependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",

@@ -1,0 +1,11 @@
+# Waits until the device action output is final, then posts it to RESULT_URL.
+appId: com.ledger.dmk.samplern
+---
+- extendedWaitUntil:
+    visible:
+      id: "box_device-commands-responses"
+      text: '(?s).*("status": "completed"|status: ''error'').*'
+    timeout: ${TIMEOUT}
+- copyTextFrom:
+    id: "box_device-commands-responses"
+- evalScript: "${http.post(RESULT_URL, { body: maestro.copiedText })}"

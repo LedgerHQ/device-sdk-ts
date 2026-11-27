@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
+import { RuntimeErrorLogger } from "_services/runtimeErrors";
 import {
   ConsoleLogger,
   type DeviceManagementKit,
@@ -38,6 +39,7 @@ function buildDefaultDmk(mockServer: DmkMockServer | undefined) {
   const dmk = builder
     .addLogger(new ConsoleLogger())
     .addLogger(new DevToolsLogger(connector))
+    .addLogger(new RuntimeErrorLogger())
     .build();
 
   // Create inspector after DMK is built

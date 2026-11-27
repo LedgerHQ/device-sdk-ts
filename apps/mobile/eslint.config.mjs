@@ -14,7 +14,11 @@ export default [
     },
   },
   {
-    files: ["eslint.config.mjs", "vitest.e2e.config.mjs"],
+    files: [
+      "eslint.config.mjs",
+      "vitest.e2e.config.mjs",
+      "vitest.nightly.config.mjs",
+    ],
     languageOptions: {
       parserOptions: {
         project: null,
@@ -24,6 +28,7 @@ export default [
   {
     files: ["e2e/**/*.ts"],
     rules: {
+      "no-restricted-globals": "off",
       "no-restricted-imports": "off",
     },
   },

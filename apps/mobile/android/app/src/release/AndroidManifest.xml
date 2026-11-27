@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The e2e tests reach a local mock server over plain HTTP, through adb reverse. -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>
