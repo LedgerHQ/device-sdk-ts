@@ -760,4 +760,36 @@ describe("serializeActionToTlv", () => {
       ),
     );
   });
+
+  it.each([
+    { name: "single character", code: "a" },
+    {
+      name: "20 chars with all allowed character classes",
+      code: "Ledger_Perps-2026_01",
+    },
+  ])("accepts valid setReferrer code ($name)", ({ code }) => {
+    const action: HyperliquidAction = {
+      type: "setReferrer",
+      code,
+      nonce: 1,
+    };
+
+    expect(() => serializeActionToTlv(action)).not.toThrow();
+  });
+
+  it.each([
+    { name: "empty string", code: "" },
+    { name: "exceeds 20 characters", code: "A".repeat(21) },
+    { name: "non-ASCII character", code: "é" },
+    { name: "contains space", code: "LED GER" },
+    { name: "contains disallowed symbol", code: "LEDGER!" },
+  ])("rejects invalid setReferrer code ($name)", ({ code }) => {
+    const action: HyperliquidAction = {
+      type: "setReferrer",
+      code,
+      nonce: 1,
+    };
+
+    expect(() => serializeActionToTlv(action)).toThrow(/Invalid referral code/);
+  });
 });

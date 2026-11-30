@@ -6,6 +6,7 @@ import type {
 } from "@internal/app-binder/di/appBinderTypes";
 
 const LONG_NUMBER_MAX_BYTES = 0x81 << 8;
+const REFERRAL_CODE_REGEX = /^[A-Za-z0-9_-]{1,20}$/;
 
 /**
  * TLV tags for "Set action to sign" (specs.md § Set action to sign).
@@ -439,9 +440,15 @@ export function buildActionStructure(action: HyperliquidAction): Uint8Array {
       );
       break;
     }
-    case "setReferrer":
+    case "setReferrer": {
+      if (!REFERRAL_CODE_REGEX.test(action.code)) {
+        throw new Error(
+          `Invalid referral code "${action.code}": must be 1 to 20 characters matching [A-Za-z0-9_-]`,
+        );
+      }
       encodeInTlvFromAscii(b, TLV_TAG.REFERRAL_CODE, action.code);
       break;
+    }
     default:
       break;
   }
