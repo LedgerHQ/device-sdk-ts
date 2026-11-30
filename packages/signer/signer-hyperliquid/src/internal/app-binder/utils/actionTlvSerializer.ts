@@ -6,6 +6,7 @@ import type {
 } from "@internal/app-binder/di/appBinderTypes";
 
 const LONG_NUMBER_MAX_BYTES = 0x81 << 8;
+const REFERRAL_CODE_REGEX = /^[A-Za-z0-9_-]{1,20}$/;
 
 /**
  * TLV tags for "Set action to sign" (specs.md § Set action to sign).
@@ -34,6 +35,7 @@ export const TLV_TAG = {
   TRIGGER_TYPE: 0xe9,
   ABSTRACTION: 0xdf,
   CLOID: 0xee,
+  REFERRAL_CODE: 0xef,
   GROUPING: 0xea,
   BUILDER_INFO: 0xeb,
   BUILDER_FEE: 0xec,
@@ -59,6 +61,7 @@ export const ACTION_TYPE = {
   APPROVAL_BUILDER_FEE: 0x04,
   UPDATE_ISOLATED_MARGIN: 0x05,
   USER_SET_ABSTRACTION: 0x06,
+  SET_REFERRER: 0x07,
 } as const;
 
 /** order_type: limit, trigger (specs Order structure) */
@@ -106,6 +109,8 @@ function getActionTypeByte(action: HyperliquidAction): number {
       return ACTION_TYPE.UPDATE_ISOLATED_MARGIN;
     case "userSetAbstraction":
       return ACTION_TYPE.USER_SET_ABSTRACTION;
+    case "setReferrer":
+      return ACTION_TYPE.SET_REFERRER;
     default:
       throw new Error(
         `Unknown action type: ${(action as HyperliquidAction).type}`,
@@ -433,6 +438,15 @@ export function buildActionStructure(action: HyperliquidAction): Uint8Array {
         TLV_TAG.ABSTRACTION,
         ABSTRACTION_VALUE[action.abstraction],
       );
+      break;
+    }
+    case "setReferrer": {
+      if (!REFERRAL_CODE_REGEX.test(action.code)) {
+        throw new Error(
+          `Invalid referral code "${action.code}": must be 1 to 20 characters matching [A-Za-z0-9_-]`,
+        );
+      }
+      encodeInTlvFromAscii(b, TLV_TAG.REFERRAL_CODE, action.code);
       break;
     }
     default:

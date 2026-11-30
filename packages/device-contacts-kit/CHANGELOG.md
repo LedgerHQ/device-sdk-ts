@@ -1,5 +1,19 @@
 # @ledgerhq/device-contacts-kit
 
+## 0.6.0
+
+### Minor Changes
+
+- [#1957](https://github.com/LedgerHQ/device-sdk-ts/pull/1957) [`76d5a03`](https://github.com/LedgerHQ/device-sdk-ts/commit/76d5a03b5a5bc3f596672fc0eb5b9f8a8cc47870) Thanks [@daniel-choinski-ledger](https://github.com/daniel-choinski-ledger)! - Add Solana app support for Contacts: app version requirement and 32-byte public key identifier validation.
+
+### Patch Changes
+
+- [#2066](https://github.com/LedgerHQ/device-sdk-ts/pull/2066) [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0) Thanks [@gre-ledger](https://github.com/gre-ledger)! - Exclude test files from the published package
+
+- Updated dependencies [[`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/signer-utils@1.3.1
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 0.5.0
 
 ### Minor Changes

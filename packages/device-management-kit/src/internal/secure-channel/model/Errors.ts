@@ -6,14 +6,7 @@ import {
   UnknownDAError,
 } from "@api/device-action/os/Errors";
 import type { DmkError } from "@api/Error";
-
-export enum SecureChannelErrorType {
-  AppAlreadyInstalled,
-  DeviceLocked,
-  OutOfMemory,
-  RefusedByUser,
-  Unknown,
-}
+import { SecureChannelErrorType } from "@api/secure-channel/SecureChannelErrorType";
 
 /**
  * Errors that can possibly occur during a secure channel operation
@@ -103,10 +96,10 @@ export class SecureChannelError implements DmkError {
         return new DeviceLockedError();
       case SecureChannelErrorType.RefusedByUser:
         return new RefusedByUserDAError();
-      case SecureChannelErrorType.Unknown:
-        return new UnknownDAError();
-      default:
+      case SecureChannelErrorType.AppAlreadyInstalled:
         return this;
+      default:
+        return new UnknownDAError();
     }
   }
 
@@ -114,10 +107,12 @@ export class SecureChannelError implements DmkError {
     switch (this.errorType) {
       case SecureChannelErrorType.DeviceLocked:
         return new DeviceLockedError();
-      case SecureChannelErrorType.Unknown:
-        return new UnknownDAError();
-      default:
+      case SecureChannelErrorType.AppAlreadyInstalled:
+      case SecureChannelErrorType.OutOfMemory:
+      case SecureChannelErrorType.RefusedByUser:
         return this;
+      default:
+        return new UnknownDAError();
     }
   }
 }

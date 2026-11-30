@@ -2,7 +2,7 @@
   "name": "@ledgerhq/device-transport-kit-react-native-hid",
   "version": "1.1.0",
   "license": "Apache-2.0",
-  "private": false,
+  "private": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/LedgerHQ/device-sdk-ts.git"
@@ -62,7 +62,7 @@
     "rxjs": "catalog:"
   },
   "peerDependencies": {
-    "@ledgerhq/device-management-kit": "^1.13.0",
+    "@ledgerhq/device-management-kit": "workspace:^",
     "react-native": ">0.74.1",
     "rxjs": "catalog:"
   }

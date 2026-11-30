@@ -1,5 +1,16 @@
 # @ledgerhq/device-signer-kit-ethereum
 
+## 1.19.1
+
+### Patch Changes
+
+- [#2260](https://github.com/LedgerHQ/device-sdk-ts/pull/2260) [`19993fb`](https://github.com/LedgerHQ/device-sdk-ts/commit/19993fb95f2adcc5b4a2c0e47252e3815fa791df) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Use the UTF-8 byte length when signing personal messages so non-ASCII text is sent in full.
+
+- Updated dependencies [[`76d5a03`](https://github.com/LedgerHQ/device-sdk-ts/commit/76d5a03b5a5bc3f596672fc0eb5b9f8a8cc47870), [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/device-contacts-kit@0.6.0
+  - @ledgerhq/signer-utils@1.3.1
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 1.19.0
 
 ### Minor Changes

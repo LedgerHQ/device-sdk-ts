@@ -1,6 +1,6 @@
 {
   "name": "@ledgerhq/device-signer-kit-bitcoin",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -8,7 +8,7 @@
   },
   "main": "lib/cjs/index.js",
   "types": "lib/cjs/index.d.ts",
-  "private": true,
+  "private": false,
   "exports": {
     ".": {
       "types": "./lib/types/index.d.ts",
@@ -42,8 +42,7 @@
   },
   "dependencies": {
     "@ledgerhq/signer-utils": "workspace:^",
-    "@types/crypto-js": "catalog:",
-    "crypto-js": "catalog:",
+    "@noble/hashes": "^1.8.0",
     "inversify": "catalog:",
     "purify-ts": "catalog:",
     "reflect-metadata": "catalog:",

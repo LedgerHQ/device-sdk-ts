@@ -1,5 +1,11 @@
 # @ledgerhq/device-management-kit-devtools-websocket-common
 
+## 1.0.3
+
+### Patch Changes
+
+- [#2066](https://github.com/LedgerHQ/device-sdk-ts/pull/2066) [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0) Thanks [@gre-ledger](https://github.com/gre-ledger)! - Exclude test files from the published package
+
 ## 1.0.2
 
 ### Patch Changes
