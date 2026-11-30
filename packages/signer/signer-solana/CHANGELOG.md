@@ -1,5 +1,28 @@
 # @ledgerhq/device-signer-kit-solana
 
+## 1.17.0
+
+### Minor Changes
+
+- [#1959](https://github.com/LedgerHQ/device-sdk-ts/pull/1959) [`7b28f67`](https://github.com/LedgerHQ/device-sdk-ts/commit/7b28f67d61a4072a4a34980c718073a0e7d41e2f) Thanks [@daniel-choinski-ledger](https://github.com/daniel-choinski-ledger)! - Accept an optional Solana address book in `SignerSolanaBuilder.withAddressBook`. The snapshot is bound in the signer container and defaults to an empty book, so behaviour is unchanged when none is supplied.
+
+- [#1981](https://github.com/LedgerHQ/device-sdk-ts/pull/1981) [`0907c0b`](https://github.com/LedgerHQ/device-sdk-ts/commit/0907c0bbe7627a85e37dbbe9716f1a53798cd44d) Thanks [@daniel-choinski-ledger](https://github.com/daniel-choinski-ledger)! - Match an SPL transfer to a saved contact through the owner of the recipient token account when it is not the contact's associated token account, using the owner attested by the clear-signing descriptors given to the device. The contact is then provided after those descriptors, before the signature is requested. Plain SPL `Transfer` instructions, which carry no mint, are matched the same way. When the generic clear-signing attempt falls back to the basic flow, which wipes what the device was given, the contact is provided again before the basic descriptors.
+
+- [#2160](https://github.com/LedgerHQ/device-sdk-ts/pull/2160) [`9568758`](https://github.com/LedgerHQ/device-sdk-ts/commit/95687582a071f25d5eeb362c561225c5d4d30a7c) Thanks [@fAnselmi-Ledger](https://github.com/fAnselmi-Ledger)! - Send the matching gating descriptor (INS 0x2A) before the transaction check. After a failed generic clear-sign attempt, the descriptor the device accepted is sent again before the basic fallback, with no new CAL lookup. Gating is a default feature: `disabledFeatures` can't turn it off. It stays off for now: its minimum Solana app version is 10.0.0 until the app ships it
+
+- [#1959](https://github.com/LedgerHQ/device-sdk-ts/pull/1959) [`836c0fe`](https://github.com/LedgerHQ/device-sdk-ts/commit/836c0fe2bfd3db598db96e699b4fcb36489b8523) Thanks [@daniel-choinski-ledger](https://github.com/daniel-choinski-ledger)! - Show a saved contact name in place of the raw recipient address when reviewing a Solana transaction, matched against the address book given to `withAddressBook`. Native SOL transfers and SPL `TransferChecked` to an associated token account are matched when the transaction has a single recipient, and a contact the device rejects never costs the signature.
+
+- [#2213](https://github.com/LedgerHQ/device-sdk-ts/pull/2213) [`6d180f0`](https://github.com/LedgerHQ/device-sdk-ts/commit/6d180f0ba6ff75fc916cc3fe7747e57de577ee2e) Thanks [@fAnselmi-Ledger](https://github.com/fAnselmi-Ledger)! - Support witnessed reset scopes: read the witness from CAL and resolve the account at each end of it, as the clear-signing spec lists. A descriptor whose reset index is out of range of its instruction is now reported as stale before any descriptor is streamed, instead of failing at finalize
+
+### Patch Changes
+
+- [#2211](https://github.com/LedgerHQ/device-sdk-ts/pull/2211) [`12f87a6`](https://github.com/LedgerHQ/device-sdk-ts/commit/12f87a6fc9b9b730f3802af61281dc2e514635f6) Thanks [@fAnselmi-Ledger](https://github.com/fAnselmi-Ledger)! - Stop fetching a token account state for the target of an IS_SIGNER hide rule. The Solana app (from 1.18) holds that rule only for the device's own key, so an attested owner can no longer change its answer
+
+- Updated dependencies [[`76d5a03`](https://github.com/LedgerHQ/device-sdk-ts/commit/76d5a03b5a5bc3f596672fc0eb5b9f8a8cc47870), [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/device-contacts-kit@0.6.0
+  - @ledgerhq/signer-utils@1.3.1
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 1.16.0
 
 ### Minor Changes

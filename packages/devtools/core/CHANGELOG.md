@@ -1,5 +1,16 @@
 # @ledgerhq/device-management-kit-devtools-core
 
+## 1.2.0
+
+### Minor Changes
+
+- [#2139](https://github.com/LedgerHQ/device-sdk-ts/pull/2139) [`4d219a7`](https://github.com/LedgerHQ/device-sdk-ts/commit/4d219a7ecae73c813f4c116fdd7745690392a75a) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Let DevToolsDmkInspector share the app's mock server URL and session token with the dashboard
+
+### Patch Changes
+
+- Updated dependencies [[`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 1.1.1
 
 ### Patch Changes
