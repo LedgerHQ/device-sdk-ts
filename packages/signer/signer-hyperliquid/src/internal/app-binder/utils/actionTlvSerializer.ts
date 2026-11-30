@@ -34,7 +34,6 @@ export const TLV_TAG = {
   TRIGGER_TYPE: 0xe9,
   ABSTRACTION: 0xdf,
   CLOID: 0xee,
-  // TODO(DEV-0): confirm tag byte with device-app ADR before release
   REFERRAL_CODE: 0xef,
   GROUPING: 0xea,
   BUILDER_INFO: 0xeb,
@@ -61,7 +60,6 @@ export const ACTION_TYPE = {
   APPROVAL_BUILDER_FEE: 0x04,
   UPDATE_ISOLATED_MARGIN: 0x05,
   USER_SET_ABSTRACTION: 0x06,
-  // TODO(DEV-0): confirm action_type byte with device-app ADR before release
   SET_REFERRER: 0x07,
 } as const;
 

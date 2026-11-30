@@ -721,7 +721,6 @@ describe("buildActionStructure", () => {
         "81df0101", // ABSTRACTION (tag 0xdf, length 1, value 0x01 = unifiedAccount)
     },
     {
-      // TODO(DEV-0): replace placeholder tag/vector with device-app test vector once ADR lands
       name: "action type setReferrer",
       action: {
         type: "setReferrer",
@@ -742,7 +741,6 @@ describe("buildActionStructure", () => {
 
 describe("serializeActionToTlv", () => {
   it("serializes a setReferrer action with ACTION_TYPE and REFERRAL_CODE", () => {
-    // TODO(DEV-0): replace placeholder action_type/tag/vector with device-app test vector once ADR lands
     const action: HyperliquidAction = {
       type: "setReferrer",
       code: "LEDGER",
