@@ -3,6 +3,7 @@ import { Left, Right } from "purify-ts";
 import { describe, it, vi } from "vitest";
 
 import { type InternalApi } from "@api/index";
+import { SecureChannelErrorType } from "@api/secure-channel/SecureChannelErrorType";
 import {
   type SecureChannelEvent,
   SecureChannelEventType,
@@ -10,7 +11,6 @@ import {
 import { DeviceDisconnectedWhileSendingError } from "@api/transport/model/Errors";
 import {
   SecureChannelError,
-  SecureChannelErrorType,
   WebSocketConnectionError,
 } from "@internal/secure-channel/model/Errors";
 

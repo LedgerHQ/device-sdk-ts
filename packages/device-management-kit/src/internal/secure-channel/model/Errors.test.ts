@@ -7,8 +7,9 @@ import {
   RefusedByUserDAError,
   UnknownDAError,
 } from "@api/device-action/os/Errors";
+import { SecureChannelErrorType } from "@api/secure-channel/SecureChannelErrorType";
 
-import { SecureChannelError, SecureChannelErrorType } from "./Errors";
+import { SecureChannelError } from "./Errors";
 
 type MappedErrorCase = [
   SecureChannelErrorType,

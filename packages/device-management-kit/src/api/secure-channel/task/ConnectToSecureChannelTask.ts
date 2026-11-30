@@ -5,6 +5,7 @@ import { Observable } from "rxjs";
 import { CommandUtils } from "@api/command/utils/CommandUtils";
 import { type InternalApi } from "@api/device-action/DeviceAction";
 import { type ApduResponse } from "@api/device-session/ApduResponse";
+import { SecureChannelErrorType } from "@api/secure-channel/SecureChannelErrorType";
 import {
   InMessageQueryEnum,
   type InMessageType,
@@ -23,7 +24,6 @@ import { type CryptoService } from "@internal/crypto/CryptoService";
 import { NobleCryptoService } from "@internal/crypto/NobleCryptoService";
 import {
   SecureChannelError,
-  SecureChannelErrorType,
   type WebSocketConnectionError,
 } from "@internal/secure-channel/model/Errors";
 
