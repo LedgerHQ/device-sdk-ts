@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- [#2231](https://github.com/LedgerHQ/device-sdk-ts/pull/2231) [`fc6c8cd`](https://github.com/LedgerHQ/device-sdk-ts/commit/fc6c8cd22aeeec88c73ec2d9b1e6591b689216d3) Thanks [@CremaFR](https://github.com/CremaFR)! - Support the Hyperliquid setReferrer action type
+
+- [#1666](https://github.com/LedgerHQ/device-sdk-ts/pull/1666) [`b4ef763`](https://github.com/LedgerHQ/device-sdk-ts/commit/b4ef76339b1ecd4ea5f6c4acf8299bded60e83bb) Thanks [@sprohaszka-ledger](https://github.com/sprohaszka-ledger)! - Handle userSetAbstraction action type
+
+### Patch Changes
+
+- [#2066](https://github.com/LedgerHQ/device-sdk-ts/pull/2066) [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0) Thanks [@gre-ledger](https://github.com/gre-ledger)! - Exclude test files from the published package
+
+- [#1533](https://github.com/LedgerHQ/device-sdk-ts/pull/1533) [`61d837f`](https://github.com/LedgerHQ/device-sdk-ts/commit/61d837f04a021933e417b74964a717a7e230108c) Thanks [@sprohaszka-ledger](https://github.com/sprohaszka-ledger)! - Fix APDU length by using chunk mechanism
+
+- Updated dependencies [[`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/signer-utils@1.3.1
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 1.1.0
 
 ### Minor Changes

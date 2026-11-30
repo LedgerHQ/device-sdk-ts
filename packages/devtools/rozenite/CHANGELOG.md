@@ -1,5 +1,15 @@
 # @ledgerhq/device-management-kit-devtools-rozenite
 
+## 0.1.2
+
+### Patch Changes
+
+- [#2139](https://github.com/LedgerHQ/device-sdk-ts/pull/2139) [`53ac094`](https://github.com/LedgerHQ/device-sdk-ts/commit/53ac094b5a5123482f5798238947f9390162f372) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Build the Lumen styles of the dashboard panel with Tailwind
+
+- Updated dependencies [[`3c53f15`](https://github.com/LedgerHQ/device-sdk-ts/commit/3c53f156c8a5d58942e0781879b2b5875ef03935), [`c113b83`](https://github.com/LedgerHQ/device-sdk-ts/commit/c113b8374dc9a35fd536239c1857337316a9dc01), [`53ac094`](https://github.com/LedgerHQ/device-sdk-ts/commit/53ac094b5a5123482f5798238947f9390162f372), [`db686f4`](https://github.com/LedgerHQ/device-sdk-ts/commit/db686f44a1758c7de65f6837a15a0bd9e3c6abf0), [`4d219a7`](https://github.com/LedgerHQ/device-sdk-ts/commit/4d219a7ecae73c813f4c116fdd7745690392a75a), [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`2c24c78`](https://github.com/LedgerHQ/device-sdk-ts/commit/2c24c789254f7b11bd13a4fa8cb0ef81fd0f8919)]:
+  - @ledgerhq/device-management-kit-devtools-ui@2.0.0
+  - @ledgerhq/device-management-kit-devtools-core@1.2.0
+
 ## 0.1.1
 
 ### Patch Changes
