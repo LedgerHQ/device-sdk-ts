@@ -39,7 +39,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ledgerhq/context-module": "^2.11.0",
+    "@ledgerhq/context-module": "workspace:^",
     "@ledgerhq/device-contacts-kit": "workspace:^",
     "@ledgerhq/signer-utils": "workspace:^",
     "@solana/transaction-messages": "catalog:",
