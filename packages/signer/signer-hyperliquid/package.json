@@ -40,7 +40,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ledgerhq/context-module": "workspace:^",
+    "@ledgerhq/context-module": "^2.11.0",
     "@ledgerhq/signer-utils": "workspace:^",
     "inversify": "catalog:",
     "purify-ts": "catalog:",

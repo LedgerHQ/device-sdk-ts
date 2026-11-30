@@ -43,7 +43,7 @@
     "purify-ts": "catalog:",
     "reflect-metadata": "catalog:",
     "xstate": "catalog:",
-    "@ledgerhq/context-module": "workspace:^"
+    "@ledgerhq/context-module": "^2.11.0"
   },
   "devDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
@@ -58,6 +58,6 @@
   },
   "peerDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
-    "@ledgerhq/context-module": "workspace:^"
+    "@ledgerhq/context-module": "^2.11.0"
   }
 }

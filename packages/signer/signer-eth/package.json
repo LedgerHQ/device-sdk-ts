@@ -61,7 +61,7 @@
     "ts-node": "catalog:"
   },
   "peerDependencies": {
-    "@ledgerhq/context-module": "workspace:^",
+    "@ledgerhq/context-module": "^2.11.0",
     "@ledgerhq/device-management-kit": "workspace:^"
   }
 }
