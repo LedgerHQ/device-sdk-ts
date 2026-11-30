@@ -1,15 +1,17 @@
 import WebSocket from "isomorphic-ws";
-import { Right } from "purify-ts";
+import { Left, Right } from "purify-ts";
 import { describe, it, vi } from "vitest";
 
 import { type InternalApi } from "@api/index";
+import { SecureChannelErrorType } from "@api/secure-channel/SecureChannelErrorType";
 import {
   type SecureChannelEvent,
   SecureChannelEventType,
 } from "@api/secure-channel/task/types";
+import { DeviceDisconnectedWhileSendingError } from "@api/transport/model/Errors";
 import {
   SecureChannelError,
-  SecureChannelErrorType,
+  WebSocketConnectionError,
 } from "@internal/secure-channel/model/Errors";
 
 import {
@@ -100,10 +102,13 @@ describe("ConnectToSecureChannelTask", () => {
     expect(events).toStrictEqual([
       {
         type: SecureChannelEventType.Error,
-        error: new SecureChannelError({
-          url: "wss://test-host.com",
-          errorMessage: "Invalid message received: invalidData",
-        }),
+        error: new SecureChannelError(
+          {
+            url: "wss://test-host.com",
+            errorMessage: "Invalid message received: invalidData",
+          },
+          SecureChannelErrorType.InvalidServerMessage,
+        ),
       },
     ]);
   });
@@ -482,11 +487,154 @@ describe("ConnectToSecureChannelTask", () => {
     expect(events).toStrictEqual([
       {
         type: SecureChannelEventType.Error,
-        error: new SecureChannelError({
-          url: "wss://test-host.com",
-          errorMessage: "My error",
-        }),
+        error: new SecureChannelError(
+          {
+            url: "wss://test-host.com",
+            errorMessage: "My error",
+          },
+          SecureChannelErrorType.ServerError,
+        ),
       },
     ]);
+  });
+
+  describe("error types", () => {
+    const runAndCollectEvents = () => {
+      const events: SecureChannelEvent[] = [];
+      task.run().subscribe((event) => events.push(event));
+      return events;
+    };
+    const sendQuery = (query: Record<string, unknown>) =>
+      mockWebSocket.onmessage!({
+        data: JSON.stringify({ ...mockMessage, ...query }),
+        type: "",
+        target: {} as WebSocket,
+      });
+    const getErrorTypes = (events: SecureChannelEvent[]) =>
+      events.flatMap((event) =>
+        event.type === SecureChannelEventType.Error
+          ? [event.error.errorType]
+          : [],
+      );
+
+    it("should type an invalid WebSocket connection as InvalidConnection", () => {
+      const invalidConnectionArgs = {
+        connection: Left(new WebSocketConnectionError("no network")),
+      };
+
+      expect(
+        () =>
+          new ConnectToSecureChannelTask(
+            mockInternalApi,
+            invalidConnectionArgs,
+          ),
+      ).toThrow(
+        expect.objectContaining({
+          errorType: SecureChannelErrorType.InvalidConnection,
+        }),
+      );
+    });
+
+    it("should type a WebSocket error as WebSocketError", () => {
+      const events = runAndCollectEvents();
+
+      mockWebSocket.onerror!({
+        type: "error",
+        message: "The Internet connection appears to be offline.",
+        error: new Error("offline"),
+        target: {} as WebSocket,
+      });
+
+      expect(getErrorTypes(events)).toStrictEqual([
+        SecureChannelErrorType.WebSocketError,
+      ]);
+    });
+
+    it("should type an unexpected WebSocket close as WebSocketClosed", () => {
+      const events = runAndCollectEvents();
+
+      mockWebSocket.onclose!({
+        type: "close",
+        code: 1006,
+        reason: "",
+        wasClean: false,
+        target: {} as WebSocket,
+      });
+
+      expect(getErrorTypes(events)).toStrictEqual([
+        SecureChannelErrorType.WebSocketClosed,
+      ]);
+    });
+
+    it("should type a transport failure during an exchange as Transport", async () => {
+      const transportError = new DeviceDisconnectedWhileSendingError();
+      sendApduFn.mockResolvedValue(Left(transportError));
+      const events = runAndCollectEvents();
+
+      sendQuery({ query: "exchange", nonce: 1, data: "e053000000" });
+      await new Promise((resolve) => setTimeout(resolve, TEST_DELAY));
+
+      expect(events).toContainEqual({
+        type: SecureChannelEventType.Error,
+        error: new SecureChannelError(
+          transportError,
+          SecureChannelErrorType.Transport,
+        ),
+      });
+    });
+
+    it("should type a transport failure during a bulk as Transport", async () => {
+      sendApduFn.mockResolvedValue(
+        Left(new DeviceDisconnectedWhileSendingError()),
+      );
+      const events = runAndCollectEvents();
+
+      sendQuery({ query: "bulk", data: ["e053000000"] });
+      await new Promise((resolve) => setTimeout(resolve, TEST_DELAY));
+
+      expect(getErrorTypes(events)).toStrictEqual([
+        SecureChannelErrorType.Transport,
+      ]);
+    });
+
+    it("should type a device status word without a specific type as UnknownStatusWord", async () => {
+      sendApduFn.mockResolvedValue(
+        Right({
+          data: new Uint8Array([]),
+          statusCode: new Uint8Array([0x6f, 0x00]),
+        }),
+      );
+      const events = runAndCollectEvents();
+
+      sendQuery({ query: "exchange", nonce: 1, data: "e053000000" });
+      await new Promise((resolve) => setTimeout(resolve, TEST_DELAY));
+
+      expect(events).toContainEqual({
+        type: SecureChannelEventType.Error,
+        error: new SecureChannelError(
+          {
+            url: "wss://test-host.com",
+            errorMessage: "Invalid status code: 0x6f00",
+          },
+          SecureChannelErrorType.UnknownStatusWord,
+        ),
+      });
+    });
+
+    it.each([
+      ["an EXCHANGE without APDU", { query: "exchange", data: ["e053000000"] }],
+      ["an EXCHANGE with an invalid APDU", { query: "exchange", data: "zz" }],
+      ["a BULK without APDUs", { query: "bulk", data: [] }],
+      ["a BULK with an invalid APDU", { query: "bulk", data: ["zz"] }],
+    ])("should type %s as InvalidServerData", async (_, query) => {
+      const events = runAndCollectEvents();
+
+      sendQuery(query);
+      await new Promise((resolve) => setTimeout(resolve, TEST_DELAY));
+
+      expect(getErrorTypes(events)).toStrictEqual([
+        SecureChannelErrorType.InvalidServerData,
+      ]);
+    });
   });
 });
