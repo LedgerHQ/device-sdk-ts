@@ -62,12 +62,17 @@ export class EthSignerDriver {
   }
 
   /**
-   * Open the Sign message action and Execute it with its default inputs
-   * ("Hello World"). The action stays pending until the message is reviewed and
-   * signed on the device screen.
+   * Open the Sign message action, fill the message when given (the default is
+   * "Hello World") and Execute it. The action stays pending until the message is
+   * reviewed and signed on the device screen.
    */
-  async signMessage(): Promise<void> {
+  async signMessage(message?: string): Promise<void> {
     await this.page.getByTestId("CTA_command-Sign message").click();
+    if (message !== undefined) {
+      const input = this.page.getByTestId("input-text_message");
+      await input.waitFor({ state: "visible" });
+      await input.fill(message);
+    }
     await this.page.getByTestId("CTA_send-device-action").click();
   }
 
