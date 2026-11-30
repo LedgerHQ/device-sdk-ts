@@ -8,11 +8,27 @@ import {
 import type { DmkError } from "@api/Error";
 
 export enum SecureChannelErrorType {
-  AppAlreadyInstalled,
-  DeviceLocked,
-  OutOfMemory,
-  RefusedByUser,
-  Unknown,
+  AppAlreadyInstalled = "AppAlreadyInstalled",
+  DeviceLocked = "DeviceLocked",
+  OutOfMemory = "OutOfMemory",
+  RefusedByUser = "RefusedByUser",
+  /** The WebSocket could not be created. */
+  InvalidConnection = "InvalidConnection",
+  /** The WebSocket reported an error, usually a network failure. */
+  WebSocketError = "WebSocketError",
+  /** The WebSocket closed before the end of the exchange. */
+  WebSocketClosed = "WebSocketClosed",
+  /** The server sent an `ERROR` query. */
+  ServerError = "ServerError",
+  /** The server sent a message that is not a valid query. */
+  InvalidServerMessage = "InvalidServerMessage",
+  /** The server sent an invalid APDU or invalid bulk data. */
+  InvalidServerData = "InvalidServerData",
+  /** The transport failed to send an APDU to the device. */
+  Transport = "Transport",
+  /** The device answered with a status word that has no specific type. */
+  UnknownStatusWord = "UnknownStatusWord",
+  Unknown = "Unknown",
 }
 
 /**
@@ -103,10 +119,10 @@ export class SecureChannelError implements DmkError {
         return new DeviceLockedError();
       case SecureChannelErrorType.RefusedByUser:
         return new RefusedByUserDAError();
-      case SecureChannelErrorType.Unknown:
-        return new UnknownDAError();
-      default:
+      case SecureChannelErrorType.AppAlreadyInstalled:
         return this;
+      default:
+        return new UnknownDAError();
     }
   }
 
@@ -114,10 +130,12 @@ export class SecureChannelError implements DmkError {
     switch (this.errorType) {
       case SecureChannelErrorType.DeviceLocked:
         return new DeviceLockedError();
-      case SecureChannelErrorType.Unknown:
-        return new UnknownDAError();
-      default:
+      case SecureChannelErrorType.AppAlreadyInstalled:
+      case SecureChannelErrorType.OutOfMemory:
+      case SecureChannelErrorType.RefusedByUser:
         return this;
+      default:
+        return new UnknownDAError();
     }
   }
 }

@@ -165,7 +165,10 @@ export type { InstalledApp } from "@api/secure-channel/device-action/ListInstall
 export { UninstallAppDeviceAction } from "@api/secure-channel/device-action/UninstallApp/UninstallAppDeviceAction";
 export { ConnectToSecureChannelTask } from "@api/secure-channel/task/ConnectToSecureChannelTask";
 export { SecureChannelEventType } from "@api/secure-channel/task/types";
-export { SecureChannelError } from "@internal/secure-channel/model/Errors";
+export {
+  SecureChannelError,
+  SecureChannelErrorType,
+} from "@internal/secure-channel/model/Errors";
 // TODO: remove from exported
 export { defaultApduReceiverServiceStubBuilder } from "@api/device-session/service/DefaultApduReceiverService.stub";
 export { defaultApduSenderServiceStubBuilder } from "@api/device-session/service/DefaultApduSenderService.stub";

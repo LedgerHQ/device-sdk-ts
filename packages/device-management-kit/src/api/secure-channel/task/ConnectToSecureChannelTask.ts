@@ -45,6 +45,7 @@ export class ConnectToSecureChannelTask {
     } else {
       throw new SecureChannelError(
         `Invalid WebSocket connection: ${String(this._args.connection.extract())}`,
+        SecureChannelErrorType.InvalidConnection,
       );
     }
     this._cryptoService = this._args.cryptoService ?? new NobleCryptoService();
@@ -80,10 +81,13 @@ export class ConnectToSecureChannelTask {
 
         subscriber.next({
           type: SecureChannelEventType.Error,
-          error: new SecureChannelError({
-            url: this._connection.url,
-            errorMessage: error.message,
-          }),
+          error: new SecureChannelError(
+            {
+              url: this._connection.url,
+              errorMessage: error.message,
+            },
+            SecureChannelErrorType.WebSocketError,
+          ),
         });
         subscriber.complete();
       };
@@ -100,10 +104,13 @@ export class ConnectToSecureChannelTask {
         } else {
           subscriber.next({
             type: SecureChannelEventType.Error,
-            error: new SecureChannelError({
-              url: this._connection.url,
-              errorMessage: "Connection closed unexpectedly",
-            }),
+            error: new SecureChannelError(
+              {
+                url: this._connection.url,
+                errorMessage: "Connection closed unexpectedly",
+              },
+              SecureChannelErrorType.WebSocketClosed,
+            ),
           });
         }
         subscriber.complete();
@@ -126,10 +133,13 @@ export class ConnectToSecureChannelTask {
           }
         } catch (_) {
           notifyError(
-            new SecureChannelError({
-              url: this._connection.url,
-              errorMessage: `Invalid message received: ${String(event.data)}`,
-            }),
+            new SecureChannelError(
+              {
+                url: this._connection.url,
+                errorMessage: `Invalid message received: ${String(event.data)}`,
+              },
+              SecureChannelErrorType.InvalidServerMessage,
+            ),
           );
           return;
         }
@@ -144,6 +154,7 @@ export class ConnectToSecureChannelTask {
               notifyError(
                 new SecureChannelError(
                   `${InMessageQueryEnum.EXCHANGE} data type should be an APDU`,
+                  SecureChannelErrorType.InvalidServerData,
                 ),
               );
               return;
@@ -153,7 +164,10 @@ export class ConnectToSecureChannelTask {
             const apdu = hexaStringToBuffer(data);
             if (apdu === null || apdu.length < 5) {
               notifyError(
-                new SecureChannelError(`Received invalid APDU data: ${data}`),
+                new SecureChannelError(
+                  `Received invalid APDU data: ${data}`,
+                  SecureChannelErrorType.InvalidServerData,
+                ),
               );
               return;
             }
@@ -183,7 +197,12 @@ export class ConnectToSecureChannelTask {
             // Map device response
             response.caseOf({
               Left: (error) => {
-                notifyError(new SecureChannelError(error));
+                notifyError(
+                  new SecureChannelError(
+                    error,
+                    SecureChannelErrorType.Transport,
+                  ),
+                );
               },
               Right: (apduResponse: ApduResponse) => {
                 let outMessageResponse: OutMessageResponseEnum;
@@ -249,7 +268,12 @@ export class ConnectToSecureChannelTask {
               input.data.length === 0 ||
               !input.data.every((data) => typeof data === "string")
             ) {
-              notifyError(new SecureChannelError("Invalid bulk data received"));
+              notifyError(
+                new SecureChannelError(
+                  "Invalid bulk data received",
+                  SecureChannelErrorType.InvalidServerData,
+                ),
+              );
               return;
             }
 
@@ -260,6 +284,7 @@ export class ConnectToSecureChannelTask {
                 notifyError(
                   new SecureChannelError(
                     `Received invalid APDU bulk data: ${input.data[i]}`,
+                    SecureChannelErrorType.InvalidServerData,
                   ),
                 );
                 return;
@@ -273,7 +298,12 @@ export class ConnectToSecureChannelTask {
 
               // Map device response
               if (response.isLeft()) {
-                notifyError(new SecureChannelError(response.extract()));
+                notifyError(
+                  new SecureChannelError(
+                    response.extract(),
+                    SecureChannelErrorType.Transport,
+                  ),
+                );
                 return;
               } else if (response.isRight()) {
                 const deviceError = this.mapDeviceError(response.extract());
@@ -328,10 +358,13 @@ export class ConnectToSecureChannelTask {
               break;
             }
             notifyError(
-              new SecureChannelError({
-                url: this._connection.url,
-                errorMessage: String(input.data),
-              }),
+              new SecureChannelError(
+                {
+                  url: this._connection.url,
+                  errorMessage: String(input.data),
+                },
+                SecureChannelErrorType.ServerError,
+              ),
             );
           }
         }
@@ -426,11 +459,14 @@ export class ConnectToSecureChannelTask {
       );
     }
 
-    return new SecureChannelError({
-      url: this._connection.url,
-      errorMessage: `Invalid status code: ${bufferToHexaString(
-        apduResponse.statusCode,
-      )}`,
-    });
+    return new SecureChannelError(
+      {
+        url: this._connection.url,
+        errorMessage: `Invalid status code: ${bufferToHexaString(
+          apduResponse.statusCode,
+        )}`,
+      },
+      SecureChannelErrorType.UnknownStatusWord,
+    );
   }
 }
