@@ -1026,6 +1026,9 @@ importers:
       '@ledgerhq/eslint-config-dsdk':
         specifier: workspace:^
         version: link:../../packages/config/eslint
+      '@ledgerhq/speculos-device-controller':
+        specifier: workspace:^
+        version: link:../../packages/speculos-device-controller
       '@react-native-community/cli':
         specifier: 'catalog:'
         version: 15.0.1(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)

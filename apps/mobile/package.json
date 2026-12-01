@@ -62,6 +62,7 @@
     "@babel/preset-env": "catalog:",
     "@babel/runtime": "catalog:",
     "@ledgerhq/eslint-config-dsdk": "workspace:^",
+    "@ledgerhq/speculos-device-controller": "workspace:^",
     "@react-native-community/cli": "catalog:",
     "@react-native-community/cli-platform-android": "catalog:",
     "@react-native-community/cli-platform-ios": "catalog:",
