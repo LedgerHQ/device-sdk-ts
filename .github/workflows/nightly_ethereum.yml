@@ -1,28 +1,37 @@
 name: "[Tests] Ethereum Nightly"
+# Run by nightly.yml, which sends the one Slack message for every chain, or on
+# its own, which sends this chain's message.
 on:
-  schedule:
-    # Run every day at 2:00 AM UTC
-    - cron: "0 2 * * *"
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      details:
-        description: "Extra line for the Slack notification"
-        required: false
-        default: ""
       with-cal-next:
         description: "Also run against CAL next, as scheduled runs do"
         type: boolean
         default: false
+      notify:
+        description: "Send this chain's own Slack message. nightly.yml sends one for every chain instead."
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      with-cal-next:
+        description: "Also run against CAL next, as scheduled runs do"
+        type: boolean
+        default: false
+      notify:
+        description: "Send this chain's own Slack message. nightly.yml sends one for every chain instead."
+        type: boolean
+        default: true
+      details:
+        description: "Extra line for the Slack notification"
+        required: false
+        default: ""
 
 env:
   FORCE_COLOR: "1"
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   cs-tester:
@@ -58,8 +67,11 @@ jobs:
   notify:
     name: Notify Slack
     needs: [cs-tester]
-    if: always()
+    if: ${{ always() && inputs.notify }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/slack-notify-composite

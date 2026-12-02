@@ -74,17 +74,59 @@ runs:
           echo "value=$WORKFLOW" >> "$GITHUB_OUTPUT"
         fi
 
-    # The payload below is YAML built by pasting values in, so a quote, a
-    # backslash or a line break in the details would break the message.
-    - name: Resolve details
+    # The message is built with jq so a quote, a backslash or a line break in
+    # the title or the details cannot break it. The table has one row per
+    # test and one column per device, taken from the run's own jobs, since
+    # needs.*.result folds a whole matrix into one value. Listing them needs
+    # `actions: read`; without it the message just has no table.
+    - name: Build the message
       if: steps.guard.outputs.enabled == 'true'
-      id: details
+      id: message
       shell: bash
       env:
-        INPUT_DETAILS: ${{ inputs.details }}
+        GH_TOKEN: ${{ github.token }}
+        CHANNEL: ${{ inputs.slack-channel-id }}
+        EMOJI: ${{ steps.status.outputs.emoji }}
+        LABEL: ${{ steps.status.outputs.label }}
+        TITLE: ${{ steps.title.outputs.value }}
+        DETAILS: ${{ inputs.details }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       run: |
-        DETAILS=$(printf '%s' "$INPUT_DETAILS" | tr -d '"\\\n')
-        echo "value=${DETAILS:+\\n$DETAILS}" >> "$GITHUB_OUTPUT"
+        TABLE=
+        if JOBS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"); then
+          TABLE=$(jq -c -f "$GITHUB_ACTION_PATH/job-table.jq" <<< "$JOBS")
+        else
+          echo "::warning::Could not list this run's jobs, so the Slack message has no table."
+        fi
+        jq -n \
+          --arg channel "$CHANNEL" \
+          --arg emoji "$EMOJI" \
+          --arg label "$LABEL" \
+          --arg title "$TITLE" \
+          --arg details "$DETAILS" \
+          --arg repo "$GITHUB_REPOSITORY" \
+          --arg branch "$GITHUB_REF_NAME" \
+          --arg url "$RUN_URL" \
+          --argjson table "${TABLE:-null}" \
+          '{
+            channel: $channel,
+            text: "\($emoji) \($title): \($label)",
+            blocks: ([
+              {
+                type: "section",
+                text: {
+                  type: "mrkdwn",
+                  text: ("\($emoji) *\($title)* — *\($label)*\n*Repo:* `\($repo)`\n*Branch:* `\($branch)`" + (if $details == "" then "" else "\n" + $details end))
+                }
+              },
+              $table,
+              {
+                type: "actions",
+                elements: [{type: "button", text: {type: "plain_text", text: "View workflow run"}, url: $url}]
+              }
+            ] | map(select(. != null)))
+          }' > "$RUNNER_TEMP/slack-payload.json"
+        echo "path=$RUNNER_TEMP/slack-payload.json" >> "$GITHUB_OUTPUT"
 
     - name: Post to Slack
       if: steps.guard.outputs.enabled == 'true'
@@ -92,18 +134,4 @@ runs:
       with:
         method: chat.postMessage
         token: ${{ inputs.slack-bot-token }}
-        payload: |
-          channel: "${{ inputs.slack-channel-id }}"
-          text: "${{ steps.status.outputs.emoji }} ${{ steps.title.outputs.value }}: ${{ steps.status.outputs.label }}"
-          blocks:
-            - type: section
-              text:
-                type: mrkdwn
-                text: "${{ steps.status.outputs.emoji }} *${{ steps.title.outputs.value }}* — *${{ steps.status.outputs.label }}*\n*Repo:* `${{ github.repository }}`\n*Branch:* `${{ github.ref_name }}`${{ steps.details.outputs.value }}"
-            - type: actions
-              elements:
-                - type: button
-                  text:
-                    type: plain_text
-                    text: "View workflow run"
-                  url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        payload-file-path: ${{ steps.message.outputs.path }}
