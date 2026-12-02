@@ -112,9 +112,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DETAILS: "*Bump:* ${{ steps.bump.outputs.summary }} · <${{ steps.pr.outputs.url }}|PR #${{ steps.pr.outputs.number }}>"
         run: |
-          WORKFLOW="nightly_$(echo ${{ matrix.family }} | tr - _).yml"
+          WORKFLOW=nightly.yml
           SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run "$WORKFLOW" --ref "$BRANCH" -f details="$DETAILS"
+          gh workflow run "$WORKFLOW" --ref "$BRANCH" -f chain="${{ matrix.family }}" -f details="$DETAILS"
           for _ in $(seq 30); do
             sleep 10
             RUN_ID=$(gh run list --workflow "$WORKFLOW" --branch "$BRANCH" --event workflow_dispatch --limit 1 \
