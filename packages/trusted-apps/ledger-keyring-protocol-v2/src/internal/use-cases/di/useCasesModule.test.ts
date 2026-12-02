@@ -31,7 +31,11 @@ const shared = {
 
 describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
   [
-    { mode: lkrpV2Modes.DEVICE, sessionId: "session-id" },
+    {
+      mode: lkrpV2Modes.DEVICE,
+      dmk: {} as DeviceManagementKit,
+      sessionId: "session-id",
+    },
     {
       ...shared,
       AuthenticateUseCase: AuthenticateWithDeviceUseCase,
@@ -57,11 +61,7 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     },
   ],
 ])("useCasesModule in %o mode", (mode, expected) => {
-  const container = makeContainer({
-    dmk: {} as DeviceManagementKit,
-    applicationId: 16,
-    mode,
-  });
+  const container = makeContainer({ mode });
 
   it.each(Object.entries(expected))("binds %s", (name, useCase) => {
     expect(

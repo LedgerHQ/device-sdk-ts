@@ -20,7 +20,11 @@ export const lkrpV2Modes = Object.freeze({
 } as const);
 
 export type LKRPV2Mode =
-  | { mode: typeof lkrpV2Modes.DEVICE; sessionId: DeviceSessionId }
+  | {
+      mode: typeof lkrpV2Modes.DEVICE;
+      dmk: DeviceManagementKit;
+      sessionId: DeviceSessionId;
+    }
   | {
       mode: typeof lkrpV2Modes.KEYPAIR;
       keyPair: MemberKeyPair;
@@ -28,18 +32,10 @@ export type LKRPV2Mode =
     };
 
 export class LedgerKeyringProtocolV2Builder {
-  private readonly dmk: DeviceManagementKit;
-  private readonly applicationId: number;
   private readonly config?: LKRPV2Config;
   private secureKeyStore?: SecureKeyStore;
 
-  constructor(args: {
-    dmk: DeviceManagementKit;
-    applicationId: number;
-    config?: LKRPV2Config;
-  }) {
-    this.dmk = args.dmk;
-    this.applicationId = args.applicationId;
+  constructor(args: { config?: LKRPV2Config } = {}) {
     this.config = args.config;
   }
 
@@ -50,8 +46,6 @@ export class LedgerKeyringProtocolV2Builder {
 
   build(mode: LKRPV2Mode): LedgerKeyringProtocolV2 {
     return new DefaultLedgerKeyringProtocolV2({
-      dmk: this.dmk,
-      applicationId: this.applicationId,
       config: this.config,
       secureKeyStore: this.secureKeyStore,
       mode,

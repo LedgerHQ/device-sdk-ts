@@ -9,14 +9,12 @@ import {
 } from "./LedgerKeyringProtocolV2Builder";
 
 describe("LedgerKeyringProtocolV2Builder", () => {
-  const builder = new LedgerKeyringProtocolV2Builder({
-    dmk: {} as DeviceManagementKit,
-    applicationId: 16,
-  });
+  const builder = new LedgerKeyringProtocolV2Builder();
 
   const kits = {
     device: builder.build({
       mode: lkrpV2Modes.DEVICE,
+      dmk: {} as DeviceManagementKit,
       sessionId: "session-id",
     }),
     keypair: builder.build({
