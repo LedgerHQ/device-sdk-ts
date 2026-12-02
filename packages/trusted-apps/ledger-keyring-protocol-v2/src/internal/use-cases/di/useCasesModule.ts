@@ -6,8 +6,6 @@ import {
 } from "@api/LedgerKeyringProtocolV2Builder";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
-import { DecryptDataUseCase } from "@internal/use-cases/encryption/DecryptDataUseCase";
-import { EncryptDataUseCase } from "@internal/use-cases/encryption/EncryptDataUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
 import { GetMembersUseCase } from "@internal/use-cases/members/GetMembersUseCase";
@@ -23,8 +21,6 @@ import { useCasesTypes } from "./useCasesTypes";
 export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
   new ContainerModule(({ bind }) => {
     bind(useCasesTypes.GetMembersUseCase).to(GetMembersUseCase);
-    bind(useCasesTypes.EncryptDataUseCase).to(EncryptDataUseCase);
-    bind(useCasesTypes.DecryptDataUseCase).to(DecryptDataUseCase);
 
     if (mode === lkrpV2Modes.DEVICE) {
       bind(useCasesTypes.AuthenticateUseCase).to(AuthenticateWithDeviceUseCase);

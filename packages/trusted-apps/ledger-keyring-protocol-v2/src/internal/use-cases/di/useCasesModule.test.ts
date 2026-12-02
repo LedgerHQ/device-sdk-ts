@@ -9,8 +9,6 @@ import {
 import { makeContainer } from "@internal/di";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
-import { DecryptDataUseCase } from "@internal/use-cases/encryption/DecryptDataUseCase";
-import { EncryptDataUseCase } from "@internal/use-cases/encryption/EncryptDataUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
 import { GetMembersUseCase } from "@internal/use-cases/members/GetMembersUseCase";
@@ -25,8 +23,6 @@ import { useCasesTypes } from "./useCasesTypes";
 
 const shared = {
   GetMembersUseCase,
-  EncryptDataUseCase,
-  DecryptDataUseCase,
 };
 
 describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([

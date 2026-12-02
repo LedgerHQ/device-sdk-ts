@@ -23,8 +23,4 @@ export interface LedgerKeyringProtocolV2 {
   getMembers: () => Promise<Either<LKRPV2Error, Member[]>>;
 
   deleteTrustchain: () => Promise<Either<LKRPV2Error, void>>;
-
-  encryptData: (data: Uint8Array) => Promise<Either<LKRPV2Error, Uint8Array>>;
-
-  decryptData: (data: Uint8Array) => Promise<Either<LKRPV2Error, Uint8Array>>;
 }

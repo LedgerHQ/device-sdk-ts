@@ -48,16 +48,4 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .get<UseCase<"deleteTrustchain">>(useCasesTypes.DeleteTrustchainUseCase)
       .execute();
   }
-
-  encryptData(data: Uint8Array) {
-    return this._container
-      .get<UseCase<"encryptData">>(useCasesTypes.EncryptDataUseCase)
-      .execute(data);
-  }
-
-  decryptData(data: Uint8Array) {
-    return this._container
-      .get<UseCase<"decryptData">>(useCasesTypes.DecryptDataUseCase)
-      .execute(data);
-  }
 }

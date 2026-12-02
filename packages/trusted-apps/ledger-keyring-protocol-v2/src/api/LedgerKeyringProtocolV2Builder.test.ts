@@ -32,8 +32,6 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       ["closeStream", () => kit.closeStream()],
       ["getMembers", () => kit.getMembers()],
       ["deleteTrustchain", () => kit.deleteTrustchain()],
-      ["encryptData", () => kit.encryptData(new Uint8Array())],
-      ["decryptData", () => kit.decryptData(new Uint8Array())],
     ])("%s returns a not implemented error", async (_name, call) => {
       const result = await call();
 

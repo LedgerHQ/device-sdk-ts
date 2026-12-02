@@ -11,6 +11,4 @@ export const useCasesTypes = {
   CloseStreamUseCase: Symbol.for("CloseStreamUseCase"),
   GetMembersUseCase: Symbol.for("GetMembersUseCase"),
   DeleteTrustchainUseCase: Symbol.for("DeleteTrustchainUseCase"),
-  EncryptDataUseCase: Symbol.for("EncryptDataUseCase"),
-  DecryptDataUseCase: Symbol.for("DecryptDataUseCase"),
 };
