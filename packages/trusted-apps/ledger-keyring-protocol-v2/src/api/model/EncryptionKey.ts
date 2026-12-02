@@ -1,10 +1,12 @@
-import { type DmkResult } from "@ledgerhq/device-management-kit";
+import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
 
-import { type LKRPV2Error } from "@api/model/Errors";
+// Placeholder until the spec defines which key pairs are needed.
+export type KeyPairs = MemberKeyPair[];
 
 export interface EncryptionKey {
-  readonly id: string;
+  readonly rootId: string;
   readonly path: string;
-  encrypt(data: Uint8Array): Promise<DmkResult<Uint8Array, LKRPV2Error>>;
-  decrypt(data: Uint8Array): Promise<DmkResult<Uint8Array, LKRPV2Error>>;
+  export(): Uint8Array;
+  encrypt(data: Uint8Array): Uint8Array;
+  decrypt(data: Uint8Array): Uint8Array;
 }

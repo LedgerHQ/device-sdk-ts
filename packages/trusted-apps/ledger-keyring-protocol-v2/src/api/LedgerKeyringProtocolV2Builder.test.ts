@@ -57,7 +57,7 @@ describe("LedgerKeyringProtocolV2Builder", () => {
 
     it.each<[string, () => Promise<DmkResult<unknown, unknown>>]>([
       ["getMembers", () => kit.getMembers()],
-      ["getEncryptionKey", () => kit.getEncryptionKey({ path: "/0'" })],
+      ["getEncryptionKey", () => kit.getEncryptionKey({ keyPairs: [] })],
     ])("%s returns a not implemented error", async (_name, call) => {
       const result = await call();
 

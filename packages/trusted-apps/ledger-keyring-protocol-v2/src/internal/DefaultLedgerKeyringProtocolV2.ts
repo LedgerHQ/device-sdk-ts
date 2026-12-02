@@ -7,6 +7,7 @@ import { type CreateTrustchainDAInput } from "@api/app-binder/CreateTrustchainDe
 import { type DeleteTrustchainDAInput } from "@api/app-binder/DeleteTrustchainDeviceActionTypes";
 import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
+import { type KeyPairs } from "@api/model/EncryptionKey";
 import { type JWT } from "@api/model/JWT";
 import { makeContainer, type MakeContainerProps } from "@internal/di";
 
@@ -61,7 +62,7 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute(input);
   }
 
-  getEncryptionKey(input: { path: string; jwt?: JWT }) {
+  getEncryptionKey(input: { keyPairs: KeyPairs }) {
     return this._container
       .get<UseCase<"getEncryptionKey">>(useCasesTypes.GetEncryptionKeyUseCase)
       .execute(input);
