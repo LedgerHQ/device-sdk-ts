@@ -9,6 +9,10 @@ on:
         description: "Extra line for the Slack notification"
         required: false
         default: ""
+      with-cal-next:
+        description: "Also run against CAL next, as scheduled runs do"
+        type: boolean
+        default: false
 
 env:
   FORCE_COLOR: "1"
@@ -22,13 +26,17 @@ concurrency:
 
 jobs:
   cs-tester:
-    name: Clear Signing Test (${{ matrix.device }})
+    name: Clear Signing Test (${{ matrix.device }}${{ matrix.cal-branch != 'main' && format(', CAL {0}', matrix.cal-branch) || '' }})
     runs-on: ledgerhq-device-sdk
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      # The emulator load of the main-only nightly; main runs first.
+      max-parallel: 3
       matrix:
+        # Dispatched runs, such as app-version bumps, read main only unless asked.
+        cal-branch: ${{ fromJSON((github.event_name == 'schedule' || inputs.with-cal-next) && '["main", "next"]' || '["main"]') }}
         device: [stax, nanox, flex]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -42,6 +50,7 @@ jobs:
           concurrency: "10"
           log-level: error
           enable-file-logging: "true"
+          cal-branch: ${{ matrix.cal-branch }}
           artifact-prefix: eth-nightly-logs
           summary-prefix: "Clear Signing Test"
           gating-token: ${{ secrets.GATING_TOKEN }}
