@@ -14,9 +14,18 @@ export type LKRPV2Config = {
   baseUrl?: string;
 };
 
+export const lkrpV2Modes = Object.freeze({
+  DEVICE: "device",
+  KEYPAIR: "keypair",
+} as const);
+
 export type LKRPV2Mode =
-  | { mode: "device"; sessionId: DeviceSessionId }
-  | { mode: "keypair"; keyPair: MemberKeyPair; rootId: string };
+  | { mode: typeof lkrpV2Modes.DEVICE; sessionId: DeviceSessionId }
+  | {
+      mode: typeof lkrpV2Modes.KEYPAIR;
+      keyPair: MemberKeyPair;
+      rootId: string;
+    };
 
 export class LedgerKeyringProtocolV2Builder {
   private readonly dmk: DeviceManagementKit;

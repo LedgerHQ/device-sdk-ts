@@ -3,7 +3,10 @@ import { type DeviceManagementKit } from "@ledgerhq/device-management-kit";
 import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
 import { LKRPV2NotImplementedError } from "@api/model/Errors";
 
-import { LedgerKeyringProtocolV2Builder } from "./LedgerKeyringProtocolV2Builder";
+import {
+  LedgerKeyringProtocolV2Builder,
+  lkrpV2Modes,
+} from "./LedgerKeyringProtocolV2Builder";
 
 describe("LedgerKeyringProtocolV2Builder", () => {
   const builder = new LedgerKeyringProtocolV2Builder({
@@ -12,9 +15,12 @@ describe("LedgerKeyringProtocolV2Builder", () => {
   });
 
   const kits = {
-    device: builder.build({ mode: "device", sessionId: "session-id" }),
+    device: builder.build({
+      mode: lkrpV2Modes.DEVICE,
+      sessionId: "session-id",
+    }),
     keypair: builder.build({
-      mode: "keypair",
+      mode: lkrpV2Modes.KEYPAIR,
       keyPair: {} as MemberKeyPair,
       rootId: "root-id",
     }),

@@ -2,7 +2,10 @@ import { type DeviceManagementKit } from "@ledgerhq/device-management-kit";
 import { describe, expect, it } from "vitest";
 
 import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
-import { type LKRPV2Mode } from "@api/LedgerKeyringProtocolV2Builder";
+import {
+  type LKRPV2Mode,
+  lkrpV2Modes,
+} from "@api/LedgerKeyringProtocolV2Builder";
 import { makeContainer } from "@internal/di";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
@@ -28,7 +31,7 @@ const shared = {
 
 describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
   [
-    { mode: "device", sessionId: "session-id" },
+    { mode: lkrpV2Modes.DEVICE, sessionId: "session-id" },
     {
       ...shared,
       AuthenticateUseCase: AuthenticateWithDeviceUseCase,
@@ -39,7 +42,11 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     },
   ],
   [
-    { mode: "keypair", keyPair: {} as MemberKeyPair, rootId: "root-id" },
+    {
+      mode: lkrpV2Modes.KEYPAIR,
+      keyPair: {} as MemberKeyPair,
+      rootId: "root-id",
+    },
     {
       ...shared,
       AuthenticateUseCase: AuthenticateWithKeyPairUseCase,

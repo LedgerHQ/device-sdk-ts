@@ -1,6 +1,9 @@
 import { ContainerModule } from "inversify";
 
-import { type LKRPV2Mode } from "@api/LedgerKeyringProtocolV2Builder";
+import {
+  type LKRPV2Mode,
+  lkrpV2Modes,
+} from "@api/LedgerKeyringProtocolV2Builder";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
 import { DecryptDataUseCase } from "@internal/use-cases/encryption/DecryptDataUseCase";
@@ -23,7 +26,7 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
     bind(useCasesTypes.EncryptDataUseCase).to(EncryptDataUseCase);
     bind(useCasesTypes.DecryptDataUseCase).to(DecryptDataUseCase);
 
-    if (mode === "device") {
+    if (mode === lkrpV2Modes.DEVICE) {
       bind(useCasesTypes.AuthenticateUseCase).to(AuthenticateWithDeviceUseCase);
       bind(useCasesTypes.AddMembersUseCase).to(AddMembersWithDeviceUseCase);
       bind(useCasesTypes.RemoveMembersUseCase).to(
