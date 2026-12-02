@@ -2,7 +2,7 @@ import { injectable } from "inversify";
 
 import { type AddMembersDAReturnType } from "@api/app-binder/AddMembersDeviceActionTypes";
 import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
-import { notImplementedDeviceAction } from "@internal/use-cases/utils/notImplemented";
+import { notImplementedDeviceAction } from "@internal/use-cases/utils/stubs";
 
 @injectable()
 export class AddMembersWithDeviceUseCase implements UseCase<"addMembers"> {

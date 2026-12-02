@@ -1,13 +1,17 @@
 import {
   DeviceActionStatus,
   type DeviceManagementKit,
+  type DmkResult,
   type ExecuteDeviceActionReturnType,
   isSuccessDmkResult,
 } from "@ledgerhq/device-management-kit";
 import { lastValueFrom } from "rxjs";
 
 import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
-import { LKRPV2NotImplementedError } from "@api/model/Errors";
+import {
+  LKRPV2NotImplementedError,
+  LKRPV2UnsupportedModeError,
+} from "@api/model/Errors";
 
 import {
   LedgerKeyringProtocolV2Builder,
@@ -51,16 +55,31 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       },
     );
 
-    it.each([["getMembers", () => kit.getMembers()]])(
-      "%s returns a not implemented error",
-      async (_name, call) => {
-        const result = await call();
+    it.each<[string, () => Promise<DmkResult<unknown, unknown>>]>([
+      ["getMembers", () => kit.getMembers()],
+      ["getEncryptionKey", () => kit.getEncryptionKey({ path: "/0'" })],
+    ])("%s returns a not implemented error", async (_name, call) => {
+      const result = await call();
 
-        expect(isSuccessDmkResult(result)).toBe(false);
-        expect("error" in result && result.error).toBeInstanceOf(
-          LKRPV2NotImplementedError,
-        );
-      },
-    );
+      expect(isSuccessDmkResult(result)).toBe(false);
+      expect("error" in result && result.error).toBeInstanceOf(
+        LKRPV2NotImplementedError,
+      );
+    });
   });
+
+  it.each([
+    ["device", kits.device, LKRPV2NotImplementedError],
+    ["keypair", kits.keypair, LKRPV2UnsupportedModeError],
+  ])(
+    "createTrustchain in %s mode ends with the expected error",
+    async (_mode, kit, error) => {
+      const state = await lastValueFrom(
+        kit.createTrustchain({ path: "/0'" }).observable,
+      );
+
+      expect(state.status).toBe(DeviceActionStatus.Error);
+      expect("error" in state && state.error).toBeInstanceOf(error);
+    },
+  );
 });

@@ -3,6 +3,7 @@ import { type Container } from "inversify";
 import { type AddMembersDAInput } from "@api/app-binder/AddMembersDeviceActionTypes";
 import { type AuthenticateDAInput } from "@api/app-binder/AuthenticateDeviceActionTypes";
 import { type CloseStreamDAInput } from "@api/app-binder/CloseStreamDeviceActionTypes";
+import { type CreateTrustchainDAInput } from "@api/app-binder/CreateTrustchainDeviceActionTypes";
 import { type DeleteTrustchainDAInput } from "@api/app-binder/DeleteTrustchainDeviceActionTypes";
 import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
@@ -21,6 +22,12 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
   authenticate(input?: AuthenticateDAInput) {
     return this._container
       .get<UseCase<"authenticate">>(useCasesTypes.AuthenticateUseCase)
+      .execute(input);
+  }
+
+  createTrustchain(input: CreateTrustchainDAInput) {
+    return this._container
+      .get<UseCase<"createTrustchain">>(useCasesTypes.CreateTrustchainUseCase)
       .execute(input);
   }
 
@@ -51,6 +58,12 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
   getMembers(input?: { jwt?: JWT }) {
     return this._container
       .get<UseCase<"getMembers">>(useCasesTypes.GetMembersUseCase)
+      .execute(input);
+  }
+
+  getEncryptionKey(input: { path: string; jwt?: JWT }) {
+    return this._container
+      .get<UseCase<"getEncryptionKey">>(useCasesTypes.GetEncryptionKeyUseCase)
       .execute(input);
   }
 }

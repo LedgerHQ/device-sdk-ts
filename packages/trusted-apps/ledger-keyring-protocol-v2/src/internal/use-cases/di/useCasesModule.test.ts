@@ -9,6 +9,7 @@ import {
 import { makeContainer } from "@internal/di";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
+import { GetEncryptionKeyUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
 import { GetMembersUseCase } from "@internal/use-cases/members/GetMembersUseCase";
@@ -16,6 +17,8 @@ import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/Remo
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
 import { CloseStreamWithKeyPairUseCase } from "@internal/use-cases/stream/CloseStreamWithKeyPairUseCase";
+import { CreateTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithDeviceUseCase";
+import { CreateTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithKeyPairUseCase";
 import { DeleteTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithDeviceUseCase";
 import { DeleteTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithKeyPairUseCase";
 
@@ -23,6 +26,7 @@ import { useCasesTypes } from "./useCasesTypes";
 
 const shared = {
   GetMembersUseCase,
+  GetEncryptionKeyUseCase,
 };
 
 describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
@@ -35,6 +39,7 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     {
       ...shared,
       AuthenticateUseCase: AuthenticateWithDeviceUseCase,
+      CreateTrustchainUseCase: CreateTrustchainWithDeviceUseCase,
       AddMembersUseCase: AddMembersWithDeviceUseCase,
       RemoveMembersUseCase: RemoveMembersWithDeviceUseCase,
       CloseStreamUseCase: CloseStreamWithDeviceUseCase,
@@ -50,6 +55,7 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     {
       ...shared,
       AuthenticateUseCase: AuthenticateWithKeyPairUseCase,
+      CreateTrustchainUseCase: CreateTrustchainWithKeyPairUseCase,
       AddMembersUseCase: AddMembersWithKeyPairUseCase,
       RemoveMembersUseCase: RemoveMembersWithKeyPairUseCase,
       CloseStreamUseCase: CloseStreamWithKeyPairUseCase,

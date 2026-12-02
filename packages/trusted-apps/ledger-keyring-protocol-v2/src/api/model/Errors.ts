@@ -7,4 +7,13 @@ export class LKRPV2NotImplementedError extends GeneralDmkError {
   }
 }
 
-export type LKRPV2Error = LKRPV2NotImplementedError;
+export class LKRPV2UnsupportedModeError extends GeneralDmkError {
+  override readonly _tag = "LedgerKeyringProtocolV2Error";
+  constructor(readonly message = "Not supported in this mode.") {
+    super(message);
+  }
+}
+
+export type LKRPV2Error =
+  | LKRPV2NotImplementedError
+  | LKRPV2UnsupportedModeError;
