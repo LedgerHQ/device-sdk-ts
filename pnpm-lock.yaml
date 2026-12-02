@@ -2983,12 +2983,12 @@ importers:
       inversify:
         specifier: 'catalog:'
         version: 7.5.1(reflect-metadata@0.2.2)
-      purify-ts:
-        specifier: 'catalog:'
-        version: 2.1.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
     devDependencies:
       '@ledgerhq/device-management-kit':
         specifier: workspace:^

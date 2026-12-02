@@ -40,8 +40,8 @@
   },
   "dependencies": {
     "inversify": "catalog:",
-    "purify-ts": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   },
   "devDependencies": {
     "@ledgerhq/eslint-config-dsdk": "workspace:^",

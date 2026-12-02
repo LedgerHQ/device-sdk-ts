@@ -1,12 +1,14 @@
+import { type DmkResult } from "@ledgerhq/device-management-kit";
 import { injectable } from "inversify";
-import { Left } from "purify-ts";
 
-import { LKRPV2NotImplementedError } from "@api/model/Errors";
+import { type LKRPV2Error } from "@api/model/Errors";
+import { type Member } from "@api/model/Member";
 import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
+import { notImplementedResult } from "@internal/use-cases/utils/notImplemented";
 
 @injectable()
 export class GetMembersUseCase implements UseCase<"getMembers"> {
-  execute() {
-    return Promise.resolve(Left(new LKRPV2NotImplementedError()));
+  execute(): Promise<DmkResult<Member[], LKRPV2Error>> {
+    return notImplementedResult();
   }
 }

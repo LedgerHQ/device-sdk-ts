@@ -1,14 +1,14 @@
 import { injectable } from "inversify";
-import { Left } from "purify-ts";
 
-import { LKRPV2NotImplementedError } from "@api/model/Errors";
+import { type RemoveMembersDAReturnType } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
+import { notImplementedDeviceAction } from "@internal/use-cases/utils/notImplemented";
 
 @injectable()
 export class RemoveMembersWithDeviceUseCase
   implements UseCase<"removeMembers">
 {
-  execute() {
-    return Promise.resolve(Left(new LKRPV2NotImplementedError()));
+  execute(): RemoveMembersDAReturnType {
+    return notImplementedDeviceAction();
   }
 }

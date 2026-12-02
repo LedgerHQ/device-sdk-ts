@@ -1,7 +1,12 @@
 import { type Container } from "inversify";
 
+import { type AddMembersDAInput } from "@api/app-binder/AddMembersDeviceActionTypes";
+import { type AuthenticateDAInput } from "@api/app-binder/AuthenticateDeviceActionTypes";
+import { type CloseStreamDAInput } from "@api/app-binder/CloseStreamDeviceActionTypes";
+import { type DeleteTrustchainDAInput } from "@api/app-binder/DeleteTrustchainDeviceActionTypes";
+import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
-import { type Fingerprint, type NewMember } from "@api/model/Member";
+import { type JWT } from "@api/model/JWT";
 import { makeContainer, type MakeContainerProps } from "@internal/di";
 
 import { type UseCase, useCasesTypes } from "./use-cases/di/useCasesTypes";
@@ -13,39 +18,39 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
     this._container = makeContainer(args);
   }
 
-  authenticate() {
+  authenticate(input?: AuthenticateDAInput) {
     return this._container
       .get<UseCase<"authenticate">>(useCasesTypes.AuthenticateUseCase)
-      .execute();
+      .execute(input);
   }
 
-  addMembers(input: { members: NewMember[] }) {
+  addMembers(input: AddMembersDAInput) {
     return this._container
       .get<UseCase<"addMembers">>(useCasesTypes.AddMembersUseCase)
       .execute(input);
   }
 
-  removeMembers(input: { memberIds: Fingerprint[] }) {
+  removeMembers(input: RemoveMembersDAInput) {
     return this._container
       .get<UseCase<"removeMembers">>(useCasesTypes.RemoveMembersUseCase)
       .execute(input);
   }
 
-  closeStream() {
+  closeStream(input?: CloseStreamDAInput) {
     return this._container
       .get<UseCase<"closeStream">>(useCasesTypes.CloseStreamUseCase)
-      .execute();
+      .execute(input);
   }
 
-  getMembers() {
-    return this._container
-      .get<UseCase<"getMembers">>(useCasesTypes.GetMembersUseCase)
-      .execute();
-  }
-
-  deleteTrustchain() {
+  deleteTrustchain(input?: DeleteTrustchainDAInput) {
     return this._container
       .get<UseCase<"deleteTrustchain">>(useCasesTypes.DeleteTrustchainUseCase)
-      .execute();
+      .execute(input);
+  }
+
+  getMembers(input?: { jwt?: JWT }) {
+    return this._container
+      .get<UseCase<"getMembers">>(useCasesTypes.GetMembersUseCase)
+      .execute(input);
   }
 }
