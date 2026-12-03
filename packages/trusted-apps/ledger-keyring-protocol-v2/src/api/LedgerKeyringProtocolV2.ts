@@ -5,7 +5,10 @@ import {
   type AddMembersDAReturnType,
 } from "@api/app-binder/AddMembersDeviceActionTypes";
 import { type AuthenticateDAReturnType } from "@api/app-binder/AuthenticateDeviceActionTypes";
-import { type CloseStreamDAReturnType } from "@api/app-binder/CloseStreamDeviceActionTypes";
+import {
+  type CloseStreamDAInput,
+  type CloseStreamDAReturnType,
+} from "@api/app-binder/CloseStreamDeviceActionTypes";
 import {
   type CreateTrustchainDAInput,
   type CreateTrustchainDAReturnType,
@@ -18,6 +21,7 @@ import {
 import { type EncryptionKey, type KeyPairs } from "@api/model/EncryptionKey";
 import { type LKRPV2Error } from "@api/model/Errors";
 import { type Member } from "@api/model/Member";
+import { type StreamPath } from "@api/model/StreamPath";
 
 export interface LedgerKeyringProtocolV2 {
   authenticate: () => AuthenticateDAReturnType;
@@ -30,13 +34,16 @@ export interface LedgerKeyringProtocolV2 {
 
   removeMembers: (input: RemoveMembersDAInput) => RemoveMembersDAReturnType;
 
-  closeStream: () => CloseStreamDAReturnType;
+  closeStream: (input: CloseStreamDAInput) => CloseStreamDAReturnType;
 
   deleteTrustchain: () => DeleteTrustchainDAReturnType;
 
-  getMembers: () => Promise<DmkResult<Member[], LKRPV2Error>>;
+  getMembers: (input: {
+    streamPath: StreamPath;
+  }) => Promise<DmkResult<Member[], LKRPV2Error>>;
 
   getEncryptionKey: (input: {
     keyPairs: KeyPairs;
+    streamPath: StreamPath;
   }) => Promise<DmkResult<EncryptionKey, LKRPV2Error>>;
 }

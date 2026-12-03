@@ -1,7 +1,9 @@
 import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
 import { type Fingerprint } from "@api/model/Member";
+import { type StreamPath } from "@api/model/StreamPath";
 
 export type RemoveMembersDAInput = {
+  readonly streamPath: StreamPath;
   readonly memberIds: Fingerprint[];
 };
 

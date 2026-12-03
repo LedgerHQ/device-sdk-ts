@@ -12,6 +12,7 @@ export * from "./model/Errors";
 export * from "./model/JWT";
 export * from "./model/Member";
 export * from "./model/Permissions";
+export * from "./model/StreamPath";
 export * from "@api/LedgerKeyringProtocolV2";
 export * from "@api/LedgerKeyringProtocolV2Builder";
 export * from "@api/SecureKeyStore";

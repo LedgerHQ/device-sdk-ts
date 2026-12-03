@@ -20,6 +20,7 @@ import {
 
 describe("LedgerKeyringProtocolV2Builder", () => {
   const builder = new LedgerKeyringProtocolV2Builder();
+  const streamPath = [0, 16];
 
   const kits = {
     device: builder.build({
@@ -39,9 +40,9 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       [string, () => ExecuteDeviceActionReturnType<unknown, unknown, unknown>]
     >([
       ["authenticate", () => kit.authenticate()],
-      ["addMembers", () => kit.addMembers({ members: [] })],
-      ["removeMembers", () => kit.removeMembers({ memberIds: [] })],
-      ["closeStream", () => kit.closeStream()],
+      ["addMembers", () => kit.addMembers({ streamPath, members: [] })],
+      ["removeMembers", () => kit.removeMembers({ streamPath, memberIds: [] })],
+      ["closeStream", () => kit.closeStream({ streamPath })],
       ["deleteTrustchain", () => kit.deleteTrustchain()],
     ])(
       "%s device action ends with a not implemented error",
@@ -56,8 +57,11 @@ describe("LedgerKeyringProtocolV2Builder", () => {
     );
 
     it.each<[string, () => Promise<DmkResult<unknown, unknown>>]>([
-      ["getMembers", () => kit.getMembers()],
-      ["getEncryptionKey", () => kit.getEncryptionKey({ keyPairs: [] })],
+      ["getMembers", () => kit.getMembers({ streamPath })],
+      [
+        "getEncryptionKey",
+        () => kit.getEncryptionKey({ keyPairs: [], streamPath }),
+      ],
     ])("%s returns a not implemented error", async (_name, call) => {
       const result = await call();
 
