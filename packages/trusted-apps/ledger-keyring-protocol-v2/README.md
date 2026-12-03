@@ -15,6 +15,14 @@ const lkrp = new LedgerKeyringProtocolV2Builder({
   .build({ mode: lkrpV2Modes.DEVICE, dmk, sessionId });
 ```
 
-Methods that change the trustchain return a device action in both modes; in `keypair` mode it completes without any device interaction. `getMembers` and `getEncryptionKey` return a `DmkResult`.
+Every method except `getEncryptionKey` returns a device action in both modes; in `keypair` mode it completes without any device interaction. `getEncryptionKey` returns a `DmkResult`.
+
+The kit authenticates its own backend calls and refreshes its JWT when needed, so no method takes a JWT. `authenticate()` always gets a new JWT from the backend and returns it with the `rootId`, for apps that call the backend themselves (cloudsync). The app keeps that JWT and calls `authenticate()` again when it is rejected.
+
+`addMembers`, `removeMembers`, `closeStream`, `getMembers` and `getEncryptionKey` take a `streamPath`: plain indices without hardening, like `[0, 16]`. The kit derives the full path, which `EncryptionKey.path` returns (`0'/0'/16'/1'`).
+
+```ts
+const { observable } = lkrp.getMembers({ streamPath: [0, 16] });
+```
 
 > **Note:** This package is a skeleton. Every method returns a `LKRPV2NotImplementedError`.
