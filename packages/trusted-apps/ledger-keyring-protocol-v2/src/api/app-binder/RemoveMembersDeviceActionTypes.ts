@@ -1,10 +1,8 @@
 import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
-import { type JWT } from "@api/model/JWT";
 import { type Fingerprint } from "@api/model/Member";
 
 export type RemoveMembersDAInput = {
   readonly memberIds: Fingerprint[];
-  readonly jwt?: JWT;
 };
 
 export type RemoveMembersDAOutput = void;

@@ -1,14 +1,10 @@
 import { type Container } from "inversify";
 
 import { type AddMembersDAInput } from "@api/app-binder/AddMembersDeviceActionTypes";
-import { type AuthenticateDAInput } from "@api/app-binder/AuthenticateDeviceActionTypes";
-import { type CloseStreamDAInput } from "@api/app-binder/CloseStreamDeviceActionTypes";
 import { type CreateTrustchainDAInput } from "@api/app-binder/CreateTrustchainDeviceActionTypes";
-import { type DeleteTrustchainDAInput } from "@api/app-binder/DeleteTrustchainDeviceActionTypes";
 import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
 import { type KeyPairs } from "@api/model/EncryptionKey";
-import { type JWT } from "@api/model/JWT";
 import { makeContainer, type MakeContainerProps } from "@internal/di";
 
 import { type UseCase, useCasesTypes } from "./use-cases/di/useCasesTypes";
@@ -20,10 +16,10 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
     this._container = makeContainer(args);
   }
 
-  authenticate(input?: AuthenticateDAInput) {
+  authenticate() {
     return this._container
       .get<UseCase<"authenticate">>(useCasesTypes.AuthenticateUseCase)
-      .execute(input);
+      .execute();
   }
 
   createTrustchain(input: CreateTrustchainDAInput) {
@@ -44,22 +40,22 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute(input);
   }
 
-  closeStream(input?: CloseStreamDAInput) {
+  closeStream() {
     return this._container
       .get<UseCase<"closeStream">>(useCasesTypes.CloseStreamUseCase)
-      .execute(input);
+      .execute();
   }
 
-  deleteTrustchain(input?: DeleteTrustchainDAInput) {
+  deleteTrustchain() {
     return this._container
       .get<UseCase<"deleteTrustchain">>(useCasesTypes.DeleteTrustchainUseCase)
-      .execute(input);
+      .execute();
   }
 
-  getMembers(input?: { jwt?: JWT }) {
+  getMembers() {
     return this._container
       .get<UseCase<"getMembers">>(useCasesTypes.GetMembersUseCase)
-      .execute(input);
+      .execute();
   }
 
   getEncryptionKey(input: { keyPairs: KeyPairs }) {

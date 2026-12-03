@@ -1,10 +1,6 @@
 import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
 import { type JWT } from "@api/model/JWT";
 
-export type AuthenticateDAInput = {
-  readonly jwt?: JWT;
-};
-
 export type AuthenticateDAOutput = {
   readonly jwt: JWT;
   readonly rootId: string;

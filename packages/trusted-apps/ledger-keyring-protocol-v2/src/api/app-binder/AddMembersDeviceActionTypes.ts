@@ -1,10 +1,8 @@
 import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
-import { type JWT } from "@api/model/JWT";
 import { type NewMember } from "@api/model/Member";
 
 export type AddMembersDAInput = {
   readonly members: NewMember[];
-  readonly jwt?: JWT;
 };
 
 export type AddMembersDAOutput = void;

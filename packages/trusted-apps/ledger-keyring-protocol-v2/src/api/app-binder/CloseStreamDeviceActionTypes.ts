@@ -1,9 +1,4 @@
 import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
-import { type JWT } from "@api/model/JWT";
-
-export type CloseStreamDAInput = {
-  readonly jwt?: JWT;
-};
 
 export type CloseStreamDAOutput = void;
 
