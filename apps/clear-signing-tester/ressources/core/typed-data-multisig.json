@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -80,7 +82,9 @@
           ]
         }
       },
-      "description": "Send ETH"
+      "description": "Send ETH",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -156,7 +160,9 @@
           ]
         }
       },
-      "description": "Send USDT"
+      "description": "Send USDT",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -232,7 +238,9 @@
           ]
         }
       },
-      "description": "Add Signer"
+      "description": "Add Signer",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -308,7 +316,9 @@
           ]
         }
       },
-      "description": "1inch Transaction"
+      "description": "1inch Transaction",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -384,7 +394,9 @@
           ]
         }
       },
-      "description": "Send ARB"
+      "description": "Send ARB",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -460,7 +472,9 @@
           ]
         }
       },
-      "description": "Update contract"
+      "description": "Update contract",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -536,7 +550,9 @@
           ]
         }
       },
-      "description": "Modify threshold"
+      "description": "Modify threshold",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -612,7 +628,9 @@
           ]
         }
       },
-      "description": "Reject on chain"
+      "description": "Reject on chain",
+      "expectedTexts": ["Contract Safe"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

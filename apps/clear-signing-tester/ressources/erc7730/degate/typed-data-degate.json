@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -42,7 +44,9 @@
           "nonce": 1
         }
       },
-      "description": "DeGate: AccountUpdate"
+      "description": "DeGate: AccountUpdate",
+      "expectedTexts": ["Contract DeGate AccountUpdate"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -86,7 +90,9 @@
           "storageID": 42
         }
       },
-      "description": "DeGate: Withdrawal"
+      "description": "DeGate: Withdrawal",
+      "expectedTexts": ["Contract DeGate Withdrawal"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -128,7 +134,9 @@
           "storageID": 43
         }
       },
-      "description": "DeGate: Transfer"
+      "description": "DeGate: Transfer",
+      "expectedTexts": ["Contract DeGate Transfer"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

@@ -205,7 +205,7 @@ sits in is free — `erc7730/uniswap/` holds one scenario of each group.
 | `coinApp`                 | yes      | `Ethereum`, `Solana`, `Tron` or a legacy Bitcoin app (see below)                                        |
 | `cases`                   | yes\*    | The inputs; `solanaProgram` takes none, its input comes from the RPC                                    |
 | `mode`                    | no       | `parallel` (default) or `sequential`                                                                    |
-| `osVersion`, `appVersion` | no       | Override the device's pin, together                                                                     |
+| `osVersion`, `appVersion` | no       | Override the device's pin, together; `osVersion` may map each device to its own OS                      |
 | `options`                 | no       | `blindSigningEnabled`, `skipOriginToken`, `addressBook`, `useRpc`, `distill`, `transactionCheckEnabled` |
 
 A case may carry keys prefixed with `_`, which the tester never reads. They are
@@ -308,6 +308,23 @@ onto the pre-release, which is what once cost the erc7730 typed-data runs three
 cases. A unit test fails if a contacts scenario stops pinning its own version,
 and another resolves `default_versions.json` for every scenario and device so a
 bad edit fails in CI rather than while acquiring a pod.
+
+The EIP-712 V1 typed-data scenarios (`erc7730-typed-data`, and the typed-data
+files of `gating` and `core`) pin Ethereum 1.23.0, the last app the signer drives
+through V1: from 1.24.0 it signs typed data through V2. Each device carries 1.23.0
+under its own OS, so `osVersion` maps each device to its own:
+
+```json
+{
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0"
+}
+```
+
+Bumps never move these pins, so V1 keeps running on the last builds that have
+it. Every V1 case forbids V2's `Review typed message to` title, and every case
+that CAL describes also expects V1's `Contract <intent>` field. A unit test fails
+if a V1 typed-data scenario follows `default_versions.json`.
 
 Resolution order is the scenario's own pin first, then `--os-version` /
 `--app-eth-version` / `--app-sol-version` for a one-off, then

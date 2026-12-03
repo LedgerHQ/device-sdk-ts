@@ -28,6 +28,7 @@ These are private apps, not published libraries:
 
 - The apps must use the DMK and the signers through their **public** package exports, never deep imports into `lib/` or `src/internal/`. The sample app is the reference integration for external developers.
 - `apps/docs`: code samples must match the current public API (method names, builder options).
+- `apps/clear-signing-tester`: an EIP-712 V1 typed-data scenario pins Ethereum 1.23.0 with an `osVersion` per device and forbids `Review typed message to`, and a described V1 case expects `Contract <intent>`.
 - React: hooks rules, cleanup of DMK subscriptions (`unsubscribe` in effect cleanups), no leaked device sessions.
 
 ## Do not flag

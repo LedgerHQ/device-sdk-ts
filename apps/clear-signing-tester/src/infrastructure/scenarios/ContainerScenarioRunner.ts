@@ -287,7 +287,11 @@ export class ContainerScenarioRunner implements ScenarioRunner {
         // default. Otherwise a mixed run would drag it onto a build that
         // answers 6e00 to the very APDU it tests.
         osVersion:
-          scenario.osVersion ?? this.runtime.osVersion ?? pins.osVersion,
+          (typeof scenario.osVersion === "string"
+            ? scenario.osVersion
+            : scenario.osVersion?.[device]) ??
+          this.runtime.osVersion ??
+          pins.osVersion,
         appVersion:
           scenario.appVersion ??
           coinApp.appVersionOverride(this.runtime) ??

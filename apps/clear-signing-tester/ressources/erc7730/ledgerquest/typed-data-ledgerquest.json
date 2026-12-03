@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -34,7 +36,9 @@
           "collectionId": "42"
         }
       },
-      "description": "LedgerQuest: Mint"
+      "description": "LedgerQuest: Mint",
+      "expectedTexts": ["Contract Mint"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

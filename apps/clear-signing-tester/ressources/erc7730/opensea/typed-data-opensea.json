@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -76,7 +78,9 @@
           "nonce": 0
         }
       },
-      "description": "OpenSea: Wyvern Order Listing"
+      "description": "OpenSea: Wyvern Order Listing",
+      "expectedTexts": ["Contract OpenSea Listing"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }
