@@ -12,7 +12,8 @@ import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authenticati
 import { GetEncryptionKeyUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
-import { GetMembersUseCase } from "@internal/use-cases/members/GetMembersUseCase";
+import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMembersWithDeviceUseCase";
+import { GetMembersWithKeyPairUseCase } from "@internal/use-cases/members/GetMembersWithKeyPairUseCase";
 import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/RemoveMembersWithDeviceUseCase";
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
@@ -25,7 +26,6 @@ import { DeleteTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustcha
 import { useCasesTypes } from "./useCasesTypes";
 
 const shared = {
-  GetMembersUseCase,
   GetEncryptionKeyUseCase,
 };
 
@@ -43,6 +43,7 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       AddMembersUseCase: AddMembersWithDeviceUseCase,
       RemoveMembersUseCase: RemoveMembersWithDeviceUseCase,
       CloseStreamUseCase: CloseStreamWithDeviceUseCase,
+      GetMembersUseCase: GetMembersWithDeviceUseCase,
       DeleteTrustchainUseCase: DeleteTrustchainWithDeviceUseCase,
     },
   ],
@@ -59,6 +60,7 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       AddMembersUseCase: AddMembersWithKeyPairUseCase,
       RemoveMembersUseCase: RemoveMembersWithKeyPairUseCase,
       CloseStreamUseCase: CloseStreamWithKeyPairUseCase,
+      GetMembersUseCase: GetMembersWithKeyPairUseCase,
       DeleteTrustchainUseCase: DeleteTrustchainWithKeyPairUseCase,
     },
   ],

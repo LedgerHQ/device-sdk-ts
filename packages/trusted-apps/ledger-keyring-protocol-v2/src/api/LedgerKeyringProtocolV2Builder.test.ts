@@ -43,6 +43,7 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       ["addMembers", () => kit.addMembers({ streamPath, members: [] })],
       ["removeMembers", () => kit.removeMembers({ streamPath, memberIds: [] })],
       ["closeStream", () => kit.closeStream({ streamPath })],
+      ["getMembers", () => kit.getMembers({ streamPath })],
       ["deleteTrustchain", () => kit.deleteTrustchain()],
     ])(
       "%s device action ends with a not implemented error",
@@ -57,7 +58,6 @@ describe("LedgerKeyringProtocolV2Builder", () => {
     );
 
     it.each<[string, () => Promise<DmkResult<unknown, unknown>>]>([
-      ["getMembers", () => kit.getMembers({ streamPath })],
       [
         "getEncryptionKey",
         () => kit.getEncryptionKey({ keyPairs: [], streamPath }),

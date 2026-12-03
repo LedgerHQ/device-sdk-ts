@@ -3,6 +3,7 @@ export * from "./app-binder/AuthenticateDeviceActionTypes";
 export * from "./app-binder/CloseStreamDeviceActionTypes";
 export * from "./app-binder/CreateTrustchainDeviceActionTypes";
 export * from "./app-binder/DeleteTrustchainDeviceActionTypes";
+export * from "./app-binder/GetMembersDeviceActionTypes";
 export * from "./app-binder/LKRPV2DeviceActionTypes";
 export * from "./app-binder/RemoveMembersDeviceActionTypes";
 export * from "./crypto/MemberKeyPair";

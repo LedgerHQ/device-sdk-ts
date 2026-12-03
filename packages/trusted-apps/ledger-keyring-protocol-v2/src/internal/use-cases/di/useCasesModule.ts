@@ -9,7 +9,8 @@ import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authenticati
 import { GetEncryptionKeyUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
-import { GetMembersUseCase } from "@internal/use-cases/members/GetMembersUseCase";
+import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMembersWithDeviceUseCase";
+import { GetMembersWithKeyPairUseCase } from "@internal/use-cases/members/GetMembersWithKeyPairUseCase";
 import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/RemoveMembersWithDeviceUseCase";
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
@@ -23,7 +24,6 @@ import { useCasesTypes } from "./useCasesTypes";
 
 export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
   new ContainerModule(({ bind }) => {
-    bind(useCasesTypes.GetMembersUseCase).to(GetMembersUseCase);
     bind(useCasesTypes.GetEncryptionKeyUseCase).to(GetEncryptionKeyUseCase);
 
     if (mode === lkrpV2Modes.DEVICE) {
@@ -36,6 +36,7 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
         RemoveMembersWithDeviceUseCase,
       );
       bind(useCasesTypes.CloseStreamUseCase).to(CloseStreamWithDeviceUseCase);
+      bind(useCasesTypes.GetMembersUseCase).to(GetMembersWithDeviceUseCase);
       bind(useCasesTypes.DeleteTrustchainUseCase).to(
         DeleteTrustchainWithDeviceUseCase,
       );
@@ -51,6 +52,7 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
         RemoveMembersWithKeyPairUseCase,
       );
       bind(useCasesTypes.CloseStreamUseCase).to(CloseStreamWithKeyPairUseCase);
+      bind(useCasesTypes.GetMembersUseCase).to(GetMembersWithKeyPairUseCase);
       bind(useCasesTypes.DeleteTrustchainUseCase).to(
         DeleteTrustchainWithKeyPairUseCase,
       );
