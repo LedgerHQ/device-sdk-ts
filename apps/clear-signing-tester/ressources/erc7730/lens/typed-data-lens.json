@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -44,7 +46,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "Lens: Post"
+      "description": "Lens: Post",
+      "expectedTexts": ["Contract Post"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -80,7 +84,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "Lens: Follow"
+      "description": "Lens: Follow",
+      "expectedTexts": ["Contract Follow"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -130,7 +136,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "Lens: Comment"
+      "description": "Lens: Comment",
+      "expectedTexts": ["Contract Comment"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -172,7 +180,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "Lens: Mirror"
+      "description": "Lens: Mirror",
+      "expectedTexts": ["Contract mirror"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -210,7 +220,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "Lens: ChangeDelegatedExecutorsConfig"
+      "description": "Lens: ChangeDelegatedExecutorsConfig",
+      "expectedTexts": ["Contract ChangeDelegatedExecutorsConfig"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }
