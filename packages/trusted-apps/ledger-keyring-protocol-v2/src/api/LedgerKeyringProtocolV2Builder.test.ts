@@ -78,9 +78,7 @@ describe("LedgerKeyringProtocolV2Builder", () => {
   ])(
     "createTrustchain in %s mode ends with the expected error",
     async (_mode, kit, error) => {
-      const state = await lastValueFrom(
-        kit.createTrustchain({ path: "/0'" }).observable,
-      );
+      const state = await lastValueFrom(kit.createTrustchain().observable);
 
       expect(state.status).toBe(DeviceActionStatus.Error);
       expect("error" in state && state.error).toBeInstanceOf(error);

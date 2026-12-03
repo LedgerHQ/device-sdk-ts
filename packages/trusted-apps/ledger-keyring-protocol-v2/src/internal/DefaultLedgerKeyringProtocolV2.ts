@@ -2,7 +2,6 @@ import { type Container } from "inversify";
 
 import { type AddMembersDAInput } from "@api/app-binder/AddMembersDeviceActionTypes";
 import { type CloseStreamDAInput } from "@api/app-binder/CloseStreamDeviceActionTypes";
-import { type CreateTrustchainDAInput } from "@api/app-binder/CreateTrustchainDeviceActionTypes";
 import { type GetMembersDAInput } from "@api/app-binder/GetMembersDeviceActionTypes";
 import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
@@ -25,10 +24,10 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute();
   }
 
-  createTrustchain(input: CreateTrustchainDAInput) {
+  createTrustchain() {
     return this._container
       .get<UseCase<"createTrustchain">>(useCasesTypes.CreateTrustchainUseCase)
-      .execute(input);
+      .execute();
   }
 
   addMembers(input: AddMembersDAInput) {
