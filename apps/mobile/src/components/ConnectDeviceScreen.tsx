@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   FlatList,
   type FlatListProps,
+  Switch,
   View,
 } from "react-native";
 import { type ThemeProps } from "_common/types.ts";
@@ -64,6 +65,7 @@ export const ConnectDeviceScreen: React.FC = () => {
     React.useState<Error | null>(null);
   const [connectionError, setConnectionError] = React.useState<unknown>(null);
   const [isScanningDevices, setIsScanningDevices] = React.useState(false);
+  const [isPolling, setIsPolling] = React.useState(true);
   /** Every transport when unset: one failing, like BLE in a simulator, ends the scan. */
   const [scanTransport, setScanTransport] =
     React.useState<TransportIdentifier>();
@@ -124,7 +126,10 @@ export const ConnectDeviceScreen: React.FC = () => {
       setIsScanningDevices(false);
       setConnectionError(null);
       try {
-        await dmk.connect({ device });
+        await dmk.connect({
+          device,
+          sessionRefresherOptions: { isRefresherDisabled: !isPolling },
+        });
         navigate(RootScreens.Command, {
           screen: CommandsScreens.DeviceActionTester,
         });
@@ -133,7 +138,7 @@ export const ConnectDeviceScreen: React.FC = () => {
         console.error(error);
       }
     },
-    [dmk, navigate],
+    [dmk, navigate, isPolling],
   );
 
   const [autoConnectingToFirstHidDevice, setAutoConnectingToFirstHidDevice] =
@@ -239,6 +244,20 @@ export const ConnectDeviceScreen: React.FC = () => {
                       </Button>
                     </>
                   )}
+                </View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: 8,
+                  }}>
+                  <Text>Poll the device state</Text>
+                  <Switch
+                    testID="input-switch_polling"
+                    value={isPolling}
+                    onValueChange={setIsPolling}
+                  />
                 </View>
               </>
             ) : (

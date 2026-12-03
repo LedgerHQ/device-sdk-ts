@@ -107,7 +107,7 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
       )}
       {output && (
         <OutputScrollView>
-          <Text>{output}</Text>
+          <Text testID="box_device-commands-responses">{output}</Text>
         </OutputScrollView>
       )}
     </Popin>
