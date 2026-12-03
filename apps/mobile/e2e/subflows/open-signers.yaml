@@ -1,0 +1,17 @@
+# Opens the Signers tab on its kit list, from wherever it was left.
+appId: com.ledger.dmk.samplern
+---
+- tapOn:
+    id: "CTA_route-to-/signers"
+- repeat:
+    while:
+      visible:
+        id: "CTA_back"
+    commands:
+      - tapOn:
+          id: "CTA_back"
+# The kits are built once the origin token request is answered or times out.
+- extendedWaitUntil:
+    visible:
+      id: "text_signer-kits-status"
+    timeout: 30000

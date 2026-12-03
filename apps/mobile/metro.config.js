@@ -22,7 +22,8 @@ const config = {
   watchFolders: [path.resolve(__dirname, "../../")],
   resolver: {
     unstable_enablePackageExports: true,
-    unstable_conditionNames: ["browser", "react-native", "import", "require"],
+    // Ledger Wallet's resolution: a package's browser build may rely on Web APIs.
+    unstable_conditionNames: ["react-native", "import", "require"],
     resolverMainFields: [
       "browser",
       "react-native",

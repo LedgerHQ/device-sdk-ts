@@ -4,6 +4,7 @@ import { expect, test as base } from "vitest";
 import { DeviceActionsDriver } from "./utils/drivers/DeviceActionsDriver";
 import { EthSignerDriver } from "./utils/drivers/EthSignerDriver";
 import { MockDeviceDriver } from "./utils/drivers/MockDeviceDriver";
+import { SignersDriver } from "./utils/drivers/SignersDriver";
 import { HarnessServer } from "./utils/harnessServer";
 import { startLogcat } from "./utils/logcat";
 
@@ -18,10 +19,12 @@ type Fixtures = {
   disablePolling: boolean;
   /** Fails the test when the app reports a runtime error in logcat. */
   runtimeErrors: void;
+  /** Serves the origin token to the app and takes back what Maestro reads. */
   harness: HarnessServer;
   mockClient: MockClient;
   device: MockDeviceDriver;
   deviceActions: DeviceActionsDriver;
+  signers: SignersDriver;
   ethSigner: EthSignerDriver;
 };
 
@@ -70,6 +73,9 @@ export const test = base.extend<Fixtures>({
   },
   deviceActions: async ({ harness }, use) => {
     await use(new DeviceActionsDriver(harness));
+  },
+  signers: async ({ harness }, use) => {
+    await use(new SignersDriver(harness));
   },
   ethSigner: async ({ harness }, use) => {
     await use(new EthSignerDriver(harness));

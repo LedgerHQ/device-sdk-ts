@@ -32,7 +32,7 @@ const describe = (value: unknown): string => {
   }
 };
 
-const report = (source: string, error: unknown): void => {
+export const reportRuntimeError = (source: string, error: unknown): void => {
   console.error(`${RUNTIME_ERROR_MARKER} ${source} ${describe(error)}`);
 };
 
@@ -55,7 +55,8 @@ export class RuntimeErrorLogger implements LoggerSubscriberService {
     const texts = [message];
     collectTexts(options.data, 0, texts);
     const error = texts.find(text => RUNTIME_ERROR_PATTERN.test(text));
-    if (error !== undefined) report(`sdk-log[${options.tag}]`, error);
+    if (error !== undefined)
+      reportRuntimeError(`sdk-log[${options.tag}]`, error);
   }
 }
 
@@ -66,7 +67,7 @@ export class RuntimeErrorLogger implements LoggerSubscriberService {
 export const installRuntimeErrorTripwire = (): void => {
   const previousHandler = ErrorUtils.getGlobalHandler();
   ErrorUtils.setGlobalHandler((error, isFatal) => {
-    report(isFatal ? "uncaught-fatal" : "uncaught", error);
+    reportRuntimeError(isFatal ? "uncaught-fatal" : "uncaught", error);
     previousHandler(error, isFatal);
   });
 
@@ -79,7 +80,8 @@ export const installRuntimeErrorTripwire = (): void => {
     }
     hermes.enablePromiseRejectionTracker({
       allRejections: true,
-      onUnhandled: (_id, rejection) => report("unhandled-rejection", rejection),
+      onUnhandled: (_id, rejection) =>
+        reportRuntimeError("unhandled-rejection", rejection),
     });
   }
   console.log(TRIPWIRE_READY_MARKER);
