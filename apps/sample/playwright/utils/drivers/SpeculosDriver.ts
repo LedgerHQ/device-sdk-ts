@@ -36,6 +36,9 @@ const BLIND_BLOCKED_MARKERS = ["go to settings"];
 // Web3 Checks opt-in prompt ("Enable Transaction Check?"). Not just
 // "transaction check": the review shows the check verdict with those words.
 const TX_CHECK_MARKERS = ["enable transaction check"];
+// Confirmation banner shown for a moment after "Yes, enable"; it dismisses
+// itself, so a tap on it can land on the review's first page and skip it.
+const TX_CHECK_ENABLED_BANNER = /^transaction check\s+enabled$/i;
 
 const includesAny = (text: string, markers: string[]): boolean => {
   const lower = text.toLowerCase();
@@ -289,9 +292,14 @@ export class SpeculosDriver {
         await touch.continueToBlindSigning();
       } else if (includesAny(screen, BLIND_WARNING_MARKERS)) {
         await touch.acceptBlindSigning();
-      } else if (screen === "" || includesAny(screen, HOME_MARKERS)) {
-        // Transient idle screen while the host builds clear-signing contexts -
-        // wait for the review to (re)appear rather than tapping blindly.
+      } else if (
+        screen === "" ||
+        includesAny(screen, HOME_MARKERS) ||
+        TX_CHECK_ENABLED_BANNER.test(screen.trim())
+      ) {
+        // Transient idle screen while the host builds clear-signing contexts,
+        // or the self-dismissing opt-in banner - wait for the review to
+        // (re)appear rather than tapping blindly.
       } else {
         await touch.navigateNext();
       }
