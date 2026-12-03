@@ -157,7 +157,7 @@ test.describe("signer litecoin: get address", { tag: "@speculos" }, () => {
           timeout: 30_000,
         })
         .toContain(BECH32_ADDRESS);
-      await emulator.attachScreenshot("confirm-address");
+      await emulator.captureScreenshot("confirm-address");
       await emulator.touch().mainButton();
     });
 
@@ -193,7 +193,7 @@ test.describe("signer litecoin: get address", { tag: "@speculos" }, () => {
       const emulator = speculos(dev);
       await emulator.waitReady();
       await waitForVerifyScreen(emulator);
-      await emulator.attachScreenshot("verify-address");
+      await emulator.captureScreenshot("verify-address");
       // Cancel sits in the bottom-left cell of the footer.
       await emulator.touch().reject();
     });

@@ -137,7 +137,7 @@ export const test = base.extend<Fixtures>({
       return driver;
     });
     for (const driver of drivers) {
-      await driver.saveScreenshot("final");
+      await driver.captureScreenshot("final");
       driver.dispose();
     }
   },
