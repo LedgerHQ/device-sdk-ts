@@ -1,40 +1,34 @@
 import { type HarnessServer } from "../harnessServer";
-import { type DeviceActionResult, ResponsesDriver } from "./ResponsesDriver";
-import { SignersDriver } from "./SignersDriver";
+import { SignerKitDriver } from "./SignerKitDriver";
 
 /** Drives the Ethereum signer in the Signers tab, like the desktop's driver. */
-export class EthSignerDriver {
-  private readonly signers: SignersDriver;
-  private readonly responses: ResponsesDriver;
-
+export class EthSignerDriver extends SignerKitDriver {
   constructor(harness: HarnessServer) {
-    this.signers = new SignersDriver(harness);
-    this.responses = new ResponsesDriver(harness);
+    super(harness, "Ethereum");
   }
 
-  open(): Promise<void> {
-    return this.signers.openKit("Ethereum");
+  getAddress({
+    checkOnDevice = false,
+  }: { checkOnDevice?: boolean } = {}): Promise<void> {
+    return this.run("Get address", {
+      switches: checkOnDevice ? ["checkOnDevice"] : [],
+    });
   }
 
-  getAddress(): Promise<void> {
-    return this.signers.run("Get address");
+  /** Signs the default message, "Hello World". */
+  signMessage(): Promise<void> {
+    return this.run("Sign message");
   }
 
   /** Signs `transaction`, a serialized unsigned transaction in hex. */
   signTransaction(transaction: string): Promise<void> {
-    return this.signers.run("Sign transaction", {
-      field: "transaction",
-      text: transaction,
+    return this.run("Sign transaction", { fields: { transaction } });
+  }
+
+  /** Signs `message`, an EIP-712 message as JSON; by default, the desktop's. */
+  signTypedMessage(message?: string): Promise<void> {
+    return this.run("Sign typed message", {
+      fields: message === undefined ? {} : { message },
     });
-  }
-
-  lastResult<Output>(
-    options: { timeout?: number } = {},
-  ): Promise<DeviceActionResult<Output>> {
-    return this.responses.lastJson<DeviceActionResult<Output>>(options);
-  }
-
-  lastError(options: { timeout?: number } = {}): Promise<string> {
-    return this.responses.lastText(options);
   }
 }

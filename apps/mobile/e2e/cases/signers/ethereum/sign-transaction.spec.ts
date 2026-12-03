@@ -4,7 +4,7 @@ import {
 } from "@ledgerhq/device-mockserver-client";
 import { describe } from "vitest";
 
-import { expect, test } from "../../../fixtures";
+import { expect, SPECULOS, test } from "../../../fixtures";
 
 const STAX_WITH_ETH: DeviceConfig = {
   name: "Ledger Stax",
@@ -22,7 +22,8 @@ const STAX_WITH_ETH: DeviceConfig = {
 const NATIVE_TRANSFER =
   "0xeb808504a817c80082520894123456789012345678901234567890123456789087038d7ea4c6800080018080";
 
-// Recorded from the Ethereum app 1.22.0 on Speculos with the default test seed.
+// Recorded from the Ethereum app 1.22.0 on Speculos with the default test seed,
+// for CI until it can reach Speculinho.
 const ETHEREUM_APP_MOCKS: MockConfig[] = [
   // GetAppAndVersion: Ethereum 1.22.0 is open
   {
@@ -56,26 +57,57 @@ interface SignTransactionOutput {
   v: number;
 }
 
-describe("signer ethereum: sign transaction", () => {
-  test("signs a native transfer", async ({ device, ethSigner }) => {
-    const dev = await device.add(STAX_WITH_ETH);
-    await device.addMocks(dev, ETHEREUM_APP_MOCKS);
-    await device.connect(dev);
+// The outputs aren't compared: the unit and desktop suites check them. A case
+// checks the flow runs to the end on Hermes, with no runtime error.
+describe.runIf(SPECULOS)("signer ethereum: sign transaction", () => {
+  test("signs a native transfer approved on the device screen", async ({
+    device,
+    ethSigner,
+    speculos,
+  }) => {
+    const dev = await device.addAndConnect(STAX_WITH_ETH);
 
-    // Get address first, as the desktop spec does before signing.
+    // Get address opens the app, so blind signing can be enabled in its
+    // settings: the review would otherwise be blocked without a CAL context.
+    const emulator = speculos(dev);
     await ethSigner.open();
     await ethSigner.getAddress();
-    await ethSigner.lastResult();
+    expect((await ethSigner.lastResult()).status).toBe("completed");
+    await emulator.waitReady();
+    await emulator.enableBlindSigning();
 
     await ethSigner.open();
     await ethSigner.signTransaction(NATIVE_TRANSFER);
+    await emulator.approveSigning();
 
-    const result = await ethSigner.lastResult<SignTransactionOutput>();
-    expect(result.status).toBe("completed");
-    expect(result.output).toEqual({
-      v: 38,
-      r: "0xe1efe34a50d21592aded657578cd13b2633f4e6d4c9a69c87beb8b7b9f0b4c28",
-      s: "0x16a21f4f34dfa3cfec9de28758b6d73361218eb6d1d5b759d445e05d59afa44c",
-    });
+    expect((await ethSigner.lastResult()).status).toBe("completed");
   });
 });
+
+describe.skipIf(SPECULOS)(
+  "signer ethereum: sign transaction, with fixed device answers",
+  () => {
+    test("signs a native transfer", async ({ device, ethSigner }) => {
+      const dev = await device.add(STAX_WITH_ETH);
+      await device.addMocks(dev, ETHEREUM_APP_MOCKS);
+      await device.connect(dev);
+
+      // Get address first, as the desktop spec does before signing.
+      await ethSigner.open();
+      await ethSigner.getAddress();
+      expect((await ethSigner.lastResult()).status).toBe("completed");
+
+      await ethSigner.open();
+      await ethSigner.signTransaction(NATIVE_TRANSFER);
+
+      // The device answers are fixed, so the signature can't go stale.
+      const result = await ethSigner.lastResult<SignTransactionOutput>();
+      expect(result.status).toBe("completed");
+      expect(result.output).toEqual({
+        v: 38,
+        r: "0xe1efe34a50d21592aded657578cd13b2633f4e6d4c9a69c87beb8b7b9f0b4c28",
+        s: "0x16a21f4f34dfa3cfec9de28758b6d73361218eb6d1d5b759d445e05d59afa44c",
+      });
+    });
+  },
+);

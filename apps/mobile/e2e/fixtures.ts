@@ -1,20 +1,35 @@
-import { MockClient } from "@ledgerhq/device-mockserver-client";
+import { type Device, MockClient } from "@ledgerhq/device-mockserver-client";
 import { expect, test as base } from "vitest";
 
+import { BtcLegacySignerDriver } from "./utils/drivers/BtcLegacySignerDriver";
+import { BtcSignerDriver } from "./utils/drivers/BtcSignerDriver";
 import { DeviceActionsDriver } from "./utils/drivers/DeviceActionsDriver";
 import { EthSignerDriver } from "./utils/drivers/EthSignerDriver";
+import { LedgerWalletDriver } from "./utils/drivers/LedgerWalletDriver";
 import { MockDeviceDriver } from "./utils/drivers/MockDeviceDriver";
 import { SignersDriver } from "./utils/drivers/SignersDriver";
+import { SolSignerDriver } from "./utils/drivers/SolSignerDriver";
+import { SpeculosDriver } from "./utils/drivers/SpeculosDriver";
+import { XrpSignerDriver } from "./utils/drivers/XrpSignerDriver";
 import { HarnessServer } from "./utils/harnessServer";
 import { startLogcat } from "./utils/logcat";
 
 const MOCK_SERVER_URL =
   process.env["MOCK_SERVER_URL"] ?? "http://localhost:9752";
 
+/**
+ * Whether the cases driving a live Speculos run (`describe.runIf(SPECULOS)`).
+ * Set it only when the mock server proxies to Speculinho (no `SPECULINHO_URL=`)
+ * and this machine reaches the Speculos instances directly, as the driver
+ * talks to them.
+ */
+export const SPECULOS = process.env["SPECULOS"] === "1";
+
 type Fixtures = {
   /**
    * Connect with the session polling off (default: true), so its APDUs don't
-   * consume the mocks. Override with `test.scoped({ disablePolling: false })`.
+   * interleave with the flow's. Override with
+   * `test.scoped({ disablePolling: false })`.
    */
   disablePolling: boolean;
   /** Fails the test when the app reports a runtime error in logcat. */
@@ -26,6 +41,14 @@ type Fixtures = {
   deviceActions: DeviceActionsDriver;
   signers: SignersDriver;
   ethSigner: EthSignerDriver;
+  solSigner: SolSignerDriver;
+  btcSigner: BtcSignerDriver;
+  ltcSigner: BtcLegacySignerDriver;
+  dogeSigner: BtcLegacySignerDriver;
+  xrpSigner: XrpSignerDriver;
+  ledgerWallet: LedgerWalletDriver;
+  /** Builds a driver for the Speculos of a connected device (app opened). */
+  speculos: (device: Device) => SpeculosDriver;
 };
 
 // Test names repeat across kits, and a retry would overwrite the failed
@@ -61,10 +84,14 @@ export const test = base.extend<Fixtures>({
   },
   // eslint-disable-next-line no-empty-pattern
   mockClient: async ({}, use) => {
-    const client = new MockClient(MOCK_SERVER_URL);
+    const client = new MockClient(MOCK_SERVER_URL, { timeoutMs: 60_000 });
     await client.authenticate();
     await use(client);
-    await client.disposeSession();
+    // A cleanup that throws skips the next ones, which would leave the harness
+    // port bound for every later case.
+    await client.disposeSession().catch((error: unknown) => {
+      console.warn("Could not dispose the mock server session:", error);
+    });
   },
   device: async ({ mockClient, disablePolling }, use) => {
     await use(
@@ -79,6 +106,40 @@ export const test = base.extend<Fixtures>({
   },
   ethSigner: async ({ harness }, use) => {
     await use(new EthSignerDriver(harness));
+  },
+  solSigner: async ({ harness }, use) => {
+    await use(new SolSignerDriver(harness));
+  },
+  btcSigner: async ({ harness }, use) => {
+    await use(new BtcSignerDriver(harness));
+  },
+  ltcSigner: async ({ harness }, use) => {
+    await use(new BtcLegacySignerDriver(harness, "Litecoin"));
+  },
+  dogeSigner: async ({ harness }, use) => {
+    await use(new BtcLegacySignerDriver(harness, "Dogecoin"));
+  },
+  xrpSigner: async ({ harness }, use) => {
+    await use(new XrpSignerDriver(harness));
+  },
+  ledgerWallet: async ({ harness }, use) => {
+    await use(new LedgerWalletDriver(harness));
+  },
+  speculos: async ({ mockClient, task }, use) => {
+    const drivers: SpeculosDriver[] = [];
+    await use((device: Device) => {
+      const driver = new SpeculosDriver(
+        mockClient,
+        device.id,
+        artifactName(task),
+      );
+      drivers.push(driver);
+      return driver;
+    });
+    for (const driver of drivers) {
+      await driver.captureScreenshot("final");
+      driver.dispose();
+    }
   },
 });
 

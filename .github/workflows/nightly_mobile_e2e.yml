@@ -13,10 +13,23 @@ on:
         description: "Extra line for the Slack notification"
         required: false
         default: ""
+      runner:
+        description: "Runner label, for one run (default: vars.MOBILE_E2E_RUNNER, else ubuntu-22.04)"
+        required: false
+        default: ""
+      speculos:
+        description: "Also run the cases on a live Speculos, for one run (the runner must reach Speculinho)"
+        type: boolean
+        required: false
+        default: false
 
 env:
   FORCE_COLOR: "1"
   MAESTRO_CLI_NO_ANALYTICS: "1"
+  # The Speculos cases need a runner with KVM that reaches Speculinho and its
+  # Speculos instances. Once there is one, set the repository variables
+  # MOBILE_E2E_RUNNER to its label and MOBILE_E2E_SPECULOS to 1.
+  SPECULOS: ${{ (inputs.speculos || vars.MOBILE_E2E_SPECULOS == '1') && '1' || '' }}
 
 permissions:
   contents: read
@@ -28,9 +41,10 @@ concurrency:
 jobs:
   mobile-e2e:
     name: Mobile e2e (Android, release app)
-    # The emulator needs KVM, which our self-hosted runners lack.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    # The emulator needs KVM, which our self-hosted runners lack today.
+    runs-on: ${{ inputs.runner || vars.MOBILE_E2E_RUNNER || 'ubuntu-22.04' }}
+    # About 3–4 minutes per Speculos case, plus the APK build.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -41,8 +55,14 @@ jobs:
           java-version: "17"
           packages: "platform-tools"
 
+      # Only where the runner user can't use KVM yet: a self-hosted runner may
+      # already allow it, and not allow sudo.
       - name: Enable KVM
         run: |
+          if [ -w /dev/kvm ]; then
+            echo "KVM is already usable."
+            exit 0
+          fi
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -60,11 +80,16 @@ jobs:
       - name: Build the app libs and the mock server
         run: pnpm turbo run build --filter=@ledgerhq/device-management-kit-mobile-sample^... --filter=@ledgerhq/device-mock-server
 
-      # The cases mock the device apps, so the mock server runs without Speculos.
+      # With SPECULOS, the mock server proxies the app commands to Speculinho.
+      # Without it, it answers from the cases' mocks and its own simulation.
       - name: Start the mock server
         run: |
           mkdir -p apps/mobile/e2e/out
-          SPECULINHO_URL= nohup pnpm --filter @ledgerhq/device-mock-server start > apps/mobile/e2e/out/mock-server.log 2>&1 &
+          if [ "$SPECULOS" = "1" ]; then
+            nohup pnpm --filter @ledgerhq/device-mock-server start > apps/mobile/e2e/out/mock-server.log 2>&1 &
+          else
+            SPECULINHO_URL= nohup pnpm --filter @ledgerhq/device-mock-server start > apps/mobile/e2e/out/mock-server.log 2>&1 &
+          fi
           timeout 60 sh -c 'until curl -sf http://127.0.0.1:9752/health; do sleep 1; done'
 
       # Built before the emulator starts: building beside it starves it and its
@@ -89,7 +114,7 @@ jobs:
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           GREP: ${{ inputs.grep }}
-          # The harness serves it to the app on localhost:9753 (adb reverse).
+          # Passed to the app as a launch argument: never built into it.
           GATING_TOKEN: ${{ secrets.GATING_TOKEN }}
         with:
           api-level: 34

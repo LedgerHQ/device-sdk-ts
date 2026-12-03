@@ -237,7 +237,7 @@ test.describe("signer xrp: get address", () => {
         // so `approve()` (which holds) would miss it — page over, then tap the
         // main button.
         await emulator.touch().navigateNext();
-        await emulator.attachScreenshot("confirm-address");
+        await emulator.captureScreenshot("confirm-address");
         await emulator.touch().mainButton();
       });
 
