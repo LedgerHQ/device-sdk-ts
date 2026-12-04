@@ -69,6 +69,22 @@ adb reverse tcp:9752 tcp:9752
 pnpm e2e
 ```
 
+To test the release app instead, which runs the SDK as Hermes bytecode like a production app, skip Metro and install it with `pnpm e2e:android:build:release`. It replaces any debug app on the emulator. Building for your emulator's ABI only is much faster, e.g. `ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm e2e:android:build:release` on Apple silicon.
+
+## Nightly suite
+
+`e2e/cases/` holds the cases the `[Tests] Mobile e2e Nightly` workflow runs on the release app every night. They are shaped like the desktop sample's Playwright cases: same fixtures (`mockClient`, `device`, `deviceActions`, `ethSigner`, `disablePolling`), drivers and `toEqual` assertions. The drivers run the Maestro subflows in `e2e/subflows/`, and `lastResult()` reads the device action output back through a local endpoint on port 9753.
+
+A case also fails when the app reports a runtime error: an uncaught error, an unhandled promise rejection, or an SDK log naming an API Hermes lacks. The app prints these to logcat as `E2E_RUNTIME_ERROR` lines, and each case's logcat is saved to `e2e/out/`.
+
+```sh
+# With the mock server running as above, and the release app installed
+adb reverse tcp:9752 tcp:9752
+pnpm e2e:nightly
+# One case only
+pnpm e2e:nightly -t "native transfer"
+```
+
 # Troubleshooting
 
 If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
