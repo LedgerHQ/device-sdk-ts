@@ -1,0 +1,14 @@
+import { injectable } from "inversify";
+
+import { type RemoveMembersDAReturnType } from "@api/app-binder/RemoveMembersDeviceActionTypes";
+import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
+import { notImplementedDeviceAction } from "@internal/use-cases/utils/stubs";
+
+@injectable()
+export class RemoveMembersWithDeviceUseCase
+  implements UseCase<"removeMembers">
+{
+  execute(): RemoveMembersDAReturnType {
+    return notImplementedDeviceAction();
+  }
+}
