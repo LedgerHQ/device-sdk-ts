@@ -7,3 +7,8 @@
 # owner(s) will be requested for a review.
 
 *                   @ledgerhq/live-devices
+
+# Koda Lumen upgrade (ADR 027): Design Language System maintains the shared files, settings are shared
+/.koda/plans/lumen-upgrade.ts  @LedgerHQ/design-language-system
+/.koda/lumen/                  @LedgerHQ/design-language-system @ledgerhq/live-devices
+/.koda/lumen/bump.mjs          @LedgerHQ/design-language-system
