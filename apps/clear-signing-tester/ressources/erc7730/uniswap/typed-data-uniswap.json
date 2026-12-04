@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -43,7 +45,9 @@
           "sigDeadline": 1735689600
         }
       },
-      "description": "Uniswap: Permit2 PermitSingle (USDC)"
+      "description": "Uniswap: Permit2 PermitSingle (USDC)",
+      "expectedTexts": ["Contract Authorize spending of token"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -90,7 +94,9 @@
           "sigDeadline": 1735689600
         }
       },
-      "description": "Uniswap: Permit2 PermitBatch (USDC + USDT)"
+      "description": "Uniswap: Permit2 PermitBatch (USDC + USDT)",
+      "expectedTexts": ["Contract Authorize spending of tokens"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -166,7 +172,9 @@
           }
         }
       },
-      "description": "UniswapX: Limit Order (USDC -> WETH)"
+      "description": "UniswapX: Limit Order (USDC -> WETH)",
+      "expectedTexts": ["Contract UniswapX Limit Order"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -254,7 +262,9 @@
           }
         }
       },
-      "description": "UniswapX: Exclusive Dutch Order (WETH -> USDC)"
+      "description": "UniswapX: Exclusive Dutch Order (WETH -> USDC)",
+      "expectedTexts": ["Contract UniswapX Exclusive Dutch Order"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -336,7 +346,9 @@
           }
         }
       },
-      "description": "UniswapX: V2 Dutch Order (USDC -> WETH)"
+      "description": "UniswapX: V2 Dutch Order (USDC -> WETH)",
+      "expectedTexts": ["Contract UniswapX V2 Dutch Order"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -38,7 +40,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "ERC-2612 Permit: USDC (Ethereum mainnet)"
+      "description": "ERC-2612 Permit: USDC (Ethereum mainnet)",
+      "expectedTexts": ["Contract Authorize spending of tokens"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -72,7 +76,9 @@
           "deadline": 1735689600
         }
       },
-      "description": "ERC-2612 Permit: ARB (Arbitrum)"
+      "description": "ERC-2612 Permit: ARB (Arbitrum)",
+      "expectedTexts": ["Contract Authorize spending of tokens"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

@@ -108,6 +108,30 @@ describe("ContainerScenarioRunner", () => {
     },
   );
 
+  // An app that no single OS carries on every device is pinned per device, and
+  // the pin outranks a blanket --os-version meant for the default.
+  it.each([
+    ["stax", "1.11.0"],
+    ["flex", "1.7.0"],
+  ] as const)("runs %s on the OS its scenario pins for it", (device, os) => {
+    const container = new ContainerScenarioRunner({
+      ...RUNTIME,
+      osVersion: "9.9.9",
+    })["buildContainer"]({
+      scenario: {
+        ...RUN.scenario,
+        devices: ["stax", "flex"],
+        osVersion: { stax: "1.11.0", flex: "1.7.0" },
+        appVersion: "1.23.0",
+      },
+      device,
+    });
+
+    expect(
+      container.get<SpeculinhoConfig>(TYPES.SpeculinhoConfig),
+    ).toMatchObject({ osVersion: os, appVersion: "1.23.0" });
+  });
+
   it("reads CAL main in prod mode by default", () => {
     const container = new ContainerScenarioRunner(RUNTIME)["buildContainer"](
       RUN,

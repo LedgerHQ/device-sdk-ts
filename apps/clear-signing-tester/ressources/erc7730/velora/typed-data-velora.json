@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "cases": [
     {
@@ -44,7 +46,9 @@
           "takerAmount": "400000000000000000"
         }
       },
-      "description": "Velora (ParaSwap): AugustusRFQ ERC20 Order"
+      "description": "Velora (ParaSwap): AugustusRFQ ERC20 Order",
+      "expectedTexts": ["Contract AugustusRFQ ERC20 order"],
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -88,7 +92,9 @@
           "takerAmount": "500000000000000000"
         }
       },
-      "description": "Velora (ParaSwap): AugustusRFQ NFT Order"
+      "description": "Velora (ParaSwap): AugustusRFQ NFT Order",
+      "expectedTexts": ["Contract AugustusRFQ NFT order"],
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }
