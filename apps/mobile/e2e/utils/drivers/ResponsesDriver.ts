@@ -1,5 +1,4 @@
-import { type HarnessServer, RESULT_URL } from "../harnessServer";
-import { runFlow } from "../maestro";
+import { type HarnessServer } from "../harnessServer";
 
 export interface DeviceActionResult<Output> {
   status: string;
@@ -7,27 +6,16 @@ export interface DeviceActionResult<Output> {
   error?: unknown;
 }
 
-/** Reads the output of the open device action, like the desktop's box. */
+/** Reads the output of the open action, like the desktop's responses box. */
 export class ResponsesDriver {
   constructor(private readonly harness: HarnessServer) {}
 
   /**
-   * Waits until the output is final (completed or error) and returns its text.
-   * An error is rendered with `util.inspect`, not as JSON.
+   * Waits until the output is final and returns its text. A completed action is
+   * rendered as JSON, an error with `util.inspect`.
    */
-  async lastText({
-    timeout = 90_000,
-  }: { timeout?: number } = {}): Promise<string> {
-    this.harness.takeResult();
-    await runFlow("read-result", {
-      RESULT_URL,
-      TIMEOUT: String(timeout),
-    });
-    const text = this.harness.takeResult();
-    if (text === undefined) {
-      throw new Error("The read-result flow posted no output");
-    }
-    return text;
+  lastText({ timeout = 90_000 }: { timeout?: number } = {}): Promise<string> {
+    return this.harness.read("read-result", { TIMEOUT: String(timeout) });
   }
 
   /** The final output parsed, failing with its text when the action errored. */
@@ -36,7 +24,7 @@ export class ResponsesDriver {
     try {
       return JSON.parse(text) as T;
     } catch {
-      throw new Error(`The device action failed:\n${text}`);
+      throw new Error(`The action failed:\n${text}`);
     }
   }
 }

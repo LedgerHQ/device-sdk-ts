@@ -1,27 +1,29 @@
 import { type HarnessServer } from "../harnessServer";
-import { DeviceActionsDriver } from "./DeviceActionsDriver";
-import { type DeviceActionResult } from "./ResponsesDriver";
+import { type DeviceActionResult, ResponsesDriver } from "./ResponsesDriver";
+import { SignersDriver } from "./SignersDriver";
 
-/** Drives the Ethereum signer actions, which sit in the device action list. */
+/** Drives the Ethereum signer in the Signers tab, like the desktop's driver. */
 export class EthSignerDriver {
-  private readonly deviceActions: DeviceActionsDriver;
+  private readonly signers: SignersDriver;
+  private readonly responses: ResponsesDriver;
 
   constructor(harness: HarnessServer) {
-    this.deviceActions = new DeviceActionsDriver(harness);
+    this.signers = new SignersDriver(harness);
+    this.responses = new ResponsesDriver(harness);
   }
 
   open(): Promise<void> {
-    return this.deviceActions.goto();
+    return this.signers.openKit("Ethereum");
   }
 
   getAddress(): Promise<void> {
-    return this.deviceActions.execute("Ethereum: Get address");
+    return this.signers.run("Get address");
   }
 
   /** Signs `transaction`, a serialized unsigned transaction in hex. */
   signTransaction(transaction: string): Promise<void> {
-    return this.deviceActions.execute("Ethereum: Sign transaction", {
-      id: "eth-transaction-input",
+    return this.signers.run("Sign transaction", {
+      field: "transaction",
       text: transaction,
     });
   }
@@ -29,10 +31,10 @@ export class EthSignerDriver {
   lastResult<Output>(
     options: { timeout?: number } = {},
   ): Promise<DeviceActionResult<Output>> {
-    return this.deviceActions.lastResult<Output>(options);
+    return this.responses.lastJson<DeviceActionResult<Output>>(options);
   }
 
   lastError(options: { timeout?: number } = {}): Promise<string> {
-    return this.deviceActions.lastError(options);
+    return this.responses.lastText(options);
   }
 }

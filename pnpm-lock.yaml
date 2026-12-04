@@ -339,6 +339,9 @@ catalogs:
     styled-components:
       specifier: ^5.3.11
       version: 5.3.11
+    text-encoding-polyfill:
+      specifier: ^0.6.7
+      version: 0.6.7
     ts-node:
       specifier: 10.9.2
       version: 10.9.2
@@ -884,6 +887,12 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@ledgerhq/context-module':
+        specifier: workspace:^
+        version: link:../../packages/signer/context-module
+      '@ledgerhq/device-contacts-kit':
+        specifier: workspace:^
+        version: link:../../packages/device-contacts-kit
       '@ledgerhq/device-management-kit':
         specifier: workspace:^
         version: link:../../packages/device-management-kit
@@ -899,9 +908,21 @@ importers:
       '@ledgerhq/device-mockserver-react-native':
         specifier: workspace:^
         version: link:../../packages/mockserver-device-react-native
+      '@ledgerhq/device-signer-kit-bitcoin':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-btc
+      '@ledgerhq/device-signer-kit-bitcoin-legacy':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-btc-legacy
       '@ledgerhq/device-signer-kit-ethereum':
         specifier: workspace:^
         version: link:../../packages/signer/signer-eth
+      '@ledgerhq/device-signer-kit-solana':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-solana
+      '@ledgerhq/device-signer-kit-xrp':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-xrp
       '@ledgerhq/device-transport-kit-mockserver':
         specifier: workspace:^
         version: link:../../packages/transport/mockserver
@@ -911,6 +932,12 @@ importers:
       '@ledgerhq/device-transport-kit-react-native-hid':
         specifier: workspace:^
         version: link:../../packages/transport/rn-hid
+      '@ledgerhq/device-trusted-app-kit-ledger-keyring-protocol':
+        specifier: workspace:^
+        version: link:../../packages/trusted-apps/ledger-keyring-protocol
+      '@ledgerhq/dmk-ledger-wallet':
+        specifier: workspace:^
+        version: link:../../packages/ledger-wallet
       '@ledgerhq/native-ui':
         specifier: 'catalog:'
         version: 0.27.1(0f25fa110287d607c959c389d661db72)
@@ -929,6 +956,18 @@ importers:
       '@react-navigation/stack':
         specifier: 'catalog:'
         version: 7.1.1(64fbad3d697cdd6f635c5acf1f26e642)
+      bitcoinjs-lib:
+        specifier: 'catalog:'
+        version: 6.1.6
+      bs58:
+        specifier: 'catalog:'
+        version: 6.0.0
+      buffer:
+        specifier: 'catalog:'
+        version: 6.0.3
+      purify-ts:
+        specifier: 'catalog:'
+        version: 2.1.0
       react:
         specifier: 'catalog:'
         version: 18.3.1
@@ -962,6 +1001,9 @@ importers:
       styled-components:
         specifier: 'catalog:'
         version: 5.3.11(@babel/core@7.28.3)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)
+      text-encoding-polyfill:
+        specifier: 'catalog:'
+        version: 0.6.7
       util:
         specifier: 'catalog:'
         version: 0.12.5
@@ -13700,6 +13742,9 @@ packages:
   test-exclude@7.0.1:
     resolution: {integrity: sha512-pFYqmTw68LXVjeWJMST4+borgQP2AyMNbg1BpZh9LbyhUeNkeaPF9gzfPGUAnSMV3qPYdWUwDIjjCLiSDOl7vg==}
     engines: {node: '>=18'}
+
+  text-encoding-polyfill@0.6.7:
+    resolution: {integrity: sha512-/DZ1XJqhbqRkCop6s9ZFu8JrFRwmVuHg4quIRm+ziFkR3N3ec6ck6yBvJ1GYeEQZhLVwRW0rZE+C3SSJpy0RTg==}
 
   text-encoding-utf-8@1.0.2:
     resolution: {integrity: sha512-8bw4MY9WjdsD2aMtO0OzOCY3pXGYNx2d2FfHRVUKkiCPDWjKuOlhLVASS+pD7VkLTVjW268LYJHwsnPFlBpbAg==}
@@ -27690,6 +27735,8 @@ snapshots:
       '@istanbuljs/schema': 0.1.3
       glob: 10.4.1
       minimatch: 9.0.5
+
+  text-encoding-polyfill@0.6.7: {}
 
   text-encoding-utf-8@1.0.2: {}
 
