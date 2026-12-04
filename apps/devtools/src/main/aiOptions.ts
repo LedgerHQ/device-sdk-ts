@@ -6,9 +6,13 @@ import type { AiEvent, AiRequest, AiVerdict } from '@ledgerhq/device-management-
 export const MODEL = 'claude-opus-5-5'
 export const MODEL_NAME = 'Claude Opus 5.5'
 
-// Claude Code's claude.ai connector, whose tools are named after it
-export const ATLASSIAN_SERVER = 'claude.ai Atlassian'
-export const JIRA_CREATE_TOOL = `mcp__${ATLASSIAN_SERVER.replace(/[^\w-]/g, '_')}__createJiraIssue`
+// Claude Code's claude.ai connector: organizations name it "claude.ai Atlassian" or add a suffix, such as " MCP"
+export const isAtlassianServer = (name: string): boolean => /^claude\.ai Atlassian\b/.test(name)
+// Its tools are named after it
+const jiraCreateTool = (server: string): string =>
+  `mcp__${server.replace(/[^\w-]/g, '_')}__createJiraIssue`
+export const isJiraCreateTool = (tool: string): boolean =>
+  /^mcp__claude_ai_Atlassian\w*__createJiraIssue$/.test(tool)
 
 export type AiPaths = {
   /** The DevTools' skills, as a local Claude Code plugin. */
@@ -137,7 +141,8 @@ const stayInside =
 export const buildQuery = (
   request: AiRequest,
   paths: AiPaths,
-  abortController: AbortController
+  abortController: AbortController,
+  atlassianServer?: string
 ): { prompt: string; options: Options } => {
   const filing = request.kind === 'createTicket'
   const readCode = !filing && request.readCode && paths.canReadCode
@@ -157,7 +162,9 @@ export const buildQuery = (
       skills: 'all',
       // Filing a ticket reads nothing new, so what it files only comes from the analysis
       tools: filing ? ['Skill'] : ['Skill', 'Read', 'Grep', 'Glob'],
-      allowedTools: filing ? ['Skill', JIRA_CREATE_TOOL] : ['Skill', 'Read', 'Grep', 'Glob'],
+      allowedTools: filing
+        ? ['Skill', ...(atlassianServer ? [jiraCreateTool(atlassianServer)] : [])]
+        : ['Skill', 'Read', 'Grep', 'Glob'],
       hooks: {
         PreToolUse: [{ matcher: 'Read|Grep|Glob', hooks: [stayInside([cwd, paths.pluginDir])] }]
       },
@@ -203,9 +210,7 @@ export const describeTool = (name: string, input: Record<string, unknown>): stri
       return `Searching the code for "${String(input['pattern'] ?? '')}"`
     case 'Glob':
       return `Looking for ${String(input['pattern'] ?? '')}`
-    case JIRA_CREATE_TOOL:
-      return 'Creating the Jira ticket'
     default:
-      return name
+      return isJiraCreateTool(name) ? 'Creating the Jira ticket' : name
   }
 }
