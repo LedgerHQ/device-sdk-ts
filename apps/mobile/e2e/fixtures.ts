@@ -3,7 +3,6 @@ import { expect, test as base } from "vitest";
 
 import { BtcLegacySignerDriver } from "./utils/drivers/BtcLegacySignerDriver";
 import { BtcSignerDriver } from "./utils/drivers/BtcSignerDriver";
-import { DeviceActionsDriver } from "./utils/drivers/DeviceActionsDriver";
 import { EthSignerDriver } from "./utils/drivers/EthSignerDriver";
 import { LedgerWalletDriver } from "./utils/drivers/LedgerWalletDriver";
 import { MockDeviceDriver } from "./utils/drivers/MockDeviceDriver";
@@ -38,7 +37,6 @@ type Fixtures = {
   harness: HarnessServer;
   mockClient: MockClient;
   device: MockDeviceDriver;
-  deviceActions: DeviceActionsDriver;
   signers: SignersDriver;
   ethSigner: EthSignerDriver;
   solSigner: SolSignerDriver;
@@ -97,9 +95,6 @@ export const test = base.extend<Fixtures>({
     await use(
       new MockDeviceDriver(mockClient, MOCK_SERVER_URL, disablePolling),
     );
-  },
-  deviceActions: async ({ harness }, use) => {
-    await use(new DeviceActionsDriver(harness));
   },
   signers: async ({ harness }, use) => {
     await use(new SignersDriver(harness));
