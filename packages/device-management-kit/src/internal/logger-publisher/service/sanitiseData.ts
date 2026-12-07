@@ -14,7 +14,11 @@ function sanitiseValue(value: unknown, seen: WeakSet<object>): unknown {
       return "[Circular]";
     }
     seen.add(value);
-    const sanitised: Record<string, unknown> = {};
+    // An error's name and message aren't enumerable: they'd be lost otherwise.
+    const sanitised: Record<string, unknown> =
+      value instanceof Error
+        ? { name: value.name, message: value.message }
+        : {};
     for (const [key, val] of Object.entries(value)) {
       sanitised[key] = sanitiseValue(val, seen);
     }
@@ -25,7 +29,8 @@ function sanitiseValue(value: unknown, seen: WeakSet<object>): unknown {
 
 /**
  * Recursively sanitises data for JSON serialisation by converting BigInt values
- * to strings and handling circular references.
+ * to strings, keeping the name and message of errors, and handling circular
+ * references.
  */
 export function sanitiseData(
   data: Record<string, unknown>,

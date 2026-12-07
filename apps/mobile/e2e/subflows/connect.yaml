@@ -1,0 +1,47 @@
+# Launches the app on the mock server session TOKEN at MOCK_SERVER_URL and
+# connects DEVICE_NAME, with the session polling off when DISABLE_POLLING is "true".
+appId: com.ledger.dmk.samplern
+---
+# Now and then the app freezes at launch, before any JavaScript runs: relaunch
+# it. The default session's status is not awaited: CI can't reach the hosted
+# mock server, and the request then hangs.
+- retry:
+    maxRetries: 2
+    commands:
+      # Each launch is logged, to see whether freezes become more frequent.
+      - evalScript: "${console.log('Launching the app')}"
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: "mock-server-url-input"
+          timeout: 60000
+- tapOn:
+    id: "mock-server-url-input"
+- eraseText: 100
+- inputText: ${MOCK_SERVER_URL}
+- hideKeyboard
+- tapOn:
+    id: "mock-server-token-input"
+- eraseText: 100
+- inputText: ${TOKEN}
+- hideKeyboard
+- tapOn: "Use this session"
+- extendedWaitUntil:
+    visible: "(?s).*#token=${TOKEN}.*"
+    timeout: 30000
+- tapOn: "Connect to a device"
+- runFlow:
+    when:
+      true: ${DISABLE_POLLING == 'true'}
+    commands:
+      - tapOn:
+          id: "input-switch_polling"
+- tapOn: "Scan mock server devices"
+- extendedWaitUntil:
+    visible: "${DEVICE_NAME}.*"
+    timeout: 30000
+- tapOn: "${DEVICE_NAME}.*"
+- extendedWaitUntil:
+    visible: "Open app"
+    timeout: 30000
