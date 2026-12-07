@@ -1,3 +1,5 @@
+import { DmkNetworkClient } from "@ledgerhq/device-management-kit";
+
 import type { PercentCoordinates } from "@internal/core/types";
 
 import { deviceControllerClientFactory } from "./DeviceController";
@@ -77,6 +79,7 @@ export class SpeculosDriver {
   private readonly waitReadyTimeoutMs: number;
   private readonly waitForReviewAttempts: number;
   private readonly requestTimeoutMs: number;
+  private readonly http = new DmkNetworkClient();
   private screenPoll?: ReturnType<typeof setInterval>;
   private lastLoggedScreen = "";
   private shotCounter = 0;
@@ -120,20 +123,14 @@ export class SpeculosDriver {
   async currentScreen(): Promise<string> {
     if (!this.speculosUrl) return "";
     try {
-      return await this.request(
-        `${this.speculosUrl}/events?currentscreenonly=true`,
-        "application/json",
-        async (response) => {
-          if (!response.ok) return "";
-          const json = (await response.json()) as {
-            events?: { text?: string }[];
-          };
-          return (json.events ?? [])
-            .map((event) => event.text ?? "")
-            .join(" ")
-            .trim();
-        },
-      );
+      const json = (await this.http.get(`${this.speculosUrl}/events`, {
+        params: { currentscreenonly: true },
+        timeoutMs: this.requestTimeoutMs,
+      })) as { events?: { text?: string }[] };
+      return (json.events ?? [])
+        .map((event) => event.text ?? "")
+        .join(" ")
+        .trim();
     } catch {
       return "";
     }
@@ -178,12 +175,11 @@ export class SpeculosDriver {
   async screenshot(): Promise<Uint8Array | null> {
     if (!this.speculosUrl) return null;
     try {
-      return await this.request(
-        `${this.speculosUrl}/screenshot`,
-        "image/png",
-        async (response) =>
-          response.ok ? new Uint8Array(await response.arrayBuffer()) : null,
-      );
+      const png = (await this.http.get(`${this.speculosUrl}/screenshot`, {
+        timeoutMs: this.requestTimeoutMs,
+        responseType: "arrayBuffer",
+      })) as ArrayBuffer;
+      return new Uint8Array(png);
     } catch {
       return null;
     }
@@ -353,26 +349,6 @@ export class SpeculosDriver {
     await sleep(SETTINGS_NAV_DELAY_MS);
     await touch.exitMenu();
     await sleep(SETTINGS_NAV_DELAY_MS);
-  }
-
-  // The deadline covers reading the body: fetch resolves once headers arrive.
-  private async request<T>(
-    url: string,
-    accept: string,
-    read: (response: Response) => Promise<T>,
-  ): Promise<T> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.requestTimeoutMs);
-    try {
-      return await read(
-        await fetch(url, {
-          headers: { Accept: accept },
-          signal: controller.signal,
-        }),
-      );
-    } finally {
-      clearTimeout(timer);
-    }
   }
 
   private isTouch(): boolean {

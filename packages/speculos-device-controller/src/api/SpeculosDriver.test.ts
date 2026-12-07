@@ -5,7 +5,7 @@ const SPECULOS_URL = "http://speculos.test/";
 const jsonResponse = (text: string) =>
   ({
     ok: true,
-    json: () => Promise.resolve({ events: [{ text }] }),
+    text: () => Promise.resolve(JSON.stringify({ events: [{ text }] })),
   }) as Response;
 
 describe("SpeculosDriver", () => {
@@ -42,7 +42,7 @@ describe("SpeculosDriver", () => {
     await expect(driver.currentScreen()).resolves.toBe("Review transaction");
     expect(fetchMock).toHaveBeenCalledWith(
       "http://speculos.test/events?currentscreenonly=true",
-      expect.objectContaining({ headers: { Accept: "application/json" } }),
+      expect.objectContaining({ method: "GET" }),
     );
     driver.dispose();
   });
@@ -53,7 +53,7 @@ describe("SpeculosDriver", () => {
     fetchMock.mockImplementation((_url, { signal }: RequestInit) =>
       Promise.resolve({
         ok: true,
-        json: () =>
+        text: () =>
           new Promise((_resolve, reject) => {
             signal?.addEventListener("abort", () => reject(new Error("abort")));
           }),
