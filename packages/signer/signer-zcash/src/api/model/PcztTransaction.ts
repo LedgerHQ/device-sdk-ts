@@ -154,7 +154,8 @@ export type PcztOrchardAction = {
    * Declares the account of the same seed the output pays. Sent to the device
    * only when set, and only to Zcash app 3.10.0 or later; omitted (or `null`)
    * leaves the serialization unchanged. When set, `userAddressReceivers` is
-   * not sent for this action: the device proves the account instead.
+   * sent beside it from Zcash app 3.11.3, and dropped for an older app, which
+   * refuses both on one output.
    */
   outputZip32Derivation?: PcztZip32Derivation | null;
 };
@@ -214,7 +215,8 @@ export type PcztIronwoodAction = {
    * Declares the account of the same seed the output pays. Sent to the device
    * only when set, and only to Zcash app 3.10.0 or later; omitted (or `null`)
    * leaves the serialization unchanged. When set, `userAddressReceivers` is
-   * not sent for this action: the device proves the account instead.
+   * sent beside it from Zcash app 3.11.3, and dropped for an older app, which
+   * refuses both on one output.
    */
   outputZip32Derivation?: PcztZip32Derivation | null;
   /**

@@ -304,6 +304,9 @@ the paid receiver itself and shows the whole address for the user to compare.
 - If the device refuses an output that carried a list, the task returns a
   `UserAddressRefusedError` (`errorCode: "user_address_refused"`) with the `pool` and `index` of
   the output. The refusal can have another cause, as the device validates the whole output.
+  On an action that also declares an account (app 3.11.3 or later), the refusal is reported as
+  `OutputAccountRefusedError` instead, as the device does not say which of the two it refused
+  (see [Declaring the account an output pays](#declaring-the-account-an-output-pays)).
 
 ```typescript
 import { type PcztTransaction } from "@ledgerhq/device-signer-kit-zcash";
@@ -483,9 +486,12 @@ type PcztZip32Derivation = {
 When a shielded output pays another account of the same seed, set its `outputZip32Derivation`
 (the PCZT output `zip32_derivation`). The Zcash app then proves that the output belongs to that
 account and shows it on the review as `Account index <n>`, whatever OVK policy the sender used.
-Without the field, the action is serialized exactly as before. An action that declares an account
-never carries its `userAddressReceivers`: the app refuses both on one output, and the proven
-account replaces the address comparison, so the list is not sent for that action.
+Without the field, the action is serialized exactly as before. From Zcash app **3.11.3**, an
+action that declares an account also carries its `userAddressReceivers`, and the app shows the
+address the user entered next to the account. An older app refuses both on one output, so for
+it the list is not sent on that action and the proven account replaces the address comparison.
+Set the list only on an output that pays the address the user entered, never on a change output
+of the declared account: the app refuses it there.
 
 Before any APDU is sent, the signer refuses a declaration with an `InvalidArgumentError` when:
 
@@ -497,10 +503,10 @@ Before any APDU is sent, the signer refuses a declaration with an `InvalidArgume
 The declaration is sent only to Zcash app **3.10.0** or later. When a transaction carries one,
 the signer reads the app version (`GET_APP_CONFIG`) before `PCZT_HEADER`:
 
-| Error `errorCode`            | When                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `unsupported_output_account` | The app is older than 3.10.0 or its version cannot be read; no transaction APDU was sent.                                      |
-| `output_account_refused`     | The device refused (`6a80`) an action carrying a declaration — most likely the output does not belong to the declared account. |
+| Error `errorCode`            | When                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unsupported_output_account` | The app is older than 3.10.0 or its version cannot be read; no transaction APDU was sent.                                                                               |
+| `output_account_refused`     | The device refused (`6a80`) an action carrying a declaration — most likely the output does not belong to the declared account, or it carried a list on a change output. |
 
 #### Parameters (options)
 
