@@ -51,10 +51,10 @@ const findAtlassianServer = async (probe: Query): Promise<string | undefined> =>
   const deadline = Date.now() + CONNECTOR_WAIT_MS
   for (;;) {
     const servers = await probe.mcpServerStatus()
-    const server = servers.find(({ name }) => isAtlassianServer(name))
-    if (server ? server.status !== 'pending' : servers.length > 0) {
-      return server?.status === 'connected' ? server.name : undefined
-    }
+    const matches = servers.filter(({ name }) => isAtlassianServer(name))
+    const connected = matches.find(({ status }) => status === 'connected')
+    if (connected) return connected.name
+    if (servers.length > 0 && !matches.some(({ status }) => status === 'pending')) return undefined
     if (Date.now() > deadline) return undefined
     await new Promise((resolve) => setTimeout(resolve, 500))
   }

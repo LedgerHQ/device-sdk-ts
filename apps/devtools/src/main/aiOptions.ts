@@ -12,7 +12,7 @@ export const isAtlassianServer = (name: string): boolean => /^claude\.ai Atlassi
 const jiraCreateTool = (server: string): string =>
   `mcp__${server.replace(/[^\w-]/g, '_')}__createJiraIssue`
 export const isJiraCreateTool = (tool: string): boolean =>
-  /^mcp__claude_ai_Atlassian\w*__createJiraIssue$/.test(tool)
+  /^mcp__claude_ai_Atlassian[\w-]*__createJiraIssue$/.test(tool)
 
 export type AiPaths = {
   /** The DevTools' skills, as a local Claude Code plugin. */
