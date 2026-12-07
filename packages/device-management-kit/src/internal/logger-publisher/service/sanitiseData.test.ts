@@ -28,6 +28,27 @@ describe("sanitiseData", () => {
     });
   });
 
+  it("should keep the name and message of errors", () => {
+    const input = {
+      error: new ReferenceError("Property 'Buffer' doesn't exist"),
+    };
+    const result = sanitiseData(input);
+    expect(result).toEqual({
+      error: {
+        name: "ReferenceError",
+        message: "Property 'Buffer' doesn't exist",
+      },
+    });
+  });
+
+  it("should keep the enumerable properties of errors", () => {
+    const error = Object.assign(new Error("failed"), { _tag: "SomeError" });
+    const result = sanitiseData({ error });
+    expect(result).toEqual({
+      error: { name: "Error", message: "failed", _tag: "SomeError" },
+    });
+  });
+
   it("should recursively sanitise arrays", () => {
     const input = { items: [BigInt(1), "text", BigInt(2)] };
     const result = sanitiseData(input);

@@ -1,0 +1,99 @@
+name: "[Tests] Nightly"
+
+# Runs the clear-signing nightly of every chain, or of one, and posts a single
+# Slack message with a table of the tests that ran. Each chain lives in its own
+# nightly_<chain>.yml, called from here.
+run-name: "[Tests] Nightly${{ inputs.chain && inputs.chain != 'all' && format(' ({0})', inputs.chain) || '' }}"
+
+on:
+  schedule:
+    # Run every day at 2:00 AM UTC
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: "Chain to run"
+        type: choice
+        default: all
+        options:
+          - all
+          - ethereum
+          - solana
+          - tron
+          - btc-legacy
+      details:
+        description: "Extra line for the Slack notification"
+        required: false
+        default: ""
+      with-cal-next:
+        description: "Also run against CAL next, as scheduled runs do"
+        type: boolean
+        default: false
+
+# actions: read is what the notify jobs, here and in the chain workflows, use to list
+# the run's jobs; a called job cannot have more than the job that calls it.
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.chain }}
+  cancel-in-progress: true
+
+jobs:
+  # The chains run one after another, as their separate schedules used to,
+  # so they do not compete for emulators. A chain that fails or is not
+  # selected does not hold the next one back.
+  ethereum:
+    name: Ethereum
+    if: ${{ github.event_name == 'schedule' || inputs.chain == 'all' || inputs.chain == 'ethereum' }}
+    uses: ./.github/workflows/nightly_ethereum.yml
+    with:
+      notify: false
+      with-cal-next: ${{ inputs.with-cal-next == true }}
+    secrets: inherit
+
+  solana:
+    name: Solana
+    needs: [ethereum]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.chain == 'all' || inputs.chain == 'solana') }}
+    uses: ./.github/workflows/nightly_solana.yml
+    with:
+      notify: false
+      with-cal-next: ${{ inputs.with-cal-next == true }}
+    secrets: inherit
+
+  tron:
+    name: Tron
+    needs: [solana]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.chain == 'all' || inputs.chain == 'tron') }}
+    uses: ./.github/workflows/nightly_tron.yml
+    with:
+      notify: false
+    secrets: inherit
+
+  btc-legacy:
+    name: Bitcoin Legacy
+    needs: [tron]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.chain == 'all' || inputs.chain == 'btc-legacy') }}
+    uses: ./.github/workflows/nightly_btc_legacy.yml
+    with:
+      notify: false
+    secrets: inherit
+
+  notify:
+    name: Notify Slack
+    needs: [ethereum, solana, tron, btc-legacy]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/slack-notify-composite
+        with:
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          slack-channel-id: ${{ vars.SLACK_CHANNEL_ID }}
+          results: ${{ join(needs.*.result, ',') }}
+          details: ${{ inputs.details }}

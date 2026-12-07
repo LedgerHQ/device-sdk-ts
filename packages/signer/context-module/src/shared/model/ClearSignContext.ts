@@ -13,6 +13,7 @@ export enum ClearSignContextType {
   ETHEREUM_TRANSACTION_INFO = "ethereumTransactionInfo",
   ETHEREUM_PROXY_INFO = "ethereumProxyInfo",
   ETHEREUM_ENUM = "ethereumEnum",
+  ETHEREUM_MAP_ENTRY = "ethereumMapEntry",
   ETHEREUM_TRANSACTION_FIELD_DESCRIPTION = "ethereumTransactionFieldDescription",
   ETHEREUM_TRANSACTION_CHECK = "ethereumTransactionCheck",
   ETHEREUM_DYNAMIC_NETWORK = "ethereumDynamicNetwork",
@@ -33,6 +34,7 @@ export enum ClearSignContextType {
   SOLANA_BASIC_FLOW_RULE = "solanaBasicFlowRule",
   SOLANA_GATED_SIGNING = "solanaGatedSigning",
   TRON_TOKEN = "tronToken",
+  XRP_MPT = "xrpMpt",
 }
 
 export type ClearSignContextSuccessType = Exclude<

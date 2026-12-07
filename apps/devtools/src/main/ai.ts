@@ -1,16 +1,16 @@
 import { ipcMain, type WebContents } from 'electron'
 import { existsSync } from 'fs'
 import { join, resolve } from 'path'
-import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk'
+import type { Query, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
 import type { AiEvent, AiRequest, AiStatus } from '@ledgerhq/device-management-kit-devtools-ui'
 
 import {
   type AiPaths,
   ANALYSIS_SKILLS,
-  ATLASSIAN_SERVER,
   buildQuery,
   describeTool,
-  JIRA_CREATE_TOOL,
+  isAtlassianServer,
+  isJiraCreateTool,
   MODEL_NAME,
   readAnswer
 } from './aiOptions'
@@ -41,10 +41,37 @@ const getCachedStatus = (refresh: boolean): Promise<AiStatus> => {
   return cachedStatus.status
 }
 
+// The Atlassian connector the last status check found, whose tool files the tickets
+let atlassianServer: string | undefined
+
+// claude.ai connectors are listed, then connect, a few seconds after Claude Code starts
+const CONNECTOR_WAIT_MS = 10_000
+
+const findAtlassianServer = async (probe: Query): Promise<string | undefined> => {
+  const deadline = Date.now() + CONNECTOR_WAIT_MS
+  for (;;) {
+    const servers = await probe.mcpServerStatus()
+    const matches = servers.filter(({ name }) => isAtlassianServer(name))
+    const connected = matches.find(({ status }) => status === 'connected')
+    if (connected) return connected.name
+    if (servers.length > 0 && !matches.some(({ status }) => status === 'pending')) return undefined
+    if (Date.now() > deadline) return undefined
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+}
+
 const getStatus = async (): Promise<AiStatus> => {
   const { query } = await loadSdk()
+  // An empty prompt would end the session before the connectors are listed
+  let release = (): void => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  const noPrompt: AsyncIterable<SDKUserMessage> = {
+    [Symbol.asyncIterator]: () => ({
+      next: () => held.then(() => ({ done: true, value: undefined }))
+    })
+  }
   const probe = query({
-    prompt: '',
+    prompt: noPrompt,
     options: { settingSources: [], tools: [], maxTurns: 0, persistSession: false }
   })
   try {
@@ -53,20 +80,19 @@ const getStatus = async (): Promise<AiStatus> => {
       (source) => source !== undefined && source !== 'none'
     )
     if (!signedIn) return { ready: false, error: 'Claude Code is not signed in.' }
-    const servers = await probe.mcpServerStatus()
+    atlassianServer = await findAtlassianServer(probe)
     return {
       ready: true,
       account: account.email,
       model: MODEL_NAME,
       skills: ANALYSIS_SKILLS,
       canReadCode: PATHS.canReadCode,
-      canCreateTickets: servers.some(
-        (server) => server.name === ATLASSIAN_SERVER && server.status === 'connected'
-      )
+      canCreateTickets: atlassianServer !== undefined
     }
   } catch (error) {
     return { ready: false, error: error instanceof Error ? error.message : String(error) }
   } finally {
+    release()
     probe.close()
   }
 }
@@ -77,7 +103,7 @@ const analyze = async (
   emit: (event: AiEvent) => void
 ): Promise<void> => {
   const { query } = await loadSdk()
-  const { prompt, options } = buildQuery(request, PATHS, abortController)
+  const { prompt, options } = buildQuery(request, PATHS, abortController, atlassianServer)
 
   for await (const message of query({ prompt, options }) as AsyncIterable<SDKMessage>) {
     if (message.type === 'stream_event') {
@@ -91,7 +117,7 @@ const analyze = async (
           emit({
             type: 'step',
             text: describeTool(block.name, block.input as Record<string, unknown>),
-            createsTicket: block.name === JIRA_CREATE_TOOL
+            createsTicket: isJiraCreateTool(block.name)
           })
         }
       }

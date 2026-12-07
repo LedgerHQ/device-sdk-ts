@@ -1,0 +1,24 @@
+{
+  "group": "solana-general-clear-sign",
+  "name": "long-review",
+  "action": "signTransaction",
+  "devices": ["stax", "flex"],
+  "coinApp": "Solana",
+  "mode": "parallel",
+  "cases": [
+    {
+      "rawTx": "gAEAChOvB+lYdCkHAZIdGp+3CnkLoQqEuRa4SiHMgp8RVL9/gB2vOPBH7/87ez3/n+Y3MuO9lCLFHpk0NgVsJuEkd+edVxuRLk5LJ0KWjqosgP5WCgT4aVYHF1DdMLKtzakftblZEt5JEWr4HbB3Z35hC5Fhj/SjzYPw+qSt8HB4TyMlaqZbXuMpJ5u/Qn7tibN2XWytZeBWxnjJWBAq4YMesEeisqu6oF5NnHraIFuHIi/DraRQ+oIZpNHPgiJVuKityra2Uknhkvr+VdGhvmdS2nWLEAJw0Ze4N+raoxY8u/DVaMyBMjxHOh3OCsnkZTWEs9tPLr5I+/ymVolXmyYrdIhJ1Ntt2PaIBMnQAYsnaWpZUtyWryP3KEKQN8B0xnb5aepFqwRt/XpUE0YAt36ACaodR118x3oNb/dJD/FqkzblJYyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAEedVb8jHAbu50xW7OaBUH/bGy3qP0jlECsc2iVrwTjwr+HsLLby6mG8NIKPJ3FF1seUNQjRv5tY9hZNnovtSxCv4fkyKnodHDZh1nF5HKmzDTIC8eH9aHOnfM3HGPETMFSlNamSkhBk0k6HFg2jh8fDW13bySu4HkH6hAQQVEjQtwZbHj0XxFOJ1Sf2sEw81YuGxzGqD9tUm20bwD+ClGBqfVFxksXFEhjMlMPUrxf1ja7gibof1E49vZigAAAAAG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqYhRe8++dFRDlpqZIm8yI2gDy3AUmv7J236b6eH55du/CgsABQJrigYACwAJAxAnAAAAAAAACgYAAwAxJRIBAQ0OAB0DMRYfKhcoLhIKJTIQZxNOGPAJhz8jXdcqBgAAAAwSEgADBgwwDCwMJAMUBhUTACMSI+UXy5d6460qAQAAAK1kAAEjXdcqBgAAAGEotgwFAAAABQAADg0AJhwBBAgCEgolMhARDsUUCgFhoLFbBABkGQAADicABgMODg4nHDAxKwEIIAcJBSEYFhobLSoeFw4OKC4vEhIKJSkhGSIx2WrQY3SXKofTDg1hBQAAAAAAAAAAAAAAI13XKgYAAAAAAAAAAAAAAAEBAwAAAAEBAg0OAB0DMRYfKhcoLhIKJTIQ1S+ZiVTzXugjXdcqBgAAAA8BABFtYXhfbGV2ZXJhZ2U6dHJ1ZRIDAwAAAQkCOkDeqFc1ZpnEJwG9nDrwdnZTpBiuobZm3hGxMQJ4WScDo5+dAqCkCl84DEoeUT4diVVks20/yHyu14rTn9QqX/PnBKihd60NBy0GIQgJAjIsNCoRGQ41AAEMVAtSVQouLwMENg==",
+      "description": "ATA + Jupiter Lend + Jupiter v6 + Jupiter Lend Vaults + Memo + SPL Token: flash borrow, route, open position, operate, payback, memo, close (mainnet 4T9XKGtd)",
+      "expectedTexts": [
+        "Add memo",
+        "Flash Borrow",
+        "Swap",
+        "Adjust Vault Position",
+        "Flash Repay",
+        "26.488560931 SOL",
+        "G6yNsrKxNvAZNPqREvFukaJfdAVGURdiVr6mzn6ztFdZ"
+      ],
+      "unexpectedTexts": ["Create associated token account"]
+    }
+  ]
+}

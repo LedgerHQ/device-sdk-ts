@@ -4,6 +4,7 @@ import { DeviceActionTesterScreen } from "_components/DeviceActionTesterScreen.t
 import { DeviceScreenTabScreen } from "_components/DeviceScreenTabScreen";
 import { ListenToAvailableDevicesScreen } from "_components/ListenToAvailableDevicesScreen";
 import { SendApduScreen } from "_components/SendApduScreen.tsx";
+import { SignersScreen } from "_components/SignersScreen";
 import { CommandsScreens } from "_navigators/CommandNavigator.constants.ts";
 import { Icons } from "@ledgerhq/native-ui";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -16,6 +17,15 @@ export const CommandNavigator = createBottomTabNavigator({
         tabBarLabel: "Device actions",
         tabBarIcon: ({ color }) => <Icons.Code color={color} />,
         headerTitle: "Test device action",
+      },
+    },
+    [CommandsScreens.Signers]: {
+      screen: SignersScreen,
+      options: {
+        tabBarLabel: "Signers",
+        tabBarButtonTestID: "CTA_route-to-/signers",
+        tabBarIcon: ({ color }) => <Icons.Experiment color={color} />,
+        headerTitle: "Test signer kits",
       },
     },
     [CommandsScreens.CommandTester]: {

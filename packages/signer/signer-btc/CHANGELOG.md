@@ -1,5 +1,17 @@
 # @ledgerhq/device-signer-kit-bitcoin
 
+## 1.3.4
+
+### Patch Changes
+
+- [#2066](https://github.com/LedgerHQ/device-sdk-ts/pull/2066) [`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0) Thanks [@gre-ledger](https://github.com/gre-ledger)! - Exclude test files from the published package
+
+- [#2255](https://github.com/LedgerHQ/device-sdk-ts/pull/2255) [`3712721`](https://github.com/LedgerHQ/device-sdk-ts/commit/3712721526557660003b92a6b418f945e0b398c7) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Replace deprecated `crypto-js` with `@noble/hashes` for the SHA-256 merkle and wallet hashes (output unchanged)
+
+- Updated dependencies [[`c9653f1`](https://github.com/LedgerHQ/device-sdk-ts/commit/c9653f1881baa8faa3c4cd60026d4c3fb83faae0), [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917)]:
+  - @ledgerhq/signer-utils@1.3.1
+  - @ledgerhq/device-management-kit@1.14.0
+
 ## 1.3.3
 
 ### Patch Changes

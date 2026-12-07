@@ -1,5 +1,19 @@
 # @ledgerhq/device-management-kit
 
+## 1.14.0
+
+### Minor Changes
+
+- [#2262](https://github.com/LedgerHQ/device-sdk-ts/pull/2262) [`f98c233`](https://github.com/LedgerHQ/device-sdk-ts/commit/f98c2332184f840a49b412a7ead4d5b47a97b917) Thanks [@OlivierFreyssinet](https://github.com/OlivierFreyssinet)! - Give each SecureChannelError cause its own SecureChannelErrorType, and export the enum.
+
+Potentially breaking: the values of `SecureChannelError.errorType` change from numbers to strings. Code that compares `errorType` with a number, for example `error.errorType === 1`, stops matching. Compare with the exported enum instead: `error.errorType === SecureChannelErrorType.DeviceLocked`.
+
+## 1.13.0
+
+### Minor Changes
+
+- [#2215](https://github.com/LedgerHQ/device-sdk-ts/pull/2215) [`3f3acd3`](https://github.com/LedgerHQ/device-sdk-ts/commit/3f3acd3dcdf83e975f83aea2e214419cec21df5a) Thanks [@benruseau](https://github.com/benruseau)! - Expose the final firmware name from the Manager API
+
 ## 1.12.0
 
 ### Minor Changes

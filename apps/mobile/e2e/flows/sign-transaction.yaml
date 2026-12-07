@@ -1,0 +1,18 @@
+# Starts Sign transaction for TRANSACTION and returns while the device reviews it.
+appId: com.ledger.dmk.samplern
+---
+- extendedWaitUntil:
+    visible:
+      id: "CTA_command-Sign transaction"
+    timeout: 30000
+- tapOn:
+    id: "CTA_command-Sign transaction"
+- tapOn:
+    id: "input-text_transaction"
+- inputText: ${TRANSACTION}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "CTA_send-device-action"
+- tapOn:
+    id: "CTA_send-device-action"

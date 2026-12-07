@@ -6,9 +6,9 @@ import { expect, test } from "@root/playwright/fixtures";
 // the refresher on.
 test.use({ disablePolling: false });
 
-// Opening an installed app provisions a real Speculos instance through the mock
-// server's Speculinho proxy. An app that is not installed is rejected by the
-// mock before any Speculos is needed.
+// Opening an app goes through the mock server's Speculinho proxy, which also
+// rejects apps that are not installed. Without Speculinho the mock answers 6d00
+// instead of 6807, so both cases are tagged @speculos.
 const NANO_X: DeviceConfig = {
   name: "Ledger Nano X",
   device_type: "nanoX",
@@ -62,24 +62,25 @@ test.describe("device action: open app", () => {
     },
   );
 
-  test("fails when the app is not installed", async ({
-    device,
-    deviceActions,
-  }) => {
-    await test.step("Given a Nano X at the dashboard without Solana installed", async () => {
-      await device.addAndConnect(NANO_X);
-    });
+  test(
+    "fails when the app is not installed",
+    { tag: "@speculos" },
+    async ({ device, deviceActions }) => {
+      await test.step("Given a Nano X at the dashboard without Solana installed", async () => {
+        await device.addAndConnect(NANO_X);
+      });
 
-    await test.step("When the Open app device action is executed for Solana", async () => {
-      await deviceActions.goto();
-      await deviceActions.openApp("Solana");
-    });
+      await test.step("When the Open app device action is executed for Solana", async () => {
+        await deviceActions.goto();
+        await deviceActions.openApp("Solana");
+      });
 
-    await test.step("Then it fails with the unknown application error", async () => {
-      const error = await deviceActions.expectError("OpenAppCommandError");
-      expect(error).toContain("6807");
-    });
-  });
+      await test.step("Then it fails with the unknown application error", async () => {
+        const error = await deviceActions.expectError("OpenAppCommandError");
+        expect(error).toContain("6807");
+      });
+    },
+  );
 
   test("fails when the user refuses to open the app", async ({
     device,

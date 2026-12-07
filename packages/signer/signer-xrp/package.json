@@ -1,6 +1,6 @@
 {
   "name": "@ledgerhq/device-signer-kit-xrp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": false,
   "license": "Apache-2.0",
   "repository": {
@@ -45,6 +45,7 @@
     "xstate": "catalog:"
   },
   "devDependencies": {
+    "@ledgerhq/context-module": "workspace:^",
     "@ledgerhq/device-management-kit": "workspace:^",
     "@ledgerhq/ldmk-tool": "workspace:^",
     "@ledgerhq/eslint-config-dsdk": "workspace:^",
@@ -55,6 +56,7 @@
     "ts-node": "catalog:"
   },
   "peerDependencies": {
+    "@ledgerhq/context-module": "workspace:^",
     "@ledgerhq/device-management-kit": "workspace:^"
   }
 }

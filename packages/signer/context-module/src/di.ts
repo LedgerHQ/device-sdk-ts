@@ -21,7 +21,6 @@ import { uniswapModuleFactory } from "@/modules/ethereum/uniswap/di/uniswapModul
 import { ethereumGatedSigningModuleFactory } from "@/modules/multichain/gated-signing/di/ethereumGatedSigningModuleFactory";
 import { solanaGatedSigningModuleFactory } from "@/modules/multichain/gated-signing/di/solanaGatedSigningModuleFactory";
 import { nanoPkiModuleFactory } from "@/modules/multichain/pki/di/pkiModuleFactory";
-import { reporterModuleFactory } from "@/modules/multichain/reporter/di/reporterModuleFactory";
 import { signReporterModuleFactory } from "@/modules/multichain/sign-reporter/di/signReporterModuleFactory";
 import { ethereumTransactionCheckModuleFactory } from "@/modules/multichain/transaction-check/di/ethereumTransactionCheckModuleFactory";
 import { solanaTransactionCheckModuleFactory } from "@/modules/multichain/transaction-check/di/solanaTransactionCheckModuleFactory";
@@ -35,6 +34,7 @@ import { tokenAccountStateModuleFactory } from "@/modules/solana/token-account-s
 import { tokenInfoModuleFactory } from "@/modules/solana/token-info/di/tokenInfoModuleFactory";
 import { solanaTrustedNameModuleFactory } from "@/modules/solana/trusted-name/di/trustedNameModuleFactory";
 import { tokenModuleFactory as tronTokenModuleFactory } from "@/modules/tron/token/di/tokenModuleFactory";
+import { mptModuleFactory } from "@/modules/xrp/mpt/di/mptModuleFactory";
 import { ContextModuleChainID } from "@/shared/domain/ContextModuleChainID";
 import { networkModuleFactory } from "@/shared/network/di/networkModuleFactory";
 
@@ -60,7 +60,6 @@ export const makeContainer = ({ config }: MakeContainerArgs) => {
     case ContextModuleChainID.Ethereum:
       container.loadSync(
         nanoPkiModuleFactory(),
-        reporterModuleFactory(),
         signReporterModuleFactory(),
         trustedNameModuleFactory(config.customTrustedNameDataSource),
         externalPluginModuleFactory(),
@@ -103,6 +102,9 @@ export const makeContainer = ({ config }: MakeContainerArgs) => {
       // No PKI module: the TRC10 descriptor is checked against a key built into
       // the Tron app, so it carries no certificate.
       container.loadSync(tronTokenModuleFactory());
+      break;
+    case ContextModuleChainID.Xrp:
+      container.loadSync(nanoPkiModuleFactory(), mptModuleFactory());
       break;
     default: {
       // ensure exhaustive check at compile time when new chains are added

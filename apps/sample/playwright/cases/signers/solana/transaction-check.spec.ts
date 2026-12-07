@@ -60,138 +60,146 @@ const reviewText = (screens: string[]): string =>
 // and they are uploaded as a public CI artifact.
 test.use({ trace: "off" });
 
-test.describe("signer solana: sign transaction with Transaction Check", () => {
-  test("provides the check again when generic clear signing falls back", async ({
-    device,
-    mockClient,
-    solSigner,
-    speculos,
-  }) => {
-    test.setTimeout(180_000);
+test.describe(
+  "signer solana: sign transaction with Transaction Check",
+  { tag: "@speculos" },
+  () => {
+    test("provides the check again when generic clear signing falls back", async ({
+      device,
+      mockClient,
+      solSigner,
+      speculos,
+    }) => {
+      test.setTimeout(180_000);
 
-    let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
-    await test.step("Given the device with Solana 1.17.1 is connected", async () => {
-      dev = await device.addAndConnect(STAX_WITH_GENERIC_SOLANA);
-    });
-
-    await test.step("And the generic clear-signing descriptor never reaches the device", async () => {
-      await mockClient.addMock(dev.id, {
-        prefix: PROVIDE_INSTRUCTION_INFO_PREFIX,
-        response: "9000",
+      let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
+      await test.step("Given the device with Solana 1.17.1 is connected", async () => {
+        dev = await device.addAndConnect(STAX_WITH_GENERIC_SOLANA);
       });
-    });
 
-    await test.step("When Sign transaction is executed for a SOL transfer", async () => {
-      await solSigner.open();
-      await solSigner.signTransaction(SOL_TRANSFER);
-    });
-
-    const emulator = speculos(dev);
-    await test.step("And the Transaction Check is enabled and the review approved", async () => {
-      await emulator.waitReady();
-      await emulator.approveSigning({ enableTransactionCheck: true });
-    });
-
-    // No verdict to assert: the backend can't simulate a transfer from the unfunded Speculos key.
-    await test.step("Then the fallback review signs the transaction", async () => {
-      const result = await solSigner.lastResult<string>();
-      expect(result.status).toBe("completed");
-      expect(result.output).toBe(EXPECTED_SIGNATURE);
-    });
-
-    await test.step("And the signer provided the check again after generic clear signing failed", async () => {
-      const steps = await solSigner.steps();
-      const generic = steps.indexOf(GENERIC_CLEAR_SIGN_STEP);
-      expect(generic, "generic clear signing never started").not.toBe(-1);
-      expect(steps.slice(generic + 1)).toContain(TRANSACTION_CHECK_STEP);
-    });
-  });
-
-  test("still signs when the device refuses the check", async ({
-    device,
-    mockClient,
-    solSigner,
-    speculos,
-  }) => {
-    test.setTimeout(180_000);
-
-    let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
-    await test.step("Given the device with the Solana app is connected", async () => {
-      dev = await device.addAndConnect(STAX_WITH_SOLANA);
-    });
-
-    await test.step("And the device refuses the transaction check", async () => {
-      await mockClient.addMock(dev.id, {
-        prefix: PROVIDE_TRANSACTION_CHECK_PREFIX,
-        response: "6a80",
-      });
-    });
-
-    await test.step("When Sign transaction is executed for a SOL transfer", async () => {
-      await solSigner.open();
-      await solSigner.signTransaction(SOL_TRANSFER);
-    });
-
-    const emulator = speculos(dev);
-    let screens: string[] = [];
-    await test.step("And the Transaction Check is enabled and the review approved", async () => {
-      await emulator.waitReady();
-      screens = await emulator.approveSigning({ enableTransactionCheck: true });
-    });
-
-    await test.step("Then the review says the check is unavailable and the transaction is signed", async () => {
-      expect(reviewText(screens)).toContain(UNAVAILABLE);
-
-      const result = await solSigner.lastResult<string>();
-      expect(result.status).toBe("completed");
-      expect(result.output).toBe(EXPECTED_SIGNATURE);
-    });
-  });
-
-  test("still signs when the Transaction Check backend fails", async ({
-    page,
-    device,
-    solSigner,
-    speculos,
-  }) => {
-    test.setTimeout(180_000);
-
-    let scans = 0;
-    await test.step("Given the Transaction Check backend answers with an error", async () => {
-      await page.route(SOLANA_SCAN_URL, async (route) => {
-        scans += 1;
-        await route.fulfill({
-          status: 500,
-          headers: { "access-control-allow-origin": "*" },
-          body: "",
+      await test.step("And the generic clear-signing descriptor never reaches the device", async () => {
+        await mockClient.addMock(dev.id, {
+          prefix: PROVIDE_INSTRUCTION_INFO_PREFIX,
+          response: "9000",
         });
       });
+
+      await test.step("When Sign transaction is executed for a SOL transfer", async () => {
+        await solSigner.open();
+        await solSigner.signTransaction(SOL_TRANSFER);
+      });
+
+      const emulator = speculos(dev);
+      await test.step("And the Transaction Check is enabled and the review approved", async () => {
+        await emulator.waitReady();
+        await emulator.approveSigning({ enableTransactionCheck: true });
+      });
+
+      // No verdict to assert: the backend can't simulate a transfer from the unfunded Speculos key.
+      await test.step("Then the fallback review signs the transaction", async () => {
+        const result = await solSigner.lastResult<string>();
+        expect(result.status).toBe("completed");
+        expect(result.output).toBe(EXPECTED_SIGNATURE);
+      });
+
+      await test.step("And the signer provided the check again after generic clear signing failed", async () => {
+        const steps = await solSigner.steps();
+        const generic = steps.indexOf(GENERIC_CLEAR_SIGN_STEP);
+        expect(generic, "generic clear signing never started").not.toBe(-1);
+        expect(steps.slice(generic + 1)).toContain(TRANSACTION_CHECK_STEP);
+      });
     });
 
-    let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
-    await test.step("And the device with the Solana app is connected", async () => {
-      dev = await device.addAndConnect(STAX_WITH_SOLANA);
+    test("still signs when the device refuses the check", async ({
+      device,
+      mockClient,
+      solSigner,
+      speculos,
+    }) => {
+      test.setTimeout(180_000);
+
+      let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
+      await test.step("Given the device with the Solana app is connected", async () => {
+        dev = await device.addAndConnect(STAX_WITH_SOLANA);
+      });
+
+      await test.step("And the device refuses the transaction check", async () => {
+        await mockClient.addMock(dev.id, {
+          prefix: PROVIDE_TRANSACTION_CHECK_PREFIX,
+          response: "6a80",
+        });
+      });
+
+      await test.step("When Sign transaction is executed for a SOL transfer", async () => {
+        await solSigner.open();
+        await solSigner.signTransaction(SOL_TRANSFER);
+      });
+
+      const emulator = speculos(dev);
+      let screens: string[] = [];
+      await test.step("And the Transaction Check is enabled and the review approved", async () => {
+        await emulator.waitReady();
+        screens = await emulator.approveSigning({
+          enableTransactionCheck: true,
+        });
+      });
+
+      await test.step("Then the review says the check is unavailable and the transaction is signed", async () => {
+        expect(reviewText(screens)).toContain(UNAVAILABLE);
+
+        const result = await solSigner.lastResult<string>();
+        expect(result.status).toBe("completed");
+        expect(result.output).toBe(EXPECTED_SIGNATURE);
+      });
     });
 
-    await test.step("When Sign transaction is executed for a SOL transfer", async () => {
-      await solSigner.open();
-      await solSigner.signTransaction(SOL_TRANSFER);
-    });
+    test("still signs when the Transaction Check backend fails", async ({
+      page,
+      device,
+      solSigner,
+      speculos,
+    }) => {
+      test.setTimeout(180_000);
 
-    const emulator = speculos(dev);
-    let screens: string[] = [];
-    await test.step("And the Transaction Check is enabled and the review approved", async () => {
-      await emulator.waitReady();
-      screens = await emulator.approveSigning({ enableTransactionCheck: true });
-    });
+      let scans = 0;
+      await test.step("Given the Transaction Check backend answers with an error", async () => {
+        await page.route(SOLANA_SCAN_URL, async (route) => {
+          scans += 1;
+          await route.fulfill({
+            status: 500,
+            headers: { "access-control-allow-origin": "*" },
+            body: "",
+          });
+        });
+      });
 
-    await test.step("Then the review says the check is unavailable and the transaction is signed", async () => {
-      expect(scans, "the signer never requested a scan").toBeGreaterThan(0);
-      expect(reviewText(screens)).toContain(UNAVAILABLE);
+      let dev!: Awaited<ReturnType<typeof device.addAndConnect>>;
+      await test.step("And the device with the Solana app is connected", async () => {
+        dev = await device.addAndConnect(STAX_WITH_SOLANA);
+      });
 
-      const result = await solSigner.lastResult<string>();
-      expect(result.status).toBe("completed");
-      expect(result.output).toBe(EXPECTED_SIGNATURE);
+      await test.step("When Sign transaction is executed for a SOL transfer", async () => {
+        await solSigner.open();
+        await solSigner.signTransaction(SOL_TRANSFER);
+      });
+
+      const emulator = speculos(dev);
+      let screens: string[] = [];
+      await test.step("And the Transaction Check is enabled and the review approved", async () => {
+        await emulator.waitReady();
+        screens = await emulator.approveSigning({
+          enableTransactionCheck: true,
+        });
+      });
+
+      await test.step("Then the review says the check is unavailable and the transaction is signed", async () => {
+        expect(scans, "the signer never requested a scan").toBeGreaterThan(0);
+        expect(reviewText(screens)).toContain(UNAVAILABLE);
+
+        const result = await solSigner.lastResult<string>();
+        expect(result.status).toBe("completed");
+        expect(result.output).toBe(EXPECTED_SIGNATURE);
+      });
     });
-  });
-});
+  },
+);

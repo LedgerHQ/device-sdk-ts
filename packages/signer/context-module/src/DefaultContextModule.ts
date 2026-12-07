@@ -20,9 +20,7 @@ import { trustedNameTypes } from "@/modules/ethereum/trusted-name/di/trustedName
 import { typedDataTypes } from "@/modules/ethereum/typed-data/di/typedDataTypes";
 import type { TypedDataContextLoader } from "@/modules/ethereum/typed-data/domain/TypedDataContextLoader";
 import { gatedSigningTypes } from "@/modules/multichain/gated-signing/di/gatedSigningTypes";
-import { type BlindSigningReportParams } from "@/modules/multichain/reporter/data/BlindSigningReporterDatasource";
-import { reporterTypes } from "@/modules/multichain/reporter/di/reporterTypes";
-import { type BlindSigningReporter } from "@/modules/multichain/reporter/domain/BlindSigningReporter";
+import { type BlindSigningReportParams } from "@/modules/multichain/reporter/BlindSigningReporterV1";
 import { signReporterTypes } from "@/modules/multichain/sign-reporter/di/signReporterTypes";
 import { type SignReporter } from "@/modules/multichain/sign-reporter/domain/SignReporter";
 import { type SignReportParams } from "@/modules/multichain/sign-reporter/model/SignReportParams";
@@ -37,6 +35,7 @@ import { tokenAccountStateTypes } from "@/modules/solana/token-account-state/di/
 import { tokenInfoTypes } from "@/modules/solana/token-info/di/tokenInfoTypes";
 import { solanaTrustedNameTypes } from "@/modules/solana/trusted-name/di/trustedNameTypes";
 import { tokenTypes as tronTokenTypes } from "@/modules/tron/token/di/tokenTypes";
+import { mptTypes } from "@/modules/xrp/mpt/di/mptTypes";
 import { type ContextFieldLoader } from "@/shared/domain/ContextFieldLoader";
 import { type ContextLoader } from "@/shared/domain/ContextLoader";
 import { ContextModuleChainID } from "@/shared/domain/ContextModuleChainID";
@@ -51,7 +50,6 @@ export class DefaultContextModule implements ContextModule {
   private _loaders: ContextLoader<unknown>[];
   private _typedDataLoader: TypedDataContextLoader;
   private _fieldLoaders: ContextFieldLoader<unknown>[];
-  private _blindSigningReporter: BlindSigningReporter | null;
   private _signReporter: SignReporter | null;
 
   constructor(args: ContextModuleServiceConfig & ContextModuleLoaderConfig) {
@@ -68,9 +66,7 @@ export class DefaultContextModule implements ContextModule {
 
     this._typedDataLoader =
       args.customTypedDataLoader ?? this._getDefaultTypedDataLoader();
-    this._blindSigningReporter =
-      args.customBlindSigningReporter ?? this._getBlindSigningReporter();
-    this._signReporter = this._getSignReporter();
+    this._signReporter = args.customSignReporter ?? this._getSignReporter();
   }
 
   private _getDefaultFieldLoaders(): ContextFieldLoader[] {
@@ -171,6 +167,8 @@ export class DefaultContextModule implements ContextModule {
         return [
           this._container.get<ContextLoader>(tronTokenTypes.TokenContextLoader),
         ];
+      case ContextModuleChainID.Xrp:
+        return [this._container.get<ContextLoader>(mptTypes.MptContextLoader)];
       default: {
         const exhaustiveCheck: never = chain;
         void exhaustiveCheck;
@@ -193,15 +191,6 @@ export class DefaultContextModule implements ContextModule {
     return this._container.get<TypedDataContextLoader>(
       typedDataTypes.TypedDataContextLoader,
     );
-  }
-
-  private _getBlindSigningReporter(): BlindSigningReporter | null {
-    if (this._container.isBound(reporterTypes.BlindSigningReporter)) {
-      return this._container.get<BlindSigningReporter>(
-        reporterTypes.BlindSigningReporter,
-      );
-    }
-    return null;
   }
 
   private _getSignReporter(): SignReporter | null {
@@ -261,8 +250,9 @@ export class DefaultContextModule implements ContextModule {
     return this._typedDataLoader.load(typedData);
   }
 
-  public async report(params: BlindSigningReportParams): Promise<void> {
-    await this._blindSigningReporter?.report(params);
+  /** @deprecated Does nothing: v1 blind signing reports are no longer sent. Use signReport instead. */
+  public report(_params: BlindSigningReportParams): Promise<void> {
+    return Promise.resolve();
   }
 
   public async signReport(params: SignReportParams): Promise<void> {

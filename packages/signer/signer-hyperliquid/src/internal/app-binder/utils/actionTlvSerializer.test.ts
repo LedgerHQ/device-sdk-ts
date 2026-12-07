@@ -5,6 +5,7 @@ import type { HyperliquidAction } from "@internal/app-binder/di/appBinderTypes";
 
 import {
   buildActionStructure,
+  serializeActionToTlv,
   serializeOrderToTlv,
 } from "./actionTlvSerializer";
 
@@ -719,6 +720,15 @@ describe("buildActionStructure", () => {
         "2302a4b1" + // CHAIN_ID (tag 0x23, length 2, value a4b1)
         "81df0101", // ABSTRACTION (tag 0xdf, length 1, value 0x01 = unifiedAccount)
     },
+    {
+      name: "action type setReferrer",
+      action: {
+        type: "setReferrer",
+        code: "LEDGER",
+        nonce: 1772440978175,
+      } satisfies HyperliquidAction,
+      expectedHex: "81ef064c4544474552", // REFERRAL_CODE (tag 0xef, length 6, ASCII "LEDGER")
+    },
   ])("$name", ({ action, expectedHex }) => {
     const result = buildActionStructure(action);
 
@@ -726,5 +736,60 @@ describe("buildActionStructure", () => {
     expect(result.length).toBeGreaterThan(0);
     const expected = hexaStringToBuffer(expectedHex);
     expect(result).toEqual(expected);
+  });
+});
+
+describe("serializeActionToTlv", () => {
+  it("serializes a setReferrer action with ACTION_TYPE and REFERRAL_CODE", () => {
+    const action: HyperliquidAction = {
+      type: "setReferrer",
+      code: "LEDGER",
+      nonce: 5,
+    };
+
+    const result = serializeActionToTlv(action);
+
+    expect(result).toEqual(
+      hexaStringToBuffer(
+        "01012c" + // STRUCTURE_TYPE
+          "020101" + // VERSION
+          "81d00107" + // ACTION_TYPE (SET_REFERRER = 0x07)
+          "81da0105" + // NONCE (5)
+          "81db09" + // ACTION_STRUCTURE (9 bytes)
+          "81ef064c4544474552", // REFERRAL_CODE ("LEDGER")
+      ),
+    );
+  });
+
+  it.each([
+    { name: "single character", code: "a" },
+    {
+      name: "20 chars with all allowed character classes",
+      code: "Ledger_Perps-2026_01",
+    },
+  ])("accepts valid setReferrer code ($name)", ({ code }) => {
+    const action: HyperliquidAction = {
+      type: "setReferrer",
+      code,
+      nonce: 1,
+    };
+
+    expect(() => serializeActionToTlv(action)).not.toThrow();
+  });
+
+  it.each([
+    { name: "empty string", code: "" },
+    { name: "exceeds 20 characters", code: "A".repeat(21) },
+    { name: "non-ASCII character", code: "é" },
+    { name: "contains space", code: "LED GER" },
+    { name: "contains disallowed symbol", code: "LEDGER!" },
+  ])("rejects invalid setReferrer code ($name)", ({ code }) => {
+    const action: HyperliquidAction = {
+      type: "setReferrer",
+      code,
+      nonce: 1,
+    };
+
+    expect(() => serializeActionToTlv(action)).toThrow(/Invalid referral code/);
   });
 });
