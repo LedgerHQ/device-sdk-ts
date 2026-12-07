@@ -73,14 +73,24 @@ To test the release app instead, which runs the SDK as Hermes bytecode like a pr
 
 ## Nightly suite
 
-`e2e/cases/` holds the cases the `[Tests] Mobile e2e Nightly` workflow runs on the release app every night. They are shaped like the desktop sample's Playwright cases: same fixtures (`mockClient`, `device`, `deviceActions`, `ethSigner`, `disablePolling`), drivers and `toEqual` assertions. The drivers run the Maestro subflows in `e2e/subflows/`, and `lastResult()` reads the device action output back through a local endpoint on port 9753.
+`e2e/cases/` holds the cases the `[Tests] Mobile e2e Nightly` workflow runs on the release app every night. They are shaped like the desktop sample's Playwright cases: same fixtures (`mockClient`, `device`, `deviceActions`, `signers`, `ethSigner`, `disablePolling`), drivers and testIDs. The drivers run the Maestro subflows in `e2e/subflows/`.
+
+A case checks that each action completes, without comparing its output: the unit and desktop suites check outputs, these cases check the code runs on Hermes. The one exception is the ETH case on fixed device answers, which also checks the signature: its answers are fixed, so it can't go stale.
+
+The harness serves a local endpoint on port 9753, where Maestro posts back what it reads on screen, such as the action output `lastResult()` parses.
+
+The context module's origin token comes from the `GATING_TOKEN` environment variable. It is passed to the app as a launch argument and read from the activity's launch options, so it is never built into the app. It does appear in Maestro's command line and logs, which the workflow scrubs before uploading them.
+
+The app's Signers tab builds every SDK kit when it opens: Ethereum, Bitcoin, Litecoin, Dogecoin, Solana, XRP, the contacts kit, Ledger Wallet and the Ledger Keyring Protocol. `cases/smoke/signers-tab.spec.ts` checks they all load on Hermes.
 
 A case also fails when the app reports a runtime error: an uncaught error, an unhandled promise rejection, or an SDK log naming an API Hermes lacks. The app prints these to logcat as `E2E_RUNTIME_ERROR` lines, and each case's logcat is saved to `e2e/out/`.
+
+The app only provides what the SDK may rely on globally in a React Native app (`polyfills.ts`). `Buffer` isn't one of them: `babel.config.js` gives it only to the libraries that need it, so new code using a global `Buffer` fails the nightly.
 
 ```sh
 # With the mock server running as above, and the release app installed
 adb reverse tcp:9752 tcp:9752
-pnpm e2e:nightly
+GATING_TOKEN=<token> pnpm e2e:nightly
 # One case only
 pnpm e2e:nightly -t "native transfer"
 ```

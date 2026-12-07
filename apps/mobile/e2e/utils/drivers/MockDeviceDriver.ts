@@ -35,6 +35,9 @@ export class MockDeviceDriver {
       TOKEN: this.client.getToken() ?? "",
       DEVICE_NAME: device.name,
       DISABLE_POLLING: String(this.disablePolling),
+      // The context module's origin token, handed to the app as a launch
+      // argument: it is never built into the app.
+      ORIGIN_TOKEN: process.env["GATING_TOKEN"] ?? "",
     });
   }
 
