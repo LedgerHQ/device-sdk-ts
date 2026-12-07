@@ -30,6 +30,13 @@ describe.runIf(SPECULOS)("signer ethereum: sign message", () => {
     await emulator.waitReady();
     await emulator.approveSigning();
 
-    expect((await ethSigner.lastResult()).status).toBe("completed");
+    // Deterministic for the Speculos seed, 44'/60'/0'/0/0 and "Hello World".
+    const result = await ethSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toEqual({
+      v: 27,
+      r: "0xc9548a24ec4745fe21fd1c235e0816066960f96240ecd5f2213adc5070c53694",
+      s: "0x4bbeb002000d4c8c9a49f171e2cd368217d1555ad4fce563514f0243f6c24e3a",
+    });
   });
 });

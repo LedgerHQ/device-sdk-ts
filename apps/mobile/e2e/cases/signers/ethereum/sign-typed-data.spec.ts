@@ -37,6 +37,14 @@ describe.runIf(SPECULOS)("signer ethereum: sign typed message", () => {
     await ethSigner.signTypedMessage();
     await emulator.approveSigning();
 
-    expect((await ethSigner.lastResult()).status).toBe("completed");
+    const result = await ethSigner.lastResult<{
+      r: string;
+      s: string;
+      v: number;
+    }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.r).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(result.output?.s).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(typeof result.output?.v).toBe("number");
   });
 });

@@ -34,6 +34,11 @@ describe.runIf(SPECULOS)("signer solana: sign transaction", () => {
     await emulator.waitReady();
     await emulator.approveSigning();
 
-    expect((await solSigner.lastResult()).status).toBe("completed");
+    // Ed25519 is deterministic: the Speculos seed's signature of the transfer.
+    const result = await solSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toBe(
+      "0x2d7771a3b8e43acf6c0a0062c51dacb77d7b2a259a11ca9f429c65b5f204edc87c7fa56670c8276f8b5f816fdffe2996e20322967b98029c43719441577e8e07",
+    );
   });
 });

@@ -25,6 +25,9 @@ describe.runIf(SPECULOS)("signer solana: get address", () => {
     await solSigner.open();
     await solSigner.getAddress();
 
-    expect((await solSigner.lastResult()).status).toBe("completed");
+    // The Speculos seed's address at 44'/501'/0'/0'.
+    const result = await solSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toBe("8dzfFpL3fBFch2fPUSFufamU7FpFv2p4Ef11W5WbU5iq");
   });
 });

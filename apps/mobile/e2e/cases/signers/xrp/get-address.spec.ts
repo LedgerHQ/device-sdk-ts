@@ -25,6 +25,16 @@ describe.runIf(SPECULOS)("signer xrp: get address", () => {
     await xrpSigner.open();
     await xrpSigner.getAddress();
 
-    expect((await xrpSigner.lastResult()).status).toBe("completed");
+    // The Speculos seed's secp256k1 address at 44'/144'/0'/0/0. app-xrp 2.6.1
+    // answers with a compressed key.
+    const result = await xrpSigner.lastResult<{
+      address: string;
+      publicKey: string;
+      chainCode?: string;
+    }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.address).toBe("rBxq9sFZKwW1vtiLr2ndBccoFQwtPyiUpA");
+    expect(result.output?.publicKey).toMatch(/^0[23][0-9a-f]{64}$/);
+    expect(result.output?.chainCode).toBeUndefined();
   });
 });

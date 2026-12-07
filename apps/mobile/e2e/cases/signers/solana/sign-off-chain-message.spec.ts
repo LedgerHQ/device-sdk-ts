@@ -30,6 +30,12 @@ describe.runIf(SPECULOS)("signer solana: sign off chain message", () => {
     await emulator.waitReady();
     await emulator.approveSigning();
 
-    expect((await solSigner.lastResult()).status).toBe("completed");
+    // The signed V0 envelope of "Hello World", deterministic for the Speculos
+    // seed (Ed25519).
+    const result = await solSigner.lastResult<{ signature: string }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.signature).toBe(
+      "CY6Revd3seHcMYfhh2MpHVLmzg97YEvwHFqpzjKMoXrj9gYFjnetUEMm7gnfnwNuToTYKhPCotuG37j4iapGw8FFPnPf7q2QSrQidgvfbkCzweb29cGdWJATcCj6MkpDS82RKa96jKdYBdqYECrBVMABDpSj7vno46A2PGdtzdp5tYnejqXhEB9ihn5GXpPALg4qP353C6Zqb4qMR52opL5wJaw",
+    );
   });
 });

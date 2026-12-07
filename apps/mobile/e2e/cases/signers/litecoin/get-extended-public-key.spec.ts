@@ -25,6 +25,10 @@ describe.runIf(SPECULOS)("signer litecoin: get extended public key", () => {
     await ltcSigner.open();
     await ltcSigner.getExtendedPublicKey();
 
-    expect((await ltcSigner.lastResult()).status).toBe("completed");
+    const result = await ltcSigner.lastResult<{ extendedPublicKey: string }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.extendedPublicKey).toBe(
+      "Ltub2YjqxJZ2tFm4yqCiWtdvp6AHH2zSNCqD8LyoLWL4AJhBc8NTHTTCCdCiBEnmjHvQ67LtUd63FxqXGgG8PPJrNC65fpBHqSKXZpf85J452uC",
+    );
   });
 });

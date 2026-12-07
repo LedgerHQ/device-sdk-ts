@@ -25,6 +25,9 @@ describe.runIf(SPECULOS)("signer xrp: get app config", () => {
     await xrpSigner.open();
     await xrpSigner.getAppConfig();
 
-    expect((await xrpSigner.lastResult()).status).toBe("completed");
+    // The emulated app reports the version of the ELF the device config booted.
+    const result = await xrpSigner.lastResult<{ version: string }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.version).toBe("2.6.1");
   });
 });

@@ -33,6 +33,13 @@ describe.runIf(SPECULOS)("signer bitcoin: sign message", () => {
     await emulator.waitForScreen("Sign message");
     await emulator.buttons().both();
 
-    expect((await btcSigner.lastResult()).status).toBe("completed");
+    // Deterministic (RFC 6979) for the Speculos seed, 84'/0'/0' and "Hello World".
+    const result = await btcSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toEqual({
+      v: 32,
+      r: "0x794d6463cc8a2783ee9c058b20e045e75471b9d1e1ec0164acd7d88da2b04699",
+      s: "0x43a7111a206401d54271468f4396e357ff1f13aa7eb5c9f458bbde8af797d7d5",
+    });
   });
 });

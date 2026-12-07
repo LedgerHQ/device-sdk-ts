@@ -47,6 +47,17 @@ describe.runIf(SPECULOS)("signer bitcoin: sign psbt", () => {
     }
     await emulator.buttons().both();
 
-    expect((await btcSigner.lastResult()).status).toBe("completed");
+    // Deterministic (RFC 6979) for the Speculos seed.
+    const result = await btcSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toEqual([
+      {
+        inputIndex: 0,
+        signature:
+          "0x3044022015279b529fc7a35366863775809ce4aa73a13bb7bcb345649b7c2c677128ccc702202d4af447647414e3e67d7ef0bc3008c6503df991e193a25b3b722bcd16803b4b01",
+        pubkey:
+          "0x03e51ddcebbfe952d20664a262a4afdade2c984586cab33f3824f70ff5df38d998",
+      },
+    ]);
   });
 });

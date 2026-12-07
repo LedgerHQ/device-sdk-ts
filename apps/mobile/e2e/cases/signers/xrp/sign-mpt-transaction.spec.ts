@@ -41,8 +41,12 @@ describe.runIf(SPECULOS)("signer xrp: sign MPT transaction", () => {
 
     const emulator = speculos(dev);
     await emulator.waitReady();
-    await emulator.approveSigning();
+    const screens = await emulator.approveSigning();
 
-    expect((await xrpSigner.lastResult()).status).toBe("completed");
+    // The ticker on the review proves the CAL descriptor was used.
+    expect(screens.join(" ")).toContain("Amount LIQUCF 12.34");
+    const result = await xrpSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toMatch(/^0x30[0-9a-f]{2}02[0-9a-f]+$/i);
   });
 });

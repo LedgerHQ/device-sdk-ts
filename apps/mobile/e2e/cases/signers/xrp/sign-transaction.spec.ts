@@ -34,6 +34,9 @@ describe.runIf(SPECULOS)("signer xrp: sign transaction", () => {
     await emulator.waitReady();
     await emulator.approveSigning();
 
-    expect((await xrpSigner.lastResult()).status).toBe("completed");
+    // A DER signature: a SEQUENCE (0x30) whose first element is an INTEGER.
+    const result = await xrpSigner.lastResult();
+    expect(result.status).toBe("completed");
+    expect(result.output).toMatch(/^0x30[0-9a-f]{2}02[0-9a-f]+$/i);
   });
 });

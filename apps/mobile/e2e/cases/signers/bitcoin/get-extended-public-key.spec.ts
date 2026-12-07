@@ -25,6 +25,10 @@ describe.runIf(SPECULOS)("signer bitcoin: get extended public key", () => {
     await btcSigner.open();
     await btcSigner.getExtendedPublicKey();
 
-    expect((await btcSigner.lastResult()).status).toBe("completed");
+    const result = await btcSigner.lastResult<{ extendedPublicKey: string }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.extendedPublicKey).toMatch(
+      /^xpub[1-9A-HJ-NP-Za-km-z]+$/,
+    );
   });
 });

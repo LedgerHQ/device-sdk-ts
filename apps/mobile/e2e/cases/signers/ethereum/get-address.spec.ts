@@ -25,6 +25,11 @@ describe.runIf(SPECULOS)("signer ethereum: get address", () => {
     await ethSigner.open();
     await ethSigner.getAddress();
 
-    expect((await ethSigner.lastResult()).status).toBe("completed");
+    // The Speculos seed's address at 44'/60'/0'/0/0.
+    const result = await ethSigner.lastResult<{ address: string }>();
+    expect(result.status).toBe("completed");
+    expect(result.output?.address).toBe(
+      "0x47609D32EdF0C2A046D8D1D22680A2F93c78661b",
+    );
   });
 });
