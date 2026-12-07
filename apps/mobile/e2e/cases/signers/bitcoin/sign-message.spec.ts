@@ -28,9 +28,9 @@ describe.runIf(SPECULOS)("signer bitcoin: sign message", () => {
 
     const emulator = speculos(dev);
     await emulator.waitReady();
-    await emulator.waitForText("Review message");
+    await emulator.waitForScreen("Review message", { timeoutMs: 60_000 });
     await emulator.buttons().pressSequence(["right", "right", "right"]);
-    await emulator.waitForText("Sign message");
+    await emulator.waitForScreen("Sign message");
     await emulator.buttons().both();
 
     expect((await btcSigner.lastResult()).status).toBe("completed");

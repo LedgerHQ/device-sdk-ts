@@ -30,12 +30,4 @@ export class SpeculosDriver extends BaseSpeculosDriver {
       waitForReviewAttempts: 40,
     });
   }
-
-  /** Polls until the screen contains `text` (case-insensitive). */
-  waitForText(
-    text: string,
-    { timeoutMs = 60_000, intervalMs = 500 } = {},
-  ): Promise<string> {
-    return this.waitForScreen(text, { timeoutMs, intervalMs });
-  }
 }

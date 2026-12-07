@@ -40,10 +40,10 @@ describe.runIf(SPECULOS)("signer bitcoin: sign psbt", () => {
 
     const emulator = speculos(dev);
     await emulator.waitReady();
-    await emulator.waitForText("Review transaction");
+    await emulator.waitForScreen("Review transaction", { timeoutMs: 60_000 });
     for (const screen of REVIEW_SCREENS) {
       await emulator.buttons().right();
-      await emulator.waitForText(screen);
+      await emulator.waitForScreen(screen);
     }
     await emulator.buttons().both();
 
