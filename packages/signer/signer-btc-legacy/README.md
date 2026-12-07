@@ -85,3 +85,15 @@ The output is the signed transaction in hexadecimal.
 - `skipOpenApp`: do not open the app before sending the commands. Defaults to `false`.
 
 The trusted input and signing tasks are services of the module (`btcLegacyTypes.GetTrustedInputTask`, `btcLegacyTypes.SignTransactionTask`). Their format steps are hooks behind `btcLegacyTypes.TrustedInputSerializer` and `btcLegacyTypes.TransactionSerializer`, bound to the profile's format: a kit on another format rebinds them in its container.
+
+### Message
+
+```typescript
+const { observable, cancel } = signer.signMessage("44'/2'/0'/0/0", "Hello");
+```
+
+The message is a string, UTF-8 encoded, or a `Uint8Array`, of 1 to 65535 bytes: the kit rejects any other length before opening the app. The output holds the signature's `r` and `s` in hexadecimal and its recovery id `v`. Unlike hw-app-btc's `signMessage`, `r` and `s` are prefixed with `0x` and always 32 bytes long, so they can be joined into a compact signature as is.
+
+`signMessage` options:
+
+- `skipOpenApp`: do not open the app before sending the commands. Defaults to `false`.

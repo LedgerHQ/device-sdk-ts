@@ -15,6 +15,7 @@ import { btcLegacyModuleFactory } from "@internal/btcLegacyModule";
 import { btcLegacyTypes } from "@internal/btcLegacyTypes";
 import { GetAddressUseCase } from "@internal/use-cases/address/GetAddressUseCase";
 import { GetExtendedPublicKeyUseCase } from "@internal/use-cases/address/GetExtendedPublicKeyUseCase";
+import { SignMessageUseCase } from "@internal/use-cases/message/SignMessageUseCase";
 import { SignTransactionUseCase } from "@internal/use-cases/transaction/SignTransactionUseCase";
 
 describe("btcLegacyModuleFactory", () => {
@@ -54,6 +55,12 @@ describe("btcLegacyModuleFactory", () => {
   it("should bind the sign transaction use case", () => {
     expect(container.get(btcLegacyTypes.SignTransactionUseCase)).toBeInstanceOf(
       SignTransactionUseCase,
+    );
+  });
+
+  it("should bind the sign message use case", () => {
+    expect(container.get(btcLegacyTypes.SignMessageUseCase)).toBeInstanceOf(
+      SignMessageUseCase,
     );
   });
 

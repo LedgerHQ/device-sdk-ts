@@ -11,6 +11,12 @@ export type {
   GetExtendedPublicKeyDAReturnType,
 } from "@api/app-binder/GetExtendedPublicKeyDeviceActionTypes";
 export type {
+  SignMessageDAError,
+  SignMessageDAIntermediateValue,
+  SignMessageDAOutput,
+  SignMessageDAReturnType,
+} from "@api/app-binder/SignMessageDeviceActionTypes";
+export type {
   SignTransactionDAError,
   SignTransactionDAIntermediateValue,
   SignTransactionDAOutput,
@@ -29,6 +35,8 @@ export type {
   LegacyErrorConfig,
   TransactionFormat,
 } from "@api/model/LegacyCoinProfile";
+export type { MessageOptions } from "@api/model/MessageOptions";
+export type { Signature } from "@api/model/Signature";
 export type { TransactionOptions } from "@api/model/TransactionOptions";
 export { BITCOIN_CASH_PROFILE } from "@api/profiles/bitcoinCashProfile";
 export { BITCOIN_GOLD_PROFILE } from "@api/profiles/bitcoinGoldProfile";

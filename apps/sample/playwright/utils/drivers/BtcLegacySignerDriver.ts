@@ -93,6 +93,20 @@ export class BtcLegacySignerDriver {
     await this.page.getByTestId("CTA_send-device-action").click();
   }
 
+  /** Open the Sign message action, fill its form and Execute it. */
+  async signMessage(fields: {
+    derivationPath: string;
+    message: string;
+  }): Promise<void> {
+    await this.page.getByTestId("CTA_command-Sign message").click();
+    for (const [fieldKey, value] of Object.entries(fields)) {
+      const input = this.page.getByTestId(`input-text_${fieldKey}`);
+      await input.waitFor({ state: "visible" });
+      await input.fill(value);
+    }
+    await this.page.getByTestId("CTA_send-device-action").click();
+  }
+
   /** Pick an option of the form's only select input. */
   private async selectOption(optionLabel: string): Promise<void> {
     const form = this.page.getByTestId("form_device-action");

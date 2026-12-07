@@ -109,6 +109,34 @@ describe("DefaultSignerBtcLegacy", () => {
     expect(executeDeviceAction).not.toHaveBeenCalled();
   });
 
+  it("should sign a message in the profile's app", () => {
+    const executeDeviceAction = vi.fn();
+    const signer = new SignerBtcLegacyBuilder({
+      dmk: {
+        executeDeviceAction,
+        getLoggerFactory,
+      } as unknown as DeviceManagementKit,
+      sessionId: "session-id" as DeviceSessionId,
+      profile: LITECOIN_PROFILE,
+    }).build();
+
+    signer.signMessage("44'/2'/0'/0/0", "Hello");
+
+    const { deviceAction } = executeDeviceAction.mock.calls[0]![0] as {
+      deviceAction: CallTaskInAppDeviceAction<
+        unknown,
+        never,
+        UserInteractionRequired
+      >;
+    };
+    expect(deviceAction).toBeInstanceOf(CallTaskInAppDeviceAction);
+    expect(deviceAction.input).toMatchObject({
+      appName: "Litecoin",
+      requiredUserInteraction: UserInteractionRequired.SignPersonalMessage,
+      skipOpenApp: false,
+    });
+  });
+
   it("should sign a transaction in the profile's app", () => {
     const executeDeviceAction = vi.fn();
     const signer = new SignerBtcLegacyBuilder({

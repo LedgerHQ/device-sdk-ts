@@ -10,6 +10,9 @@ import {
   type GetExtendedPublicKeyDAOutput,
   LITECOIN_PROFILE,
   SignerBtcLegacyBuilder,
+  type SignMessageDAError,
+  type SignMessageDAIntermediateValue,
+  type SignMessageDAOutput,
   type SignTransactionDAError,
   type SignTransactionDAIntermediateValue,
   type SignTransactionDAOutput,
@@ -158,6 +161,32 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
         SignTransactionInput,
         SignTransactionDAError<BtcLegacyErrorCodes>,
         SignTransactionDAIntermediateValue
+      >,
+      {
+        title: "Sign message",
+        description: "Sign a message with a Litecoin key",
+        executeDeviceAction: ({ derivationPath, message, skipOpenApp }) =>
+          signer.signMessage(derivationPath, message, { skipOpenApp }),
+        initialValues: {
+          derivationPath: "44'/2'/0'/0/0",
+          message: "Hello World",
+          skipOpenApp: false,
+        },
+        labelSelector: {
+          derivationPath: "Derivation path",
+          message: "Message",
+          skipOpenApp: "Skip open app",
+        },
+        deviceModelId,
+      } satisfies DeviceActionProps<
+        SignMessageDAOutput,
+        {
+          derivationPath: string;
+          message: string;
+          skipOpenApp: boolean;
+        },
+        SignMessageDAError<BtcLegacyErrorCodes>,
+        SignMessageDAIntermediateValue
       >,
     ],
     [deviceModelId, signer],
