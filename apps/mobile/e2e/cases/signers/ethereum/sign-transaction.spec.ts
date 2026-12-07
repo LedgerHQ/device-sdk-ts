@@ -57,8 +57,14 @@ interface SignTransactionOutput {
   v: number;
 }
 
-// The outputs aren't compared: the unit and desktop suites check them. A case
-// checks the flow runs to the end on Hermes, with no runtime error.
+// Both suites get the same signature: Speculos runs the default test seed the
+// mocks were recorded with.
+const EXPECTED_SIGNATURE = {
+  v: 38,
+  r: "0xe1efe34a50d21592aded657578cd13b2633f4e6d4c9a69c87beb8b7b9f0b4c28",
+  s: "0x16a21f4f34dfa3cfec9de28758b6d73361218eb6d1d5b759d445e05d59afa44c",
+};
+
 describe.runIf(SPECULOS)("signer ethereum: sign transaction", () => {
   test("signs a native transfer approved on the device screen", async ({
     device,
@@ -80,7 +86,9 @@ describe.runIf(SPECULOS)("signer ethereum: sign transaction", () => {
     await ethSigner.signTransaction(NATIVE_TRANSFER);
     await emulator.approveSigning();
 
-    expect((await ethSigner.lastResult()).status).toBe("completed");
+    const result = await ethSigner.lastResult<SignTransactionOutput>();
+    expect(result.status).toBe("completed");
+    expect(result.output).toEqual(EXPECTED_SIGNATURE);
   });
 });
 
@@ -100,14 +108,9 @@ describe.skipIf(SPECULOS)(
       await ethSigner.open();
       await ethSigner.signTransaction(NATIVE_TRANSFER);
 
-      // The device answers are fixed, so the signature can't go stale.
       const result = await ethSigner.lastResult<SignTransactionOutput>();
       expect(result.status).toBe("completed");
-      expect(result.output).toEqual({
-        v: 38,
-        r: "0xe1efe34a50d21592aded657578cd13b2633f4e6d4c9a69c87beb8b7b9f0b4c28",
-        s: "0x16a21f4f34dfa3cfec9de28758b6d73361218eb6d1d5b759d445e05d59afa44c",
-      });
+      expect(result.output).toEqual(EXPECTED_SIGNATURE);
     });
   },
 );
