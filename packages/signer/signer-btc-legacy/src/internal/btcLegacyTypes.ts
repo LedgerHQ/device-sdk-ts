@@ -11,6 +11,7 @@ export const btcLegacyTypes = {
     "BtcLegacyGetExtendedPublicKeyUseCase",
   ),
   SignTransactionUseCase: Symbol.for("BtcLegacySignTransactionUseCase"),
+  SignMessageUseCase: Symbol.for("BtcLegacySignMessageUseCase"),
   GetTrustedInputTask: Symbol.for("BtcLegacyGetTrustedInputTask"),
   SignTransactionTask: Symbol.for("BtcLegacySignTransactionTask"),
   TrustedInputSerializer: Symbol.for("BtcLegacyTrustedInputSerializer"),

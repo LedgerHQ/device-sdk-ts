@@ -15,6 +15,7 @@ import { of } from "rxjs";
 
 import { type GetAddressDAReturnType } from "@api/app-binder/GetAddressDeviceActionTypes";
 import { type GetExtendedPublicKeyDAReturnType } from "@api/app-binder/GetExtendedPublicKeyDeviceActionTypes";
+import { type SignMessageDAReturnType } from "@api/app-binder/SignMessageDeviceActionTypes";
 import { type SignTransactionDAReturnType } from "@api/app-binder/SignTransactionDeviceActionTypes";
 import { type AddressFormat } from "@api/model/AddressOptions";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
@@ -24,6 +25,10 @@ import {
   GetExtendedPublicKeyTask,
   validateExtendedPublicKeyPath,
 } from "@internal/app-binder/task/GetExtendedPublicKeyTask";
+import {
+  SignMessageTask,
+  validateSignMessageArgs,
+} from "@internal/app-binder/task/SignMessageTask";
 import { type SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
 import { btcLegacyTypes } from "@internal/btcLegacyTypes";
 
@@ -110,6 +115,38 @@ export class BtcLegacyAppBinder<ErrorCodes extends string> {
           skipOpenApp: args.skipOpenApp,
         },
         logger: this.dmkLoggerFactory("SignTransactionTask"),
+      }),
+    });
+  }
+
+  signMessage(args: {
+    derivationPath: string;
+    message: string | Uint8Array;
+    skipOpenApp: boolean;
+  }): SignMessageDAReturnType<ErrorCodes> {
+    const argsError = validateSignMessageArgs(
+      args.derivationPath,
+      args.message,
+    );
+    if (argsError !== undefined) {
+      return this.reject(argsError);
+    }
+
+    return this.dmk.executeDeviceAction({
+      sessionId: this.sessionId,
+      deviceAction: new CallTaskInAppDeviceAction({
+        input: {
+          task: async (internalApi: InternalApi) =>
+            new SignMessageTask(internalApi, {
+              derivationPath: args.derivationPath,
+              message: args.message,
+              profile: this.profile,
+            }).run(),
+          appName: this.profile.appName,
+          requiredUserInteraction: UserInteractionRequired.SignPersonalMessage,
+          skipOpenApp: args.skipOpenApp,
+        },
+        logger: this.dmkLoggerFactory("SignMessageTask"),
       }),
     });
   }
