@@ -73,7 +73,9 @@ To test the release app instead, which runs the SDK as Hermes bytecode like a pr
 
 ## Nightly suite
 
-`e2e/cases/` holds the cases the `[Tests] Mobile e2e Nightly` workflow runs on the release app every night. They are shaped like the desktop sample's Playwright cases: same fixtures (`mockClient`, `device`, `deviceActions`, `signers`, `ethSigner`, `disablePolling`), drivers and testIDs. The drivers run the Maestro subflows in `e2e/subflows/`.
+`e2e/cases/` holds the cases the `[Tests] Mobile e2e Nightly` workflow runs on the release app every night. They are shaped like the desktop sample's Playwright cases: the same fixtures (`mockClient`, `device`, `signers`, `<kit>Signer`, `speculos`, `disablePolling`), plus `ledgerWallet` for the Ledger Wallet kit, and the same drivers, testIDs and case paths. The drivers run Maestro flows: the subflows in `e2e/subflows/` to move around the app, and steps they build to fill a form.
+
+The signer cases are the desktop's happy-path flows, run against a live Speculos as the desktop's `@speculos` specs are: the local mock server forwards the app's commands to Speculinho, and the `speculos` fixture approves on the emulated screen. Those cases only run with `SPECULOS=1`. Without it, the suite runs the smoke case, the custom lock screen case on the mock server's simulation, and an Ethereum case on fixed device answers. CI can't reach Speculinho yet, so it runs without `SPECULOS=1`; run the Speculos cases locally on the VPN. Once a runner with KVM reaches Speculinho and its Speculos instances, set the repository variables `MOBILE_E2E_RUNNER` to its label and `MOBILE_E2E_SPECULOS` to `1`. A manual run of the workflow can try it first with its `runner` and `speculos` inputs.
 
 A case checks that each action completes, without comparing its output: the unit and desktop suites check outputs, these cases check the code runs on Hermes. The one exception is the ETH case on fixed device answers, which also checks the signature: its answers are fixed, so it can't go stale.
 
@@ -88,11 +90,22 @@ A case also fails when the app reports a runtime error: an uncaught error, an un
 The app only provides what the SDK may rely on globally in a React Native app (`polyfills.ts`). `Buffer` isn't one of them: `babel.config.js` gives it only to the libraries that need it, so new code using a global `Buffer` fails the nightly.
 
 ```sh
-# With the mock server running as above, and the release app installed
+# Terminal 1: the mock server, without Speculos as above
+cd ../device-mock-server && SPECULINHO_URL= node lib/cjs/src/main.js
+# Terminal 2: with the release app installed
 adb reverse tcp:9752 tcp:9752
 GATING_TOKEN=<token> pnpm e2e:nightly
 # One case only
 pnpm e2e:nightly -t "native transfer"
+```
+
+To run the Speculos cases too, connect to the VPN and start the mock server so that it proxies to Speculinho:
+
+```sh
+# Terminal 1: stop the mock server above first, it holds port 9752
+cd ../device-mock-server && node lib/cjs/src/main.js
+# Terminal 2
+SPECULOS=1 GATING_TOKEN=<token> pnpm e2e:nightly
 ```
 
 # Troubleshooting

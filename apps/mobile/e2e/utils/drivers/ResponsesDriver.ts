@@ -12,9 +12,10 @@ export class ResponsesDriver {
 
   /**
    * Waits until the output is final and returns its text. A completed action is
-   * rendered as JSON, an error with `util.inspect`.
+   * rendered as JSON, an error with `util.inspect`. The default timeout covers
+   * a Speculos cold start, which takes up to 120s.
    */
-  lastText({ timeout = 90_000 }: { timeout?: number } = {}): Promise<string> {
+  lastText({ timeout = 150_000 }: { timeout?: number } = {}): Promise<string> {
     return this.harness.read("read-result", { TIMEOUT: String(timeout) });
   }
 

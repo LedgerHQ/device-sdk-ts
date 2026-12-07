@@ -2,11 +2,13 @@
 # final once completed, or once it's an error, which isn't a JSON state.
 appId: com.ledger.dmk.samplern
 ---
+# The output shows up with the action's first state, right after Send: only
+# the second wait needs TIMEOUT, so the flow stays under Maestro's time limit.
 - scrollUntilVisible:
     element:
       id: "box_device-commands-responses"
     visibilityPercentage: 10
-    timeout: ${TIMEOUT}
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: "box_device-commands-responses"
