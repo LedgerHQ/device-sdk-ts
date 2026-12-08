@@ -53,11 +53,14 @@ updates:
          - "typescript*"
         exclude-patterns:
           - "typescript-eslint"
-      # Everything else non-major in one PR; majors stay separate PRs
+      # Everything else non-major in one PR; majors stay separate PRs.
+      # @changesets* is excluded so that the changesets group above gets it.
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
+        exclude-patterns:
+          - "@changesets*"
     ignore:
       - dependency-name: "purify-ts"
         versions: [2.1.1] # https://github.com/gigobyte/purify/releases/tag/v2.1.1 Broken ESM build
@@ -74,3 +77,16 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
+      # @ledgerhq/lumen-ui-react needs @tanstack/react-table 8 (peer ^8.21.3): wait for a Lumen release that supports 9
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
+      # Babel 8 needs a React Native Babel preset that supports it: move these three together
+      - dependency-name: "@babel/runtime"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/preset-env"
+        update-types: ["version-update:semver-major"]
+      # 0.66 needs Reanimated 4, styled-components 6 and React Native 0.87 or newer: update it with the React Native upgrade
+      - dependency-name: "@ledgerhq/native-ui"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
