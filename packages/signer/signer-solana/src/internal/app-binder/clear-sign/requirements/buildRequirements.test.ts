@@ -4,7 +4,7 @@ import {
   type SelectedEnumVariant,
   type VariantCache,
 } from "@internal/app-binder/clear-sign/idl-type-pool";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import {
   accountPathValue,

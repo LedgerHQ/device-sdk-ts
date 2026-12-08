@@ -1,7 +1,7 @@
 import { inject, injectable } from "inversify";
 
 import { type GetAddressDAReturnType } from "@api/app-binder/GetAddressDeviceActionTypes";
-import { AddressOptions } from "@api/SignerCosmos";
+import { type AddressOptions } from "@api/SignerCosmos";
 import { CosmosAppBinder } from "@internal/app-binder/CosmosAppBinder";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 

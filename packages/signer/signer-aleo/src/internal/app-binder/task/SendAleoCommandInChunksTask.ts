@@ -6,8 +6,7 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { type AleoErrorCodes } from "@internal/app-binder/command/utils/aleoApplicationErrors";
-
-import { type AleoCommandFactory } from "./AleoChunkableCommandArgs";
+import { type AleoCommandFactory } from "@internal/app-binder/command/utils/AleoChunkableCommandArgs";
 
 export type SendAleoCommandInChunksTaskArgs<T> = {
   dataLength: number;

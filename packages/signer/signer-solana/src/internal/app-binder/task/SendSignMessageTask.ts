@@ -25,14 +25,14 @@ import {
 } from "@internal/app-binder/command/utils/SolanaApplicationErrors";
 import { SOLANA_PUBKEY_LEN } from "@internal/app-binder/constants";
 import {
-  type Bs58Encoder,
-  DefaultBs58Encoder,
-} from "@internal/app-binder/services/bs58Encoder";
-import {
   LEGACY_OFFCHAINMSG_MAX_LEN,
   OffchainMessageBuilder,
   OFFCHAINMSG_MAX_LEN,
 } from "@internal/app-binder/services/OffchainMessageBuilder";
+import {
+  type Bs58Encoder,
+  DefaultBs58Encoder,
+} from "@internal/shared/bs58Encoder";
 
 export { MessageFormat } from "@internal/app-binder/services/OffchainMessageBuilder";
 

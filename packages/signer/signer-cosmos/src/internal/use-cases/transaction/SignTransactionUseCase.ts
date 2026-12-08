@@ -1,7 +1,7 @@
 import { inject, injectable } from "inversify";
 
 import { type SignTransactionDAReturnType } from "@api/app-binder/SignTransactionDeviceActionTypes";
-import { TransactionOptions } from "@api/SignerCosmos";
+import { type TransactionOptions } from "@api/SignerCosmos";
 import { CosmosAppBinder } from "@internal/app-binder/CosmosAppBinder";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 

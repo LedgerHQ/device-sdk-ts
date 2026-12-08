@@ -3,7 +3,7 @@ import { bufferToHexaString } from "@ledgerhq/device-management-kit";
 import {
   type Bs58Encoder,
   DefaultBs58Encoder,
-} from "@internal/app-binder/services/bs58Encoder";
+} from "@internal/shared/bs58Encoder";
 
 import * as K from "./kinds";
 import {

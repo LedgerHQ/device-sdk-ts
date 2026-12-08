@@ -15,12 +15,12 @@ import {
   PCZT_P1,
   ZCASH_CLA,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import { SIGHASH_ALL } from "@internal/app-binder/command/utils/legacyTransactionUtils";
 import {
   ZCASH_APP_ERRORS,
   ZcashAppCommandErrorFactory,
   type ZcashErrorCodes,
 } from "@internal/app-binder/command/utils/zcashApplicationErrors";
-import { SIGHASH_ALL } from "@internal/app-binder/task/utils/legacyTransactionUtils";
 
 /**
  * `INS_PCZT_SIGN_TRANSPARENT`: signs one transparent input. P2 = input index;

@@ -13,12 +13,12 @@ import {
   STAKE_PROGRAM_ID,
   SYSTEM_PROGRAM_ID,
 } from "@internal/app-binder/constants";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
 import { type NormalizedMessage } from "@internal/app-binder/services/TransactionInspector";
 import {
   type ParsedTransaction,
   TransactionParser,
 } from "@internal/app-binder/services/utils/TransactionParser";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { type BasicFlowRule } from "./BasicFlowRule";
 import { SOLANA_BASIC_FLOW_RULES } from "./basicFlowRules";

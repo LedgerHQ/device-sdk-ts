@@ -3,8 +3,8 @@ import { PublicKey } from "@solana/web3.js";
 
 import { type TokenAccountOwners } from "@api/app-binder/TokenAccountOwners";
 import { type SolanaAddressBook } from "@api/model/SolanaAddressBook";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
 import { getAssociatedTokenAddressSync } from "@internal/app-binder/services/utils/splToken";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { type TransferRecipient } from "./extractTransferRecipient";
 

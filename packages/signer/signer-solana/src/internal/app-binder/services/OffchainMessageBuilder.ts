@@ -2,8 +2,10 @@ import { ByteArrayBuilder } from "@ledgerhq/device-management-kit";
 
 import { SOLANA_PUBKEY_LEN } from "@internal/app-binder/constants";
 import { OffchainMessageBuildError } from "@internal/app-binder/services/Errors";
-
-import { type Bs58Encoder, DefaultBs58Encoder } from "./bs58Encoder";
+import {
+  type Bs58Encoder,
+  DefaultBs58Encoder,
+} from "@internal/shared/bs58Encoder";
 
 const DEVICE_V0_PAYLOAD_CEILING = 15 * 1024;
 const DEVICE_LEGACY_PAYLOAD_CEILING = 1280;

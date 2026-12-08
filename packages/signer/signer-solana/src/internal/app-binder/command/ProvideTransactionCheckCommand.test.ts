@@ -2,14 +2,16 @@ import { isSuccessCommandResult } from "@ledgerhq/device-management-kit";
 
 import {
   ProvideTransactionCheckCommand,
-  TRANSACTION_CHECK_CLA,
-  TRANSACTION_CHECK_INS,
   TRANSACTION_CHECK_P1_PROVIDE,
 } from "@internal/app-binder/command/ProvideTransactionCheckCommand";
 import {
   P2_EXTEND,
   P2_MORE,
 } from "@internal/app-binder/command/utils/apduChunking";
+import {
+  TRANSACTION_CHECK_CLA,
+  TRANSACTION_CHECK_INS,
+} from "@internal/app-binder/command/utils/transactionCheckConstants";
 
 describe("ProvideTransactionCheckCommand", () => {
   describe("name", () => {

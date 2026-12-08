@@ -17,13 +17,16 @@ import { HashOutputFullCommand } from "@internal/app-binder/command/HashOutputFu
 import { ProvideOutputFullChangePathCommand } from "@internal/app-binder/command/ProvideOutputFullChangePathCommand";
 import { SignTransactionCommand } from "@internal/app-binder/command/SignTransactionCommand";
 import { StartUntrustedHashTransactionInputCommand } from "@internal/app-binder/command/StartUntrustedHashTransactionInputCommand";
+import {
+  createVarint,
+  SIGHASH_ALL,
+} from "@internal/app-binder/command/utils/legacyTransactionUtils";
 import { type ZcashErrorCodes } from "@internal/app-binder/command/utils/zcashApplicationErrors";
 import { ZcashSaplingOutputCommitCommand } from "@internal/app-binder/command/ZcashSaplingOutputCommitCommand";
 import { GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
 import {
   buildP2pkhScriptPubKeyFromLedgerZcashPublicKey,
   compressPublicKey,
-  createVarint,
   DEFAULT_LOCKTIME,
   DEFAULT_SEQUENCE,
   getZcashBranchId,
@@ -35,7 +38,6 @@ import {
   parseOutputScriptsFromPaymentOutputBlob,
   resolveExpiryHeightBytes,
   serializeTransaction,
-  SIGHASH_ALL,
   toInternalTransaction,
 } from "@internal/app-binder/task/utils/legacyTransactionUtils";
 import { areBytesEqual } from "@internal/utils/areBytesEqual";

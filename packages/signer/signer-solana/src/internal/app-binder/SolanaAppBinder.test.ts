@@ -32,7 +32,7 @@ import {
   EMPTY_SOLANA_ADDRESS_BOOK,
   type SolanaAddressBook,
 } from "@api/model/SolanaAddressBook";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { GetAppConfigurationCommand } from "./command/GetAppConfigurationCommand";
 import { GetPubKeyCommand } from "./command/GetPubKeyCommand";

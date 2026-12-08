@@ -19,7 +19,7 @@ import {
   EthAppCommandErrorFactory,
   type EthErrorCodes,
 } from "./utils/ethAppErrors";
-import { type SignTransactionCommandResponse } from "./SignTransactionCommand";
+import { type SignTransactionCommandResponse } from "./utils/signTransactionCommandTypes";
 
 const R_LENGTH = 32;
 const S_LENGTH = 32;

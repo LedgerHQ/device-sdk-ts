@@ -12,7 +12,7 @@ import {
 import {
   type Bs58Encoder,
   DefaultBs58Encoder,
-} from "@internal/app-binder/services/bs58Encoder";
+} from "@internal/shared/bs58Encoder";
 
 /**
  * Each `PARAM_TRUSTED_NAME` or `PARAM_ACCOUNT` display field targets an address

@@ -8,7 +8,6 @@ import {
   type Command,
   type CommandResult,
   CommandResultFactory,
-  type HexaString,
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
@@ -19,15 +18,10 @@ import {
   EthAppCommandErrorFactory,
   type EthErrorCodes,
 } from "./utils/ethAppErrors";
+import { type SignTransactionCommandResponse } from "./utils/signTransactionCommandTypes";
 
 const R_LENGTH = 32;
 const S_LENGTH = 32;
-
-export type SignTransactionCommandResponse = Maybe<{
-  v: number;
-  r: HexaString;
-  s: HexaString;
-}>;
 
 export type SignTransactionCommandArgs = {
   /**
