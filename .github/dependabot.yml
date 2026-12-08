@@ -53,14 +53,11 @@ updates:
          - "typescript*"
         exclude-patterns:
           - "typescript-eslint"
-      # Everything else non-major in one PR; majors stay separate PRs.
-      # @changesets* is excluded so that the changesets group above gets it.
+      # Everything else non-major in one PR; majors stay separate PRs
       minor-and-patch:
         update-types:
           - "minor"
           - "patch"
-        exclude-patterns:
-          - "@changesets*"
     ignore:
       - dependency-name: "purify-ts"
         versions: [2.1.1] # https://github.com/gigobyte/purify/releases/tag/v2.1.1 Broken ESM build
