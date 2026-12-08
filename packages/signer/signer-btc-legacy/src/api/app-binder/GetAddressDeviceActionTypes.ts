@@ -7,8 +7,8 @@ import {
   type UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type GetAddressCommandResponse } from "@internal/app-binder/command/GetAddressCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 type GetAddressDAUserInteractionRequired =
   | UserInteractionRequired.None

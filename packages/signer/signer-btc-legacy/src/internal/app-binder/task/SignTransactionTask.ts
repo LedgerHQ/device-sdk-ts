@@ -13,6 +13,7 @@ import {
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
@@ -25,7 +26,6 @@ import {
   TRANSACTION_TYPE,
   type TransactionType,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { SaplingTransactionSerializer } from "@internal/app-binder/task/format/SaplingTransactionSerializer";
 import { StandardTransactionSerializer } from "@internal/app-binder/task/format/StandardTransactionSerializer";
 import { StandardTrustedInputSerializer } from "@internal/app-binder/task/format/StandardTrustedInputSerializer";

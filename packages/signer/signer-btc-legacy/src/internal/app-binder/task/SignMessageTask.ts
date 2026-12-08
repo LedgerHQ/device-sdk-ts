@@ -9,10 +9,10 @@ import {
 } from "@ledgerhq/device-management-kit";
 import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type Signature } from "@api/model/Signature";
 import { SignMessagePrepareCommand } from "@internal/app-binder/command/SignMessagePrepareCommand";
 import { SignMessageSignCommand } from "@internal/app-binder/command/SignMessageSignCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const MAX_CHUNK_SIZE = 50;
 // The app reads the message length on two bytes.

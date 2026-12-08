@@ -7,7 +7,7 @@ import {
   type UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 
 export type SignTransactionDAOutput = HexaString;
 

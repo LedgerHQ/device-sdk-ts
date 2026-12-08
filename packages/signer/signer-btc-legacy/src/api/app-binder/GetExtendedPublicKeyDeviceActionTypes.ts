@@ -6,7 +6,7 @@ import {
   type UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type GetExtendedPublicKeyTaskData } from "@internal/app-binder/task/GetExtendedPublicKeyTask";
 
 export type GetExtendedPublicKeyDAOutput = GetExtendedPublicKeyTaskData;

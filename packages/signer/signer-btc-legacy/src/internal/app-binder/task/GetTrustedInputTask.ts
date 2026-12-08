@@ -7,9 +7,9 @@ import {
   isSuccessCommandResult,
 } from "@ledgerhq/device-management-kit";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
 import { GetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
 
 export type GetTrustedInputTaskArgs = {

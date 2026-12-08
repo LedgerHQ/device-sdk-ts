@@ -18,10 +18,10 @@ import { type GetExtendedPublicKeyDAReturnType } from "@api/app-binder/GetExtend
 import { type SignMessageDAReturnType } from "@api/app-binder/SignMessageDeviceActionTypes";
 import { type SignTransactionDAReturnType } from "@api/app-binder/SignTransactionDeviceActionTypes";
 import { type AddressFormat } from "@api/model/AddressOptions";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import {
   GetExtendedPublicKeyTask,

@@ -8,15 +8,13 @@ import {
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { BITCOIN_CASH_PROFILE } from "@api/profiles/bitcoinCashProfile";
 import { DOGECOIN_PROFILE } from "@api/profiles/dogecoinProfile";
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import {
-  BtcLegacyAppCommandError,
-  type BtcLegacyErrorCodes,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import { REFERENCE_TRANSACTIONS } from "@internal/app-binder/task/__fixtures__/referenceTransactions";
 import { makeContainer } from "@internal/di";

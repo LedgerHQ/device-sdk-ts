@@ -4,42 +4,7 @@ import {
   DeviceExchangeError,
 } from "@ledgerhq/device-management-kit";
 
-export type BtcLegacyErrorCodes =
-  | "6300"
-  | "63c0"
-  | "6400"
-  | "6700"
-  | "6981"
-  | "6982"
-  | "6985"
-  | "6986"
-  | "6a80"
-  | "6a84"
-  | "6a88"
-  | "6a89"
-  | "6a8a"
-  | "6b00"
-  | "6d00"
-  | "6e00"
-  | "6f00"
-  | "6f01"
-  | "6f03"
-  | "6f42"
-  | "6faa"
-  | "9240"
-  | "9400"
-  | "9402"
-  | "9404"
-  | "9408"
-  | "9484"
-  | "9485"
-  | "9802"
-  | "9804"
-  | "9808"
-  | "9810"
-  | "9840"
-  | "9850"
-  | "b007";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 
 export const BTC_LEGACY_APP_ERRORS: CommandErrors<BtcLegacyErrorCodes> = {
   "6300": { message: "GPAuthFailedError" },

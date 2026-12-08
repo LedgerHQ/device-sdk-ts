@@ -10,9 +10,9 @@ import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 import { sha256 } from "@noble/hashes/sha256";
 import bs58 from "bs58";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import {
   compressPublicKey,
   hashPublicKey,

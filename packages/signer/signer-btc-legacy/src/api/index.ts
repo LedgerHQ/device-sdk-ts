@@ -23,6 +23,7 @@ export type {
   SignTransactionDAReturnType,
 } from "@api/app-binder/SignTransactionDeviceActionTypes";
 export type { AddressFormat, AddressOptions } from "@api/model/AddressOptions";
+export { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 export type {
   LegacyCreateTransactionArg,
   LegacyTransaction,
@@ -47,57 +48,3 @@ export { KOMODO_PROFILE } from "@api/profiles/komodoProfile";
 export { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
 export * from "@api/SignerBtcLegacy";
 export * from "@api/SignerBtcLegacyBuilder";
-// For the signer kits built on the legacy protocol, such as signer-zcash: bind
-// Dmk, SessionId and a profile in their own container, then load the module.
-export { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
-export {
-  GetAddressCommand,
-  type GetAddressCommandArgs,
-  type GetAddressCommandResponse,
-} from "@internal/app-binder/command/GetAddressCommand";
-export {
-  GetTrustedInputCommand,
-  type GetTrustedInputCommandArgs,
-  type GetTrustedInputCommandResponse,
-} from "@internal/app-binder/command/GetTrustedInputCommand";
-export {
-  HashOutputFullCommand,
-  type HashOutputFullCommandArgs,
-  type HashOutputFullCommandResponse,
-} from "@internal/app-binder/command/HashOutputFullCommand";
-export {
-  ProvideOutputFullChangePathCommand,
-  type ProvideOutputFullChangePathCommandArgs,
-  type ProvideOutputFullChangePathCommandResponse,
-} from "@internal/app-binder/command/ProvideOutputFullChangePathCommand";
-export {
-  SaplingOutputCommitCommand,
-  type SaplingOutputCommitCommandArgs,
-  type SaplingOutputCommitCommandResponse,
-} from "@internal/app-binder/command/SaplingOutputCommitCommand";
-export {
-  SignTransactionCommand,
-  type SignTransactionCommandArgs,
-  type SignTransactionCommandResponse,
-} from "@internal/app-binder/command/SignTransactionCommand";
-export {
-  StartUntrustedHashTransactionInputCommand,
-  type StartUntrustedHashTransactionInputCommandArgs,
-  type StartUntrustedHashTransactionInputCommandResponse,
-} from "@internal/app-binder/command/StartUntrustedHashTransactionInputCommand";
-export {
-  BTC_LEGACY_APP_ERRORS,
-  BtcLegacyAppCommandError,
-  BtcLegacyAppCommandErrorFactory,
-  type BtcLegacyErrorCodes,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
-export { SaplingTransactionSerializer } from "@internal/app-binder/task/format/SaplingTransactionSerializer";
-export { StandardTransactionSerializer } from "@internal/app-binder/task/format/StandardTransactionSerializer";
-export { StandardTrustedInputSerializer } from "@internal/app-binder/task/format/StandardTrustedInputSerializer";
-export type {
-  SignedTransactionInput,
-  TransactionSerializer,
-} from "@internal/app-binder/task/format/TransactionSerializer";
-export type { TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
-export { GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
-export { SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";

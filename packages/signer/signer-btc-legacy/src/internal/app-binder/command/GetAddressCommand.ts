@@ -16,11 +16,11 @@ import {
 import { Maybe } from "purify-ts";
 
 import { type AddressFormat } from "@api/model/AddressOptions";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { BTC_LEGACY_CLA } from "@internal/app-binder/command/utils/apduHeaderUtils";
 import {
   BTC_LEGACY_APP_ERRORS,
   BtcLegacyAppCommandErrorFactory,
-  type BtcLegacyErrorCodes,
 } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const CHAIN_CODE_LENGTH = 32;

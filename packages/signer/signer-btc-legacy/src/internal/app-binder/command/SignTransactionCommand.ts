@@ -14,6 +14,7 @@ import {
 } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
@@ -22,7 +23,6 @@ import {
 import {
   BTC_LEGACY_APP_ERRORS,
   BtcLegacyAppCommandErrorFactory,
-  type BtcLegacyErrorCodes,
 } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const HASH_SIGN_INS = 0x48;
