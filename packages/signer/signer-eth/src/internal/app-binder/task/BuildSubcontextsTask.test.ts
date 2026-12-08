@@ -1353,7 +1353,14 @@ describe("BuildSubcontextsTask", () => {
         }).run();
 
       // THEN
-      expect(run).toThrow("ERC-7730 oracles are not supported yet: map 0");
+      expect(run).toThrow(
+        expect.objectContaining({
+          _tag: "UnknownDAError",
+          originalError: new Error(
+            "ERC-7730 oracles are not supported yet: map 0 must be resolved by the Trust Service",
+          ),
+        }),
+      );
     });
 
     it("should fail when a field also looks up a map of the Trust Service", () => {
@@ -1383,7 +1390,14 @@ describe("BuildSubcontextsTask", () => {
         }).run();
 
       // THEN
-      expect(run).toThrow("ERC-7730 oracles are not supported yet: map 1");
+      expect(run).toThrow(
+        expect.objectContaining({
+          _tag: "UnknownDAError",
+          originalError: new Error(
+            "ERC-7730 oracles are not supported yet: map 1 must be resolved by the Trust Service",
+          ),
+        }),
+      );
       expect(contextModuleMock.getFieldContext).not.toHaveBeenCalled();
     });
   });
