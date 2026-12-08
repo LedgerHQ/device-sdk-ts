@@ -1177,7 +1177,7 @@ describe("BuildSubcontextsTask", () => {
 
     it("should provide the map entry matching the key, then the token it resolves to", async () => {
       // GIVEN
-      const map = { id: 0, keyPath: coverAssetIdPath };
+      const map = { id: 0, keyPath: coverAssetIdPath, source: "CAL" as const };
       const context: EthereumClearSignContextSuccess = {
         type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
         payload: "field",
@@ -1206,7 +1206,11 @@ describe("BuildSubcontextsTask", () => {
 
     it("should look up the map matching the map id", async () => {
       // GIVEN
-      const map = { id: 1, keyPath: paymentAssetIdPath };
+      const map = {
+        id: 1,
+        keyPath: paymentAssetIdPath,
+        source: "CAL" as const,
+      };
       const context: EthereumClearSignContextSuccess = {
         type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
         payload: "field",
@@ -1232,7 +1236,7 @@ describe("BuildSubcontextsTask", () => {
 
     it("should resolve an NFT collection from a map entry", async () => {
       // GIVEN
-      const map = { id: 0, keyPath: coverAssetIdPath };
+      const map = { id: 0, keyPath: coverAssetIdPath, source: "CAL" as const };
       const context: EthereumClearSignContextSuccess = {
         type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
         payload: "field",
@@ -1265,8 +1269,8 @@ describe("BuildSubcontextsTask", () => {
           value: USDC,
         },
         mapReferences: [
-          { id: 0, keyPath: coverAssetIdPath },
-          { id: 1, keyPath: paymentAssetIdPath },
+          { id: 0, keyPath: coverAssetIdPath, source: "CAL" as const },
+          { id: 1, keyPath: paymentAssetIdPath, source: "CAL" as const },
         ],
       };
 
@@ -1288,7 +1292,7 @@ describe("BuildSubcontextsTask", () => {
 
     it("should not provide anything when no map entry matches the key", () => {
       // GIVEN
-      const map = { id: 0, keyPath: coverAssetIdPath };
+      const map = { id: 0, keyPath: coverAssetIdPath, source: "CAL" as const };
       const context: EthereumClearSignContextSuccess = {
         type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
         payload: "field",
@@ -1309,7 +1313,7 @@ describe("BuildSubcontextsTask", () => {
 
     it("should not provide anything when the key cannot be read from the transaction", () => {
       // GIVEN
-      const map = { id: 0, keyPath: coverAssetIdPath };
+      const map = { id: 0, keyPath: coverAssetIdPath, source: "CAL" as const };
       const context: EthereumClearSignContextSuccess = {
         type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
         payload: "field",
@@ -1326,6 +1330,61 @@ describe("BuildSubcontextsTask", () => {
 
       // THEN
       expect(result.subcontextCallbacks).toHaveLength(0);
+    });
+
+    it("should fail for a map of the Trust Service, even with a CAL map entry of the same id", () => {
+      // GIVEN
+      const map = {
+        id: 0,
+        keyPath: coverAssetIdPath,
+        source: "TRUST_SERVICE" as const,
+      };
+      const context: EthereumClearSignContextSuccess = {
+        type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
+        payload: "field",
+        mapReferences: [map],
+      };
+
+      // WHEN
+      const run = () =>
+        new BuildSubcontextsTask(apiMock, {
+          ...mapArgs,
+          context,
+        }).run();
+
+      // THEN
+      expect(run).toThrow("ERC-7730 oracles are not supported yet: map 0");
+    });
+
+    it("should fail when a field also looks up a map of the Trust Service", () => {
+      // GIVEN
+      const context: EthereumClearSignContextSuccess = {
+        type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
+        payload: "field",
+        reference: {
+          type: ClearSignContextReferenceType.TOKEN,
+          map: {
+            id: 1,
+            keyPath: paymentAssetIdPath,
+            source: "TRUST_SERVICE",
+          },
+        },
+        mapReferences: [
+          { id: 0, keyPath: coverAssetIdPath, source: "CAL" },
+          { id: 1, keyPath: paymentAssetIdPath, source: "TRUST_SERVICE" },
+        ],
+      };
+
+      // WHEN
+      const run = () =>
+        new BuildSubcontextsTask(apiMock, {
+          ...mapArgs,
+          context,
+        }).run();
+
+      // THEN
+      expect(run).toThrow("ERC-7730 oracles are not supported yet: map 1");
+      expect(contextModuleMock.getFieldContext).not.toHaveBeenCalled();
     });
   });
 });

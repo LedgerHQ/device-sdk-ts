@@ -201,6 +201,13 @@ export class BuildSubcontextsTask {
   private _findMapEntries(
     mapReference: ClearSignContextMapReference,
   ): ClearSignContextSuccess<ClearSignContextType.ETHEREUM_MAP_ENTRY>[] {
+    // No Trust Service backend yet to fetch oracle map entries, but descriptors can already
+    // reference them: fail here rather than let the device reject the field for a missing entry.
+    if (mapReference.source !== "CAL") {
+      throw new Error(
+        `ERC-7730 oracles are not supported yet: map ${mapReference.id} must be resolved by the Trust Service`,
+      );
+    }
     const mapEntries = this.args.contextOptional
       .filter(
         (
