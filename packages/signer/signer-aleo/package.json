@@ -42,8 +42,7 @@
     "inversify": "catalog:",
     "purify-ts": "catalog:",
     "reflect-metadata": "catalog:",
-    "xstate": "catalog:",
-    "@ledgerhq/context-module": "workspace:^"
+    "xstate": "catalog:"
   },
   "devDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
@@ -53,11 +52,9 @@
     "@ledgerhq/tsconfig-dsdk": "workspace:^",
     "@ledgerhq/vitest-config-dmk": "workspace:^",
     "rxjs": "catalog:",
-    "ts-node": "catalog:",
-    "@ledgerhq/context-module": "workspace:^"
+    "ts-node": "catalog:"
   },
   "peerDependencies": {
-    "@ledgerhq/device-management-kit": "workspace:^",
-    "@ledgerhq/context-module": "workspace:^"
+    "@ledgerhq/device-management-kit": "workspace:^"
   }
 }

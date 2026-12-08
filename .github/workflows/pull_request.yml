@@ -244,6 +244,32 @@ jobs:
           fi
           echo "All checks passed."
 
+  guardrails:
+    name: Guardrails
+    # Checks package.json files, the file tree and runtime import cycles
+    # (packages/tools/ldmk-tool/guardrails).
+    # Informational for now: it fails for real but is not in health-check.needs.
+    needs: [detect-changes]
+    runs-on: ${{ needs.detect-changes.outputs.runner }}
+    permissions:
+      contents: read
+    env:
+      TURBO_SCM_BASE: origin/${{ github.event.pull_request.base.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history + the base branch are required to compute the
+          # merge-base for --affected.
+          fetch-depth: 0
+
+      - name: Fetch base branch for --affected
+        run: git fetch origin ${{ github.event.pull_request.base.ref }}
+
+      - uses: ./.github/actions/setup-composite
+
+      - name: Guardrails
+        run: pnpm ldmk-tool guardrails --repo --affected
+
   rn-hid-android-tests:
     name: RN HID Android unit tests
     # The turbo `test` task runs only the TypeScript tests. This job runs the
