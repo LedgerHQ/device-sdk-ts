@@ -9,6 +9,7 @@ const { bumpSnapshot } = require("./bump-snapshot.cjs");
 const { pack } = require("./pack.cjs");
 const { canonicalize } = require("./canonicalize.cjs");
 const { generateSigner } = require("./generate-signer.cjs");
+const { guardrails } = require("./guardrails/index.cjs");
 
 if (process.platform === "win32") {
   usePowerShell();
@@ -45,6 +46,20 @@ const availableCommands = [
     name: "generate-signer",
     description: "generate a new signer package skeleton for a cryptocurrency",
     flags: [],
+  },
+  {
+    name: "guardrails",
+    description:
+      "check package.json files and the file tree against the guardrails rules",
+    flags: [
+      { name: "repo", description: "check every workspace package" },
+      { name: "package", description: "check one package, by its directory" },
+      {
+        name: "affected",
+        description:
+          "only check packages changed against TURBO_SCM_BASE (with --repo)",
+      },
+    ],
   },
   {
     name: "help",
@@ -130,6 +145,31 @@ async function main() {
       console.log(chalk.green("🚀 Generating new signer package"));
       await generateSigner();
       break;
+    case "guardrails": {
+      const packageDir = argv.package;
+      if (Boolean(argv.repo) === Boolean(packageDir)) {
+        console.error(
+          chalk.red(
+            "Usage: ldmk-tool guardrails (--repo [--affected] | --package <dir>)",
+          ),
+        );
+        process.exit(1);
+      }
+      const result = await guardrails({
+        cwd: process.cwd(),
+        packageDir: packageDir
+          ? path.relative(
+              (await $`git rev-parse --show-toplevel`).stdout.trim(),
+              path.resolve(packageDir),
+            )
+          : undefined,
+        affected: Boolean(argv.affected),
+        base: argv.affected ? process.env.TURBO_SCM_BASE : undefined,
+      });
+      console.log(result.output);
+      process.exitCode = result.exitCode;
+      break;
+    }
     case "bump-snapshot":
       console.log(
         chalk.green(
