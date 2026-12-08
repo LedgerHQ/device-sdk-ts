@@ -77,6 +77,7 @@ requested `--device` is skipped rather than failed.
 | `safe`                      | stax, flex        | Safe account address verification                 |
 | `erc7730`                   | stax, nanox, flex | Per-dapp calldata descriptors                     |
 | `erc7730-typed-data`        | stax, nanox, flex | Per-dapp typed-data descriptors                   |
+| `erc7730-typed-data-v2`     | flex              | EIP-712 V2 descriptors                            |
 | `solana`                    | stax, nanox, flex | Solana transaction fixtures                       |
 | `solana-general-clear-sign` | stax, nanox, flex | Solana general (IDL-based) clear-signing fixtures |
 | `solana-transaction-check`  | stax, flex        | Transaction Check on the live backend, CI only    |
@@ -84,6 +85,12 @@ requested `--device` is skipped rather than failed.
 | `solana-v1`                 | —                 | Solana v1 fixtures — disabled, see below          |
 | `tron`                      | stax, nanox, flex | TRC10/TRC20 transfers, and Address Book on flex   |
 | `btc-legacy`                | stax, nanox, flex | Coin apps on the legacy Bitcoin protocol          |
+
+The `erc7730-typed-data-v2` cases assert the title EIP-712 V2 gives a described
+message, `Review typed message to <intent>`, and the formatted values, and forbid
+V1's `Contract <intent>` field, so a message signed through V1 or signed raw fails
+them. The one case that CAL does not describe asserts V2's raw display: a `From`
+field and no `Review struct`.
 
 The `solana-programs` group is **disabled**. Its cases pull transactions from an
 RPC rather than a fixture, so they carry no `expectedTexts` — and a case with
