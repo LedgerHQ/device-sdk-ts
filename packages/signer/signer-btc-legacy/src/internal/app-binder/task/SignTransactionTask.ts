@@ -26,12 +26,14 @@ import {
   type TransactionType,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
 import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
-import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
+import { SaplingTransactionSerializer } from "@internal/app-binder/task/format/SaplingTransactionSerializer";
+import { StandardTransactionSerializer } from "@internal/app-binder/task/format/StandardTransactionSerializer";
+import { StandardTrustedInputSerializer } from "@internal/app-binder/task/format/StandardTrustedInputSerializer";
 import {
   type SignedTransactionInput,
   type TransactionSerializer,
 } from "@internal/app-binder/task/format/TransactionSerializer";
-import { type GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
+import { GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
 import {
   compressPublicKey,
   createVarint,
@@ -88,14 +90,21 @@ type InputKind = "legacy" | "native" | "wrapped";
  */
 @injectable()
 export class SignTransactionTask {
+  private readonly getTrustedInputTask = new GetTrustedInputTask(
+    new StandardTrustedInputSerializer(),
+  );
+
+  private readonly serializer: TransactionSerializer;
+
   constructor(
     @inject(externalTypes.Profile)
     private readonly profile: LegacyCoinProfile,
-    @inject(appBinderTypes.GetTrustedInputTask)
-    private readonly getTrustedInputTask: GetTrustedInputTask,
-    @inject(appBinderTypes.TransactionSerializer)
-    private readonly serializer: TransactionSerializer,
-  ) {}
+  ) {
+    this.serializer =
+      profile.transactionFormat === "sapling"
+        ? new SaplingTransactionSerializer()
+        : new StandardTransactionSerializer();
+  }
 
   /**
    * Checks the arguments without the device. The app binder calls it before
