@@ -16,6 +16,7 @@ type RawTypedDataData = {
   data: TypedData;
   description?: string;
   expectedTexts?: string[];
+  unexpectedTexts?: string[];
 };
 
 /**
@@ -74,6 +75,7 @@ export class TypedDataFileRepository
       data: JSON.stringify(rawTypedData.data),
       description: rawTypedData.description || `Typed data ${index + 1}`,
       expectedTexts: rawTypedData.expectedTexts,
+      unexpectedTexts: rawTypedData.unexpectedTexts,
     };
   }
 }
