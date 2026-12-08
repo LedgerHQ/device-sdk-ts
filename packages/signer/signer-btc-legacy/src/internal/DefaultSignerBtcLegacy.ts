@@ -24,53 +24,49 @@ import { type SignMessageUseCase } from "@internal/message/use-case/SignMessageU
 import { transactionTypes } from "@internal/transaction/di/transactionTypes";
 import { type SignTransactionUseCase } from "@internal/transaction/use-case/SignTransactionUseCase";
 
-type DefaultSignerBtcLegacyConstructorArgs<ErrorCodes extends string> = {
+type DefaultSignerBtcLegacyConstructorArgs = {
   dmk: DeviceManagementKit;
   sessionId: DeviceSessionId;
-  profile: LegacyCoinProfile<ErrorCodes>;
+  profile: LegacyCoinProfile;
 };
 
-export class DefaultSignerBtcLegacy<ErrorCodes extends string>
-  implements SignerBtcLegacy<ErrorCodes>
-{
+export class DefaultSignerBtcLegacy implements SignerBtcLegacy {
   private readonly _container: Container;
 
   constructor({
     dmk,
     sessionId,
     profile,
-  }: DefaultSignerBtcLegacyConstructorArgs<ErrorCodes>) {
+  }: DefaultSignerBtcLegacyConstructorArgs) {
     this._container = makeContainer({ dmk, sessionId, profile });
   }
 
   getAddress(
     derivationPath: string,
     options?: AddressOptions,
-  ): GetAddressDAReturnType<ErrorCodes> {
+  ): GetAddressDAReturnType {
     return this._container
-      .get<GetAddressUseCase<ErrorCodes>>(addressTypes.GetAddressUseCase)
+      .get<GetAddressUseCase>(addressTypes.GetAddressUseCase)
       .execute(derivationPath, options);
   }
 
   getExtendedPublicKey(
     derivationPath: string,
     options?: ExtendedPublicKeyOptions,
-  ): GetExtendedPublicKeyDAReturnType<ErrorCodes> {
+  ): GetExtendedPublicKeyDAReturnType {
     return this._container
-      .get<
-        GetExtendedPublicKeyUseCase<ErrorCodes>
-      >(addressTypes.GetExtendedPublicKeyUseCase)
+      .get<GetExtendedPublicKeyUseCase>(
+        addressTypes.GetExtendedPublicKeyUseCase,
+      )
       .execute(derivationPath, options);
   }
 
   signTransaction(
     transaction: LegacyCreateTransactionArg,
     options?: TransactionOptions,
-  ): SignTransactionDAReturnType<ErrorCodes> {
+  ): SignTransactionDAReturnType {
     return this._container
-      .get<
-        SignTransactionUseCase<ErrorCodes>
-      >(transactionTypes.SignTransactionUseCase)
+      .get<SignTransactionUseCase>(transactionTypes.SignTransactionUseCase)
       .execute(transaction, options);
   }
 
@@ -78,9 +74,9 @@ export class DefaultSignerBtcLegacy<ErrorCodes extends string>
     derivationPath: string,
     message: string | Uint8Array,
     options?: MessageOptions,
-  ): SignMessageDAReturnType<ErrorCodes> {
+  ): SignMessageDAReturnType {
     return this._container
-      .get<SignMessageUseCase<ErrorCodes>>(messageTypes.SignMessageUseCase)
+      .get<SignMessageUseCase>(messageTypes.SignMessageUseCase)
       .execute(derivationPath, message, options);
   }
 }

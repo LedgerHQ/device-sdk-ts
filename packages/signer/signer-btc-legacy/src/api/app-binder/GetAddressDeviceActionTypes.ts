@@ -8,6 +8,7 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { type GetAddressCommandResponse } from "@internal/app-binder/command/GetAddressCommand";
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 type GetAddressDAUserInteractionRequired =
   | UserInteractionRequired.None
@@ -16,16 +17,15 @@ type GetAddressDAUserInteractionRequired =
 export type GetAddressDAOutput =
   SendCommandInAppDAOutput<GetAddressCommandResponse>;
 
-export type GetAddressDAError<ErrorCodes extends string> =
+export type GetAddressDAError =
   | OpenAppDAError
-  | CommandErrorResult<ErrorCodes>["error"];
+  | CommandErrorResult<BtcLegacyErrorCodes>["error"];
 
 export type GetAddressDAIntermediateValue =
   SendCommandInAppDAIntermediateValue<GetAddressDAUserInteractionRequired>;
 
-export type GetAddressDAReturnType<ErrorCodes extends string> =
-  ExecuteDeviceActionReturnType<
-    GetAddressDAOutput,
-    GetAddressDAError<ErrorCodes>,
-    GetAddressDAIntermediateValue
-  >;
+export type GetAddressDAReturnType = ExecuteDeviceActionReturnType<
+  GetAddressDAOutput,
+  GetAddressDAError,
+  GetAddressDAIntermediateValue
+>;

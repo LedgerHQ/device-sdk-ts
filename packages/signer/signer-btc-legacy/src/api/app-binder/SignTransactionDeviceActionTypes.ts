@@ -7,11 +7,13 @@ import {
   type UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+
 export type SignTransactionDAOutput = HexaString;
 
-export type SignTransactionDAError<ErrorCodes extends string> =
+export type SignTransactionDAError =
   | OpenAppDAError
-  | CommandErrorResult<ErrorCodes>["error"];
+  | CommandErrorResult<BtcLegacyErrorCodes>["error"];
 
 export type SignTransactionDAIntermediateValue = {
   readonly requiredUserInteraction:
@@ -19,9 +21,8 @@ export type SignTransactionDAIntermediateValue = {
     | UserInteractionRequired.SignTransaction;
 };
 
-export type SignTransactionDAReturnType<ErrorCodes extends string> =
-  ExecuteDeviceActionReturnType<
-    SignTransactionDAOutput,
-    SignTransactionDAError<ErrorCodes>,
-    SignTransactionDAIntermediateValue
-  >;
+export type SignTransactionDAReturnType = ExecuteDeviceActionReturnType<
+  SignTransactionDAOutput,
+  SignTransactionDAError,
+  SignTransactionDAIntermediateValue
+>;

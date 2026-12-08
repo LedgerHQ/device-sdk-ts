@@ -16,8 +16,12 @@ import {
 import { Maybe } from "purify-ts";
 
 import { type AddressFormat } from "@api/model/AddressOptions";
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
 import { BTC_LEGACY_CLA } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+  type BtcLegacyErrorCodes,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const CHAIN_CODE_LENGTH = 32;
 // The app always answers an uncompressed key
@@ -43,25 +47,25 @@ export type GetAddressCommandResponse = {
   readonly chainCode: Uint8Array;
 };
 
-export class LegacyGetAddressCommand<ErrorCodes extends string>
+export class GetAddressCommand
   implements
-    Command<GetAddressCommandResponse, GetAddressCommandArgs, ErrorCodes>
+    Command<
+      GetAddressCommandResponse,
+      GetAddressCommandArgs,
+      BtcLegacyErrorCodes
+    >
 {
   readonly name = "GetAddress";
 
   private readonly args: GetAddressCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     GetAddressCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: GetAddressCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: GetAddressCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -92,7 +96,7 @@ export class LegacyGetAddressCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<GetAddressCommandResponse, ErrorCodes> {
+  ): CommandResult<GetAddressCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefaultLazy(() => {

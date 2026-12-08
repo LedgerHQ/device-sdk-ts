@@ -1,7 +1,6 @@
 import {
   BITCOIN_CASH_PROFILE,
   BITCOIN_GOLD_PROFILE,
-  type BtcLegacyErrorCodes,
   DASH_PROFILE,
   DIGIBYTE_PROFILE,
   DOGECOIN_PROFILE,
@@ -126,19 +125,14 @@ type CoinAppSlice = {
  * Each case names its inputs' paths, so there is no run-wide derivation path,
  * and no `--app-*-version` flag: a one-off version goes in the scenario file.
  */
-const btcLegacySlice = (
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>,
-): CoinAppSlice => ({
+const btcLegacySlice = (profile: LegacyCoinProfile): CoinAppSlice => ({
   makeContainer: (args) => makeBtcLegacyContainer({ ...args, profile }),
   transactionUseCase: TYPES.TestBatchBtcLegacyTransactionFromFileUseCase,
   derivationPath: () => "",
   appVersionOverride: () => undefined,
 });
 
-const BTC_LEGACY_PROFILES: Record<
-  BtcLegacyCoinApp,
-  LegacyCoinProfile<BtcLegacyErrorCodes>
-> = {
+const BTC_LEGACY_PROFILES: Record<BtcLegacyCoinApp, LegacyCoinProfile> = {
   Litecoin: LITECOIN_PROFILE,
   Dogecoin: DOGECOIN_PROFILE,
   "Bitcoin Cash": BITCOIN_CASH_PROFILE,

@@ -10,12 +10,16 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+  type BtcLegacyErrorCodes,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const GET_TRUSTED_INPUT_INS = 0x42;
 
@@ -27,29 +31,25 @@ export type GetTrustedInputCommandArgs = {
 
 export type GetTrustedInputCommandResponse = ApduResponse;
 
-export class LegacyGetTrustedInputCommand<ErrorCodes extends string>
+export class GetTrustedInputCommand
   implements
     Command<
       GetTrustedInputCommandResponse,
       GetTrustedInputCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "GetTrustedInput";
 
   private readonly args: GetTrustedInputCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     GetTrustedInputCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: GetTrustedInputCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: GetTrustedInputCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -72,7 +72,7 @@ export class LegacyGetTrustedInputCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<GetTrustedInputCommandResponse, ErrorCodes> {
+  ): CommandResult<GetTrustedInputCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefault(CommandResultFactory({ data: apduResponse }));

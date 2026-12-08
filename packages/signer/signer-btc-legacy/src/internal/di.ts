@@ -12,17 +12,17 @@ import { externalTypes } from "@internal/externalTypes";
 import { messageModuleFactory } from "@internal/message/di/messageModule";
 import { transactionModuleFactory } from "@internal/transaction/di/transactionModule";
 
-type MakeContainerProps<ErrorCodes extends string> = {
+type MakeContainerProps = {
   dmk: DeviceManagementKit;
   sessionId: DeviceSessionId;
-  profile: LegacyCoinProfile<ErrorCodes>;
+  profile: LegacyCoinProfile;
 };
 
-export const makeContainer = <ErrorCodes extends string>({
+export const makeContainer = ({
   dmk,
   sessionId,
   profile,
-}: MakeContainerProps<ErrorCodes>) => {
+}: MakeContainerProps) => {
   const container = new Container();
 
   container.bind<DeviceManagementKit>(externalTypes.Dmk).toConstantValue(dmk);
@@ -30,7 +30,7 @@ export const makeContainer = <ErrorCodes extends string>({
     .bind<DeviceSessionId>(externalTypes.SessionId)
     .toConstantValue(sessionId);
   container
-    .bind<LegacyCoinProfile<ErrorCodes>>(externalTypes.Profile)
+    .bind<LegacyCoinProfile>(externalTypes.Profile)
     .toConstantValue(profile);
   container
     .bind<

@@ -19,7 +19,7 @@ export const appBindingModuleFactory = () =>
       StandardTrustedInputSerializer,
     );
     bind(appBinderTypes.TransactionSerializer).toDynamicValue((context) =>
-      context.get<LegacyCoinProfile<string>>(externalTypes.Profile)
+      context.get<LegacyCoinProfile>(externalTypes.Profile)
         .transactionFormat === "sapling"
         ? new SaplingTransactionSerializer()
         : new StandardTransactionSerializer(),

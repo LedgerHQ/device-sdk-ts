@@ -11,7 +11,8 @@ import { sha256 } from "@noble/hashes/sha256";
 import bs58 from "bs58";
 
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import {
   compressPublicKey,
   hashPublicKey,
@@ -19,20 +20,19 @@ import {
 
 const EXTENDED_KEY_LENGTH = 78;
 
-export type GetExtendedPublicKeyTaskArgs<ErrorCodes extends string> = {
+export type GetExtendedPublicKeyTaskArgs = {
   readonly derivationPath: string;
-  readonly profile: LegacyCoinProfile<ErrorCodes>;
+  readonly profile: LegacyCoinProfile;
 };
 
 export type GetExtendedPublicKeyTaskData = {
   readonly extendedPublicKey: string;
 };
 
-export type GetExtendedPublicKeyTaskResult<ErrorCodes extends string> =
-  DmkResult<
-    GetExtendedPublicKeyTaskData,
-    CommandErrorResult<ErrorCodes>["error"]
-  >;
+export type GetExtendedPublicKeyTaskResult = DmkResult<
+  GetExtendedPublicKeyTaskData,
+  CommandErrorResult<BtcLegacyErrorCodes>["error"]
+>;
 
 // The fingerprint comes from the parent key, so the path needs a parent. The
 // app binder checks it before opening the app too.
@@ -58,13 +58,13 @@ export const validateExtendedPublicKeyPath = (
  * the host from two get address calls, the parent's key for the fingerprint
  * and the account's key and chain code, as hw-app-btc's `BtcOld` does.
  */
-export class GetExtendedPublicKeyTask<ErrorCodes extends string> {
+export class GetExtendedPublicKeyTask {
   constructor(
     private readonly api: InternalApi,
-    private readonly args: GetExtendedPublicKeyTaskArgs<ErrorCodes>,
+    private readonly args: GetExtendedPublicKeyTaskArgs,
   ) {}
 
-  async run(): Promise<GetExtendedPublicKeyTaskResult<ErrorCodes>> {
+  async run(): Promise<GetExtendedPublicKeyTaskResult> {
     const { derivationPath, profile } = this.args;
     const pathError = validateExtendedPublicKeyPath(derivationPath);
     if (pathError !== undefined) {
@@ -73,22 +73,19 @@ export class GetExtendedPublicKeyTask<ErrorCodes extends string> {
     const path = DerivationPathUtils.splitPath(derivationPath);
 
     const parent = await this.api.sendCommand(
-      new LegacyGetAddressCommand(
-        {
-          derivationPath: derivationPath.slice(
-            0,
-            derivationPath.lastIndexOf("/"),
-          ),
-        },
-        profile.errors,
-      ),
+      new GetAddressCommand({
+        derivationPath: derivationPath.slice(
+          0,
+          derivationPath.lastIndexOf("/"),
+        ),
+      }),
     );
     if (!isSuccessCommandResult(parent)) {
       return DmkResultFactory({ error: parent.error });
     }
 
     const account = await this.api.sendCommand(
-      new LegacyGetAddressCommand({ derivationPath }, profile.errors),
+      new GetAddressCommand({ derivationPath }),
     );
     if (!isSuccessCommandResult(account)) {
       return DmkResultFactory({ error: account.error });

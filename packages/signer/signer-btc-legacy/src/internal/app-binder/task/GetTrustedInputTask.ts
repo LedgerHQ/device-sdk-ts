@@ -9,20 +9,19 @@ import {
 import { inject, injectable } from "inversify";
 
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
-import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { LegacyGetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { GetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
-import { externalTypes } from "@internal/externalTypes";
 
 export type GetTrustedInputTaskArgs = {
   readonly transaction: LegacyTransaction;
   readonly indexLookup: number;
 };
 
-export type GetTrustedInputTaskResult<ErrorCodes extends string> = DmkResult<
+export type GetTrustedInputTaskResult = DmkResult<
   Uint8Array,
-  CommandErrorResult<ErrorCodes>["error"]
+  CommandErrorResult<BtcLegacyErrorCodes>["error"]
 >;
 
 /**
@@ -30,10 +29,8 @@ export type GetTrustedInputTaskResult<ErrorCodes extends string> = DmkResult<
  * of one of its outputs after the last chunk.
  */
 @injectable()
-export class GetTrustedInputTask<ErrorCodes extends string> {
+export class GetTrustedInputTask {
   constructor(
-    @inject(externalTypes.Profile)
-    private readonly profile: LegacyCoinProfile<ErrorCodes>,
     @inject(appBinderTypes.TrustedInputSerializer)
     private readonly serializer: TrustedInputSerializer,
   ) {}
@@ -47,7 +44,7 @@ export class GetTrustedInputTask<ErrorCodes extends string> {
   async run(
     api: InternalApi,
     { transaction, indexLookup }: GetTrustedInputTaskArgs,
-  ): Promise<GetTrustedInputTaskResult<ErrorCodes>> {
+  ): Promise<GetTrustedInputTaskResult> {
     const chunks = this.serialize(transaction);
     if (chunks instanceof InvalidStatusWordError) {
       return DmkResultFactory({ error: chunks });
@@ -56,10 +53,10 @@ export class GetTrustedInputTask<ErrorCodes extends string> {
     let trustedInput: Uint8Array = new Uint8Array();
     for (const [index, data] of chunks.entries()) {
       const result = await api.sendCommand(
-        new LegacyGetTrustedInputCommand(
-          { data, indexLookup: index === 0 ? indexLookup : undefined },
-          this.profile.errors,
-        ),
+        new GetTrustedInputCommand({
+          data,
+          indexLookup: index === 0 ? indexLookup : undefined,
+        }),
       );
       if (!isSuccessCommandResult(result)) {
         return DmkResultFactory({ error: result.error });

@@ -10,7 +10,6 @@ import { DOGECOIN_PROFILE } from "@api/profiles/dogecoinProfile";
 import { HORIZEN_PROFILE } from "@api/profiles/horizenProfile";
 import { KOMODO_PROFILE } from "@api/profiles/komodoProfile";
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 /**
  * Transactions signed by hw-app-btc's `createTransaction` (ledger-live
@@ -23,7 +22,7 @@ import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btc
  */
 export const REFERENCE_TRANSACTIONS: {
   name: string;
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>;
+  profile: LegacyCoinProfile;
   transaction: LegacyCreateTransactionArg;
   exchanges: [apdu: string, response: string][];
   signedTransaction: string;

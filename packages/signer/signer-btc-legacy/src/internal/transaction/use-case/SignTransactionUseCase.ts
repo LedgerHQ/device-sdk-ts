@@ -7,12 +7,12 @@ import { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
 import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 
 @injectable()
-export class SignTransactionUseCase<ErrorCodes extends string> {
-  private readonly _appBinder: BtcLegacyAppBinder<ErrorCodes>;
+export class SignTransactionUseCase {
+  private readonly _appBinder: BtcLegacyAppBinder;
 
   constructor(
     @inject(appBinderTypes.AppBinding)
-    appBinder: BtcLegacyAppBinder<ErrorCodes>,
+    appBinder: BtcLegacyAppBinder,
   ) {
     this._appBinder = appBinder;
   }
@@ -20,7 +20,7 @@ export class SignTransactionUseCase<ErrorCodes extends string> {
   execute(
     transaction: LegacyCreateTransactionArg,
     options?: TransactionOptions,
-  ): SignTransactionDAReturnType<ErrorCodes> {
+  ): SignTransactionDAReturnType {
     return this._appBinder.signTransaction({
       transaction,
       skipOpenApp: options?.skipOpenApp ?? false,

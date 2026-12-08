@@ -9,10 +9,10 @@ import {
 } from "@ledgerhq/device-management-kit";
 import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 
-import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { type Signature } from "@api/model/Signature";
-import { LegacySignMessagePrepareCommand } from "@internal/app-binder/command/SignMessagePrepareCommand";
-import { LegacySignMessageSignCommand } from "@internal/app-binder/command/SignMessageSignCommand";
+import { SignMessagePrepareCommand } from "@internal/app-binder/command/SignMessagePrepareCommand";
+import { SignMessageSignCommand } from "@internal/app-binder/command/SignMessageSignCommand";
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const MAX_CHUNK_SIZE = 50;
 // The app reads the message length on two bytes.
@@ -43,25 +43,24 @@ export const validateSignMessageArgs = (
     : undefined;
 };
 
-export type SignMessageTaskArgs<ErrorCodes extends string> = {
+export type SignMessageTaskArgs = {
   readonly derivationPath: string;
   readonly message: string | Uint8Array;
-  readonly profile: LegacyCoinProfile<ErrorCodes>;
 };
 
-export type SignMessageTaskResult<ErrorCodes extends string> = DmkResult<
+export type SignMessageTaskResult = DmkResult<
   Signature,
-  CommandErrorResult<ErrorCodes>["error"]
+  CommandErrorResult<BtcLegacyErrorCodes>["error"]
 >;
 
-export class SignMessageTask<ErrorCodes extends string> {
+export class SignMessageTask {
   constructor(
     private readonly api: InternalApi,
-    private readonly args: SignMessageTaskArgs<ErrorCodes>,
+    private readonly args: SignMessageTaskArgs,
   ) {}
 
-  async run(): Promise<SignMessageTaskResult<ErrorCodes>> {
-    const { derivationPath, message, profile } = this.args;
+  async run(): Promise<SignMessageTaskResult> {
+    const { derivationPath, message } = this.args;
     const argsError = validateSignMessageArgs(derivationPath, message);
     if (argsError !== undefined) {
       return DmkResultFactory({ error: argsError });
@@ -92,19 +91,14 @@ export class SignMessageTask<ErrorCodes extends string> {
       );
 
       const result = await this.api.sendCommand(
-        new LegacySignMessagePrepareCommand(
-          { chunk: builder.build(), isFirstChunk },
-          profile.errors,
-        ),
+        new SignMessagePrepareCommand({ chunk: builder.build(), isFirstChunk }),
       );
       if (!isSuccessCommandResult(result)) {
         return DmkResultFactory({ error: result.error });
       }
     }
 
-    const result = await this.api.sendCommand(
-      new LegacySignMessageSignCommand(profile.errors),
-    );
+    const result = await this.api.sendCommand(new SignMessageSignCommand());
     if (!isSuccessCommandResult(result)) {
       return DmkResultFactory({ error: result.error });
     }

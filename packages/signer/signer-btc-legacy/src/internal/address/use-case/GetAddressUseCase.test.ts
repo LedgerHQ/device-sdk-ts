@@ -4,7 +4,7 @@ import { GetAddressUseCase } from "./GetAddressUseCase";
 
 describe("GetAddressUseCase", () => {
   const getAddress = vi.fn();
-  const appBinder = { getAddress } as unknown as BtcLegacyAppBinder<string>;
+  const appBinder = { getAddress } as unknown as BtcLegacyAppBinder;
 
   beforeEach(() => {
     getAddress.mockReset();

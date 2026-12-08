@@ -23,14 +23,12 @@ import { makeContainer } from "@internal/di";
 
 import { type SignTransactionTask } from "./SignTransactionTask";
 
-const getTask = (profile: LegacyCoinProfile<BtcLegacyErrorCodes>) =>
+const getTask = (profile: LegacyCoinProfile) =>
   makeContainer({
     dmk: {} as DeviceManagementKit,
     sessionId: "session-id" as DeviceSessionId,
     profile,
-  }).get<SignTransactionTask<BtcLegacyErrorCodes>>(
-    appBinderTypes.SignTransactionTask,
-  );
+  }).get<SignTransactionTask>(appBinderTypes.SignTransactionTask);
 
 // Answers each command with the recorded response, after checking that its
 // APDU is the one hw-app-btc sent at that point.

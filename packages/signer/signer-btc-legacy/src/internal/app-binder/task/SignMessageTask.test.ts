@@ -6,7 +6,6 @@ import {
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
 
-import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
 import {
   BtcLegacyAppCommandError,
   type BtcLegacyErrorCodes,
@@ -70,7 +69,6 @@ describe("SignMessageTask", () => {
     const result = await new SignMessageTask(api, {
       derivationPath: "44'/2'/0'/0/0",
       message,
-      profile: LITECOIN_PROFILE,
     }).run();
 
     expect(result).toStrictEqual({ status: "SUCCESS", data: SIGNATURE });
@@ -99,7 +97,6 @@ describe("SignMessageTask", () => {
       const result = await new SignMessageTask(api, {
         derivationPath,
         message,
-        profile: LITECOIN_PROFILE,
       }).run();
 
       expect(result).toStrictEqual({
@@ -126,7 +123,6 @@ describe("SignMessageTask", () => {
       {
         derivationPath: "44'/2'/0'/0/0",
         message: new Uint8Array(0xffff),
-        profile: LITECOIN_PROFILE,
       },
     ).run();
 
@@ -141,7 +137,6 @@ describe("SignMessageTask", () => {
     const result = await new SignMessageTask(api, {
       derivationPath: "44'/2'/0'/0/0",
       message: MESSAGE,
-      profile: LITECOIN_PROFILE,
     }).run();
 
     expect(result).toStrictEqual({
@@ -163,7 +158,6 @@ describe("SignMessageTask", () => {
     const result = await new SignMessageTask(api, {
       derivationPath: "44'/2'/0'/0/0",
       message: MESSAGE,
-      profile: LITECOIN_PROFILE,
     }).run();
 
     expect(result).toStrictEqual({

@@ -7,12 +7,13 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { type Signature } from "@api/model/Signature";
+import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 export type SignMessageDAOutput = Signature;
 
-export type SignMessageDAError<ErrorCodes extends string> =
+export type SignMessageDAError =
   | OpenAppDAError
-  | CommandErrorResult<ErrorCodes>["error"];
+  | CommandErrorResult<BtcLegacyErrorCodes>["error"];
 
 export type SignMessageDAIntermediateValue = {
   readonly requiredUserInteraction:
@@ -20,9 +21,8 @@ export type SignMessageDAIntermediateValue = {
     | UserInteractionRequired.SignPersonalMessage;
 };
 
-export type SignMessageDAReturnType<ErrorCodes extends string> =
-  ExecuteDeviceActionReturnType<
-    SignMessageDAOutput,
-    SignMessageDAError<ErrorCodes>,
-    SignMessageDAIntermediateValue
-  >;
+export type SignMessageDAReturnType = ExecuteDeviceActionReturnType<
+  SignMessageDAOutput,
+  SignMessageDAError,
+  SignMessageDAIntermediateValue
+>;

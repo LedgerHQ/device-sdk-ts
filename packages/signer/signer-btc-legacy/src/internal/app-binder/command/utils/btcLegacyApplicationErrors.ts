@@ -4,8 +4,6 @@ import {
   DeviceExchangeError,
 } from "@ledgerhq/device-management-kit";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
-
 export type BtcLegacyErrorCodes =
   | "6300"
   | "63c0"
@@ -90,8 +88,3 @@ export class BtcLegacyAppCommandError extends DeviceExchangeError<BtcLegacyError
 export const BtcLegacyAppCommandErrorFactory = (
   args: CommandErrorArgs<BtcLegacyErrorCodes>,
 ) => new BtcLegacyAppCommandError(args);
-
-export const BTC_LEGACY_ERRORS: LegacyErrorConfig<BtcLegacyErrorCodes> = {
-  errors: BTC_LEGACY_APP_ERRORS,
-  factory: BtcLegacyAppCommandErrorFactory,
-};

@@ -14,12 +14,16 @@ import {
 } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+  type BtcLegacyErrorCodes,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const HASH_SIGN_INS = 0x48;
 // Length of the user validation code, which no app on this protocol asks for.
@@ -39,29 +43,25 @@ export type SignTransactionCommandResponse = {
   readonly signature: Uint8Array;
 };
 
-export class LegacySignTransactionCommand<ErrorCodes extends string>
+export class SignTransactionCommand
   implements
     Command<
       SignTransactionCommandResponse,
       SignTransactionCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "SignTransaction";
 
   private readonly args: SignTransactionCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     SignTransactionCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: SignTransactionCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: SignTransactionCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -92,7 +92,7 @@ export class LegacySignTransactionCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<SignTransactionCommandResponse, ErrorCodes> {
+  ): CommandResult<SignTransactionCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefaultLazy(() => {

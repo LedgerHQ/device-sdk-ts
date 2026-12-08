@@ -5,12 +5,9 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { type AddressFormat } from "@api/model/AddressOptions";
-import {
-  BTC_LEGACY_ERRORS,
-  BtcLegacyAppCommandError,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
-import { LegacyGetAddressCommand } from "./GetAddressCommand";
+import { GetAddressCommand } from "./GetAddressCommand";
 
 // m/84'/2'/0'/0/0: 5 path elements of 4 bytes, big endian
 const LITECOIN_PATH_DATA = [
@@ -43,30 +40,27 @@ function buildSuccessResponse(
   });
 }
 
-describe("LegacyGetAddressCommand", () => {
+describe("GetAddressCommand", () => {
   const defaultArgs = { derivationPath: "84'/2'/0'/0/0" };
 
   it("should be named GetAddress", () => {
-    const command = new LegacyGetAddressCommand(defaultArgs, BTC_LEGACY_ERRORS);
+    const command = new GetAddressCommand(defaultArgs);
     expect(command.name).toBe("GetAddress");
   });
 
   describe("getApdu", () => {
     it("should default to the legacy format without display", () => {
-      const command = new LegacyGetAddressCommand(
-        defaultArgs,
-        BTC_LEGACY_ERRORS,
-      );
+      const command = new GetAddressCommand(defaultArgs);
       expect(toHex(command.getApdu().getRawApdu())).toBe(
         "e0400000" + LITECOIN_PATH_DATA,
       );
     });
 
     it("should set P1 to display the address on the device", () => {
-      const command = new LegacyGetAddressCommand(
-        { ...defaultArgs, checkOnDevice: true },
-        BTC_LEGACY_ERRORS,
-      );
+      const command = new GetAddressCommand({
+        ...defaultArgs,
+        checkOnDevice: true,
+      });
       expect(toHex(command.getApdu().getRawApdu())).toBe(
         "e0400100" + LITECOIN_PATH_DATA,
       );
@@ -78,20 +72,17 @@ describe("LegacyGetAddressCommand", () => {
       ["bech32", "02"],
       ["cashaddr", "03"],
     ])("should set P2 for the %s format", (addressFormat, p2) => {
-      const command = new LegacyGetAddressCommand(
-        { ...defaultArgs, addressFormat },
-        BTC_LEGACY_ERRORS,
-      );
+      const command = new GetAddressCommand({ ...defaultArgs, addressFormat });
       expect(toHex(command.getApdu().getRawApdu())).toBe(
         "e04000" + p2 + LITECOIN_PATH_DATA,
       );
     });
 
     it("should reject an address format the legacy protocol does not have", () => {
-      const command = new LegacyGetAddressCommand(
-        { ...defaultArgs, addressFormat: "bech32m" as AddressFormat },
-        BTC_LEGACY_ERRORS,
-      );
+      const command = new GetAddressCommand({
+        ...defaultArgs,
+        addressFormat: "bech32m" as AddressFormat,
+      });
       expect(() => command.getApdu()).toThrow(
         "Unsupported address format: bech32m",
       );
@@ -99,7 +90,7 @@ describe("LegacyGetAddressCommand", () => {
   });
 
   describe("parseResponse", () => {
-    const command = new LegacyGetAddressCommand(defaultArgs, BTC_LEGACY_ERRORS);
+    const command = new GetAddressCommand(defaultArgs);
     const publicKey = new Uint8Array(65).fill(0xab);
     const address = "ltc1q20ga3vdnev4zfzl6udrshg28dxev6e9w9lw70h";
     const chainCode = new Uint8Array(32).fill(0xcd);

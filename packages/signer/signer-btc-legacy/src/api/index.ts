@@ -32,7 +32,6 @@ export type {
 export type { ExtendedPublicKeyOptions } from "@api/model/ExtendedPublicKeyOptions";
 export type {
   LegacyCoinProfile,
-  LegacyErrorConfig,
   TransactionFormat,
 } from "@api/model/LegacyCoinProfile";
 export type { MessageOptions } from "@api/model/MessageOptions";
@@ -52,43 +51,42 @@ export * from "@api/SignerBtcLegacyBuilder";
 // Dmk, SessionId and a profile in their own container, then load the module.
 export { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
 export {
+  GetAddressCommand,
   type GetAddressCommandArgs,
   type GetAddressCommandResponse,
-  LegacyGetAddressCommand,
 } from "@internal/app-binder/command/GetAddressCommand";
 export {
+  GetTrustedInputCommand,
   type GetTrustedInputCommandArgs,
   type GetTrustedInputCommandResponse,
-  LegacyGetTrustedInputCommand,
 } from "@internal/app-binder/command/GetTrustedInputCommand";
 export {
+  HashOutputFullCommand,
   type HashOutputFullCommandArgs,
   type HashOutputFullCommandResponse,
-  LegacyHashOutputFullCommand,
 } from "@internal/app-binder/command/HashOutputFullCommand";
 export {
-  LegacyProvideOutputFullChangePathCommand,
+  ProvideOutputFullChangePathCommand,
   type ProvideOutputFullChangePathCommandArgs,
   type ProvideOutputFullChangePathCommandResponse,
 } from "@internal/app-binder/command/ProvideOutputFullChangePathCommand";
 export {
-  LegacySaplingOutputCommitCommand,
+  SaplingOutputCommitCommand,
   type SaplingOutputCommitCommandArgs,
   type SaplingOutputCommitCommandResponse,
 } from "@internal/app-binder/command/SaplingOutputCommitCommand";
 export {
-  LegacySignTransactionCommand,
+  SignTransactionCommand,
   type SignTransactionCommandArgs,
   type SignTransactionCommandResponse,
 } from "@internal/app-binder/command/SignTransactionCommand";
 export {
-  LegacyStartUntrustedHashTransactionInputCommand,
+  StartUntrustedHashTransactionInputCommand,
   type StartUntrustedHashTransactionInputCommandArgs,
   type StartUntrustedHashTransactionInputCommandResponse,
 } from "@internal/app-binder/command/StartUntrustedHashTransactionInputCommand";
 export {
   BTC_LEGACY_APP_ERRORS,
-  BTC_LEGACY_ERRORS,
   BtcLegacyAppCommandError,
   BtcLegacyAppCommandErrorFactory,
   type BtcLegacyErrorCodes,
