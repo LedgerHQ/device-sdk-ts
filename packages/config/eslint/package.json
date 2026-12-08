@@ -6,10 +6,12 @@
   "description": "Base ESLint configuration for LedgerHQ DSDK projects",
   "main": "index.js",
   "files": [
-    "index.js"
+    "index.js",
+    "guardrails.js"
   ],
   "type": "module",
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "catalog:",
     "@eslint/compat": "catalog:",
     "@eslint/core": "catalog:",
     "@eslint/js": "catalog:",
