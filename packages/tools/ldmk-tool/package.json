@@ -9,10 +9,13 @@
   },
   "files": [
     "*.cjs",
+    "guardrails/**/*.cjs",
+    "guardrails/rules.json",
     "!.prettierrc.cjs"
   ],
   "dependencies": {
-    "@inquirer/prompts": "catalog:"
+    "@inquirer/prompts": "catalog:",
+    "dependency-cruiser": "catalog:"
   },
   "devDependencies": {
     "@ledgerhq/eslint-config-dsdk": "workspace:^",
