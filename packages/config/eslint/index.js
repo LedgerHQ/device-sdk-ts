@@ -7,15 +7,11 @@ import eslintPluginReact from "eslint-plugin-react";
 import eslintPluginReactHooks from "eslint-plugin-react-hooks";
 import { fixupPluginRules } from "@eslint/compat";
 
-const productionSourceFiles = ["**/*.ts", "**/*.tsx"];
+import { productionSourceIgnores } from "./guardrails.js";
 
-const productionSourceIgnores = [
-  "**/*.test.ts",
-  "**/*.test.tsx",
-  "**/__tests__/**",
-  "**/__mocks__/**",
-  "**/__fixtures__/**",
-];
+export { signerKit, transport } from "./guardrails.js";
+
+const productionSourceFiles = ["**/*.ts", "**/*.tsx"];
 
 const relativeImportRestrictions = { patterns: ["../*"] };
 
@@ -161,6 +157,8 @@ export default [
     ignores: [
       ".*.js",
       ".*.mjs",
+      // Read by `ldmk-tool guardrails`, not part of any tsconfig project.
+      "guardrails.config.mjs",
       "coverage/*",
       "_templates/*",
       "lib/*",
@@ -341,6 +339,8 @@ export default [
       },
     },
   },
+
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
 ];
 
 // Opt-out for Node-only packages/apps (transports, CLIs, build tools, servers,
