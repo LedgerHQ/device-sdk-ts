@@ -103,5 +103,3 @@ export type {
 export type { TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
 export { GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
 export { SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
-export { btcLegacyModuleFactory } from "@internal/btcLegacyModule";
-export { btcLegacyTypes } from "@internal/btcLegacyTypes";

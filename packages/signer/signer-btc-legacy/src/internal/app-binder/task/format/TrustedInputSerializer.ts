@@ -2,7 +2,7 @@ import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
 
 /**
  * The transaction format's step of the trusted input task, behind
- * `btcLegacyTypes.TrustedInputSerializer`: a kit on another format, such as
+ * `appBinderTypes.TrustedInputSerializer`: a kit on another format, such as
  * Zcash's v5/v6, rebinds it.
  */
 export interface TrustedInputSerializer {

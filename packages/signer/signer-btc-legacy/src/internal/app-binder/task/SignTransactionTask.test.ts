@@ -17,8 +17,8 @@ import {
   BtcLegacyAppCommandError,
   type BtcLegacyErrorCodes,
 } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import { REFERENCE_TRANSACTIONS } from "@internal/app-binder/task/__fixtures__/referenceTransactions";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
 import { makeContainer } from "@internal/di";
 
 import { type SignTransactionTask } from "./SignTransactionTask";
@@ -29,7 +29,7 @@ const getTask = (profile: LegacyCoinProfile<BtcLegacyErrorCodes>) =>
     sessionId: "session-id" as DeviceSessionId,
     profile,
   }).get<SignTransactionTask<BtcLegacyErrorCodes>>(
-    btcLegacyTypes.SignTransactionTask,
+    appBinderTypes.SignTransactionTask,
   );
 
 // Answers each command with the recorded response, after checking that its

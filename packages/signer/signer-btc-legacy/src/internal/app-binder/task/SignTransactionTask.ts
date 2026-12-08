@@ -25,6 +25,7 @@ import {
   TRANSACTION_TYPE,
   type TransactionType,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import {
   type SignedTransactionInput,
   type TransactionSerializer,
@@ -43,7 +44,7 @@ import {
   splitOutputBlocks,
   splitScriptBlocks,
 } from "@internal/app-binder/task/utils/legacyTransactionUtils";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { externalTypes } from "@internal/externalTypes";
 
 // A trusted input starts with a 4-byte magic and nonce, then the prevout.
 const TRUSTED_INPUT_PREVOUT_OFFSET = 4;
@@ -87,11 +88,11 @@ type InputKind = "legacy" | "native" | "wrapped";
 @injectable()
 export class SignTransactionTask<ErrorCodes extends string> {
   constructor(
-    @inject(btcLegacyTypes.Profile)
+    @inject(externalTypes.Profile)
     private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.GetTrustedInputTask)
+    @inject(appBinderTypes.GetTrustedInputTask)
     private readonly getTrustedInputTask: GetTrustedInputTask<ErrorCodes>,
-    @inject(btcLegacyTypes.TransactionSerializer)
+    @inject(appBinderTypes.TransactionSerializer)
     private readonly serializer: TransactionSerializer,
   ) {}
 

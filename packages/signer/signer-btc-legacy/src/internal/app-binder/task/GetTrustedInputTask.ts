@@ -11,8 +11,9 @@ import { inject, injectable } from "inversify";
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { LegacyGetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { externalTypes } from "@internal/externalTypes";
 
 export type GetTrustedInputTaskArgs = {
   readonly transaction: LegacyTransaction;
@@ -31,9 +32,9 @@ export type GetTrustedInputTaskResult<ErrorCodes extends string> = DmkResult<
 @injectable()
 export class GetTrustedInputTask<ErrorCodes extends string> {
   constructor(
-    @inject(btcLegacyTypes.Profile)
+    @inject(externalTypes.Profile)
     private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.TrustedInputSerializer)
+    @inject(appBinderTypes.TrustedInputSerializer)
     private readonly serializer: TrustedInputSerializer,
   ) {}
 

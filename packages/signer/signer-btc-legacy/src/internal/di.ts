@@ -6,8 +6,11 @@ import {
 import { Container } from "inversify";
 
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { btcLegacyModuleFactory } from "@internal/btcLegacyModule";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { addressModuleFactory } from "@internal/address/di/addressModule";
+import { appBindingModuleFactory } from "@internal/app-binder/di/appBinderModule";
+import { externalTypes } from "@internal/externalTypes";
+import { messageModuleFactory } from "@internal/message/di/messageModule";
+import { transactionModuleFactory } from "@internal/transaction/di/transactionModule";
 
 type MakeContainerProps<ErrorCodes extends string> = {
   dmk: DeviceManagementKit;
@@ -22,22 +25,27 @@ export const makeContainer = <ErrorCodes extends string>({
 }: MakeContainerProps<ErrorCodes>) => {
   const container = new Container();
 
-  container.bind<DeviceManagementKit>(btcLegacyTypes.Dmk).toConstantValue(dmk);
+  container.bind<DeviceManagementKit>(externalTypes.Dmk).toConstantValue(dmk);
   container
-    .bind<DeviceSessionId>(btcLegacyTypes.SessionId)
+    .bind<DeviceSessionId>(externalTypes.SessionId)
     .toConstantValue(sessionId);
   container
-    .bind<LegacyCoinProfile<ErrorCodes>>(btcLegacyTypes.Profile)
+    .bind<LegacyCoinProfile<ErrorCodes>>(externalTypes.Profile)
     .toConstantValue(profile);
   container
     .bind<
       (tag: string) => LoggerPublisherService
-    >(btcLegacyTypes.DmkLoggerFactory)
+    >(externalTypes.DmkLoggerFactory)
     .toConstantValue((tag: string) =>
       dmk.getLoggerFactory()(["SignerBtcLegacy", tag]),
     );
 
-  container.loadSync(btcLegacyModuleFactory());
+  container.loadSync(
+    appBindingModuleFactory(),
+    addressModuleFactory(),
+    transactionModuleFactory(),
+    messageModuleFactory(),
+  );
 
   return container;
 };

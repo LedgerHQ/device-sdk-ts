@@ -6,7 +6,7 @@ export type SignedTransactionInput = {
 
 /**
  * The transaction format's steps of the signing task, behind
- * `btcLegacyTypes.TransactionSerializer`: a kit on another format, such as
+ * `appBinderTypes.TransactionSerializer`: a kit on another format, such as
  * Zcash's v5/v6, rebinds it.
  */
 export interface TransactionSerializer {

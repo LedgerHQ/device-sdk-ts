@@ -21,6 +21,7 @@ import { type AddressFormat } from "@api/model/AddressOptions";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
 import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import {
   GetExtendedPublicKeyTask,
   validateExtendedPublicKeyPath,
@@ -30,19 +31,19 @@ import {
   validateSignMessageArgs,
 } from "@internal/app-binder/task/SignMessageTask";
 import { type SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { externalTypes } from "@internal/externalTypes";
 
 @injectable()
 export class BtcLegacyAppBinder<ErrorCodes extends string> {
   constructor(
-    @inject(btcLegacyTypes.Dmk) private readonly dmk: DeviceManagementKit,
-    @inject(btcLegacyTypes.SessionId)
+    @inject(externalTypes.Dmk) private readonly dmk: DeviceManagementKit,
+    @inject(externalTypes.SessionId)
     private readonly sessionId: DeviceSessionId,
-    @inject(btcLegacyTypes.Profile)
+    @inject(externalTypes.Profile)
     private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.SignTransactionTask)
+    @inject(appBinderTypes.SignTransactionTask)
     private readonly signTransactionTask: SignTransactionTask<ErrorCodes>,
-    @inject(btcLegacyTypes.DmkLoggerFactory)
+    @inject(externalTypes.DmkLoggerFactory)
     private readonly dmkLoggerFactory: (tag: string) => LoggerPublisherService,
   ) {}
 
