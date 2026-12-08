@@ -20,15 +20,15 @@ catalog:
   '@eslint/js': 9.34.0
   '@inquirer/prompts': ^7.3.3
   '@ledgerhq/crypto-icons': ^1.4.0
-  '@ledgerhq/native-ui': ^0.27.1
-  '@ledgerhq/react-ui': ^0.45.0
+  '@ledgerhq/native-ui': ^0.66.0
+  '@ledgerhq/react-ui': ^0.54.0
   '@playwright/test': ^1.49.0
   '@react-native-community/cli': 15.0.1
   '@react-native-community/cli-platform-android': 20.0.2
   '@react-native-community/cli-platform-ios': 15.0.1
   '@react-native/babel-preset': 0.81.0
   '@react-native/codegen': ^0.76.6
-  '@react-native/eslint-config': 0.76.6
+  '@react-native/eslint-config': 0.88.1
   '@react-native/gradle-plugin': ^0.76.6
   '@react-native/metro-config': 0.86.2
   '@react-native/typescript-config': 0.76.6
