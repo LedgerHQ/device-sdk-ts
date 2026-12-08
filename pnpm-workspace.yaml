@@ -11,7 +11,7 @@ packages:
 catalog:
   '@babel/core': ^7.25.2
   '@babel/preset-env': ^7.25.3
-  '@babel/runtime': ^7.28.3
+  '@babel/runtime': ^8.1.4
   '@changesets/changelog-github': 1.0.1
   '@changesets/cli': 3.0.3
   '@changesets/parse': 1.0.0
