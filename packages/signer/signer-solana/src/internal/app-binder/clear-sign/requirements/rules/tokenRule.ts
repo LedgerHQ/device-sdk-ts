@@ -20,7 +20,7 @@ import {
 import {
   type Bs58Encoder,
   DefaultBs58Encoder,
-} from "@internal/app-binder/services/bs58Encoder";
+} from "@internal/shared/bs58Encoder";
 
 /**
  * TOKEN_INFO + TOKEN_ACCOUNT_STATE requirements. The path numbers are the

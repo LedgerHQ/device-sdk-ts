@@ -7,12 +7,12 @@ import {
 
 import { SignMessageVersion } from "@api/model/MessageOptions";
 import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
 import {
   OffchainMessageBuilder,
   OFFCHAINMSG_MAX_LEN,
 } from "@internal/app-binder/services/OffchainMessageBuilder";
 import { SendSignMessageTask } from "@internal/app-binder/task/SendSignMessageTask";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 const DERIVATION_PATH = "44'/501'/0'/0'";
 const PUBKEY = new Uint8Array(32).fill(0x11);

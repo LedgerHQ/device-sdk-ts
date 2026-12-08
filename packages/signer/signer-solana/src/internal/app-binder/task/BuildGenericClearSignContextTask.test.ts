@@ -17,7 +17,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { COMPUTE_BUDGET_PROGRAM_ID } from "@internal/app-binder/constants";
 import { v1FromLegacyMessage } from "@internal/app-binder/services/__test-utils__/v1Fixtures";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { BuildGenericClearSignContextTask } from "./BuildGenericClearSignContextTask";
 

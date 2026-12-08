@@ -14,7 +14,7 @@ import {
   PCZT_P1,
   PCZT_P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
-import { createVarint } from "@internal/app-binder/task/utils/legacyTransactionUtils";
+import { createVarint } from "@internal/app-binder/command/utils/legacyTransactionUtils";
 import { concatUint8Arrays } from "@internal/utils/concatUint8Arrays";
 
 /**
