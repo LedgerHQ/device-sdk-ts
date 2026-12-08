@@ -61,9 +61,7 @@ updates:
     ignore:
       - dependency-name: "purify-ts"
         versions: [2.1.1] # https://github.com/gigobyte/purify/releases/tag/v2.1.1 Broken ESM build
-      # React Native, React and Next.js depend on each other (React Native 0.76 needs
-      # React 18, one catalog entry feeds the web and mobile apps) and are upgraded
-      # together in a planned migration. Skip their majors until it is done.
+      # Upgraded together with React Native in a planned migration: skip majors until then
       - dependency-name: "next"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react"
