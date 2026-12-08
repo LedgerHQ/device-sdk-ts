@@ -35,6 +35,7 @@ Path-specific rules live in `.github/instructions/*.instructions.md`.
 - `Uint8Array` instead of `Buffer` (required for portability).
 - Targeted `eslint-disable-next-line` for `no-explicit-any` / `no-unsafe-*` in tests and XState typing.
 - Code duplicated across signer kits: each kit is meant to stay standalone.
+- Imports between layers, import cycles, file names and locations, and `package.json` dependency kinds: ESLint (`layers/*`, `deps/no-deep`) and the `Guardrails` job (including `layers/no-circular`) check them. A `// eslint-disable-next-line layers/<rule> -- <reason>` comment or a `guardrails.config.mjs` exception with a reason is intentional.
 
 The team ignores comments that cost review time without preventing a bug. Before commenting, check:
 
@@ -84,3 +85,4 @@ Release PRs (to `main`) and backmerge PRs (`chore/backmerge` → `develop`) only
 - `AGENTS.md`, `CONTRIBUTING.md`: workflow, branch, commit and changeset rules.
 - `agent-files/skills/commit/SKILL.md`, `agent-files/skills/changeset/SKILL.md`.
 - `packages/config/eslint/index.js`: lint rules (source of truth).
+- `packages/tools/ldmk-tool/guardrails/README.md`: the guardrails rules and how to bend them.

@@ -17,9 +17,9 @@ import {
 } from "@api/app-binder/ProvisionBasicClearSignDeviceActionTypes";
 import { type AppConfiguration } from "@api/model/AppConfiguration";
 import { PublicKeyDisplayMode } from "@api/model/PublicKeyDisplayMode";
+import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
 import { SolanaTransactionTypes } from "@internal/app-binder/services/TransactionInspector";
 
-import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
 import { ProvisionBasicClearSignDeviceAction } from "./ProvisionBasicClearSignDeviceAction";
 
 const defaultDerivation = "44'/501'/0'/0'";

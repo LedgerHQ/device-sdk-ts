@@ -1917,9 +1917,6 @@ importers:
 
   packages/signer/signer-aleo:
     dependencies:
-      '@ledgerhq/context-module':
-        specifier: workspace:^
-        version: link:../context-module
       '@ledgerhq/signer-utils':
         specifier: workspace:^
         version: link:../signer-utils
@@ -2584,11 +2581,10 @@ importers:
         version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/speculos-device-controller:
-    dependencies:
+    devDependencies:
       '@ledgerhq/device-management-kit':
         specifier: workspace:^
         version: link:../device-management-kit
-    devDependencies:
       '@ledgerhq/eslint-config-dsdk':
         specifier: workspace:^
         version: link:../config/eslint

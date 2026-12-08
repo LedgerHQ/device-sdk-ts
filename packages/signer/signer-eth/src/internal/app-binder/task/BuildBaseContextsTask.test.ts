@@ -20,7 +20,7 @@ import {
   BASE_CONTEXT_TYPES_FILTER,
   BuildBaseContexts,
   type BuildBaseContextsArgs,
-} from "./BuildBaseContexts";
+} from "./BuildBaseContextsTask";
 
 describe("BuildBaseContexts", () => {
   const contextModuleMock = {

@@ -14,8 +14,8 @@ import {
 import { signTransactionDAStateSteps } from "@api/app-binder/SignTransactionDeviceActionTypes";
 import { type AppConfiguration } from "@api/model/AppConfiguration";
 import { PublicKeyDisplayMode } from "@api/model/PublicKeyDisplayMode";
+import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
 
-import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
 import { ProvisionTransactionCheckDeviceAction } from "./ProvisionTransactionCheckDeviceAction";
 
 const defaultDerivation = "44'/501'/0'/0'";

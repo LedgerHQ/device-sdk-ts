@@ -26,7 +26,7 @@ import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-act
 import { setupOpenAppDAMock } from "@internal/app-binder/device-action/__test-utils__/setupOpenAppDAMock";
 import { executeUntilStep } from "@internal/app-binder/device-action/__test-utils__/testDeviceActionUntilStep";
 
-import { VerifySafeAddressDeviceAction } from "./VerifySafeAddress";
+import { VerifySafeAddressDeviceAction } from "./VerifySafeAddressDeviceAction";
 
 vi.mock("@ledgerhq/device-management-kit", async (importOriginal) => {
   const original =

@@ -7,3 +7,9 @@
 # owner(s) will be requested for a review.
 
 *                   @ledgerhq/live-devices
+
+# Guardrails: the rules, and the files a package uses to bend them.
+/packages/config/eslint/                    @ledgerhq/live-devices
+/packages/tools/ldmk-tool/guardrails/       @ledgerhq/live-devices
+**/guardrails.config.mjs                    @ledgerhq/live-devices
+**/eslint.config.mjs                        @ledgerhq/live-devices

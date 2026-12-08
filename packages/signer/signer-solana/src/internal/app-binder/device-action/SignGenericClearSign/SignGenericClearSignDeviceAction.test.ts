@@ -3,19 +3,19 @@ import {
   type DeviceActionState,
   DeviceActionStatus,
 } from "@ledgerhq/device-management-kit";
-import { Just, Nothing } from "purify-ts";
+import { Just } from "purify-ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  type SignBasicClearSignDAError,
-  type SignBasicClearSignDAInput,
-  type SignBasicClearSignDAIntermediateValue,
-  type SignBasicClearSignDAOutput,
-} from "@api/app-binder/SignBasicClearSignDeviceActionTypes";
+  type SignGenericClearSignDAError,
+  type SignGenericClearSignDAInput,
+  type SignGenericClearSignDAIntermediateValue,
+  type SignGenericClearSignDAOutput,
+} from "@api/app-binder/SignGenericClearSignDeviceActionTypes";
 import { SolanaAppCommandError } from "@internal/app-binder/command/utils/SolanaApplicationErrors";
+import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
 
-import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
-import { SignBasicClearSignDeviceAction } from "./SignBasicClearSignDeviceAction";
+import { SignGenericClearSignDeviceAction } from "./SignGenericClearSignDeviceAction";
 
 const defaultDerivation = "44'/501'/0'/0'";
 const exampleTx = new Uint8Array([0xde, 0xad, 0xbe, 0xef]);
@@ -24,39 +24,37 @@ const exampleSignature = new Uint8Array([0xaa, 0xbb]);
 const rpcUrl = "https://api.devnet.solana.com";
 
 let apiMock: ReturnType<typeof makeDeviceActionInternalApiMock>;
-let previewMock: ReturnType<typeof vi.fn>;
+let promptMock: ReturnType<typeof vi.fn>;
 let refreshBlockhashMock: ReturnType<typeof vi.fn>;
 let delayedSignMock: ReturnType<typeof vi.fn>;
-let signMock: ReturnType<typeof vi.fn>;
 
 function extractDeps() {
   return {
-    previewTransaction: previewMock,
+    promptUiDisplay: promptMock,
     refreshBlockhash: refreshBlockhashMock,
     delayedSignTransaction: delayedSignMock,
-    signTransaction: signMock,
   };
 }
 
 function run(
-  input: SignBasicClearSignDAInput,
+  input: SignGenericClearSignDAInput,
   onComplete: (
     states: DeviceActionState<
-      SignBasicClearSignDAOutput,
-      SignBasicClearSignDAError,
-      SignBasicClearSignDAIntermediateValue
+      SignGenericClearSignDAOutput,
+      SignGenericClearSignDAError,
+      SignGenericClearSignDAIntermediateValue
     >[],
   ) => void,
   onError: (e: unknown) => void,
 ) {
-  const action = new SignBasicClearSignDeviceAction({ input });
+  const action = new SignGenericClearSignDeviceAction({ input });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   vi.spyOn(action, "extractDependencies").mockReturnValue(extractDeps() as any);
   const { observable } = action._execute(apiMock);
   const states: DeviceActionState<
-    SignBasicClearSignDAOutput,
-    SignBasicClearSignDAError,
-    SignBasicClearSignDAIntermediateValue
+    SignGenericClearSignDAOutput,
+    SignGenericClearSignDAError,
+    SignGenericClearSignDAIntermediateValue
   >[] = [];
   observable.subscribe({
     next: (s) => states.push(s),
@@ -65,18 +63,13 @@ function run(
   });
 }
 
-describe("SignBasicClearSignDeviceAction", () => {
+describe("SignGenericClearSignDeviceAction", () => {
   beforeEach(() => {
     apiMock = makeDeviceActionInternalApiMock();
-    previewMock = vi
+    promptMock = vi
       .fn()
-      .mockResolvedValue(CommandResultFactory({ data: Nothing }));
+      .mockResolvedValue(CommandResultFactory({ data: undefined }));
     delayedSignMock = vi
-      .fn()
-      .mockResolvedValue(
-        CommandResultFactory({ data: Just(exampleSignature) }),
-      );
-    signMock = vi
       .fn()
       .mockResolvedValue(
         CommandResultFactory({ data: Just(exampleSignature) }),
@@ -92,7 +85,7 @@ describe("SignBasicClearSignDeviceAction", () => {
       );
   });
 
-  it("happy path: preview accepted, refresh, then delayed-sign the patched tx (0x09)", () =>
+  it("prompt approved: refreshes the blockhash then delayed-signs the patched tx", () =>
     new Promise<void>((resolve, reject) => {
       run(
         {
@@ -102,18 +95,13 @@ describe("SignBasicClearSignDeviceAction", () => {
         },
         (states) => {
           try {
-            expect(previewMock).toHaveBeenCalledTimes(1);
-            // The preview carries the original tx (blockhash untouched): the
-            // device checks the transaction-check TX_HASH over these bytes.
-            expect(
-              previewMock.mock.calls[0]![0].input.serializedTransaction,
-            ).toStrictEqual(exampleTx);
+            expect(promptMock).toHaveBeenCalledTimes(1);
             expect(delayedSignMock).toHaveBeenCalledTimes(1);
-            expect(signMock).not.toHaveBeenCalled();
             expect(
               delayedSignMock.mock.calls[0]![0].input.serializedTransaction,
             ).toStrictEqual(patchedTx);
             const last = states[states.length - 1]!;
+            expect(last.status).toBe(DeviceActionStatus.Completed);
             expect(
               last.status === DeviceActionStatus.Completed && last.output,
             ).toStrictEqual(exampleSignature);
@@ -126,29 +114,16 @@ describe("SignBasicClearSignDeviceAction", () => {
       );
     }));
 
-  it("preview unsupported (6d00): refresh then fallback one-shot sign (0x06)", () =>
+  it("prompt approved, no blockhash source: delayed-signs the original tx", () =>
     new Promise<void>((resolve, reject) => {
-      previewMock.mockResolvedValue(
-        CommandResultFactory({
-          error: new SolanaAppCommandError({
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ...({ errorCode: "6d00", message: "not supported" } as any),
-          }),
-        }),
-      );
       run(
-        {
-          derivationPath: defaultDerivation,
-          transaction: exampleTx,
-          rpcUrl,
-        },
+        { derivationPath: defaultDerivation, transaction: exampleTx },
         (states) => {
           try {
-            expect(signMock).toHaveBeenCalledTimes(1);
-            expect(delayedSignMock).not.toHaveBeenCalled();
+            expect(delayedSignMock).toHaveBeenCalledTimes(1);
             expect(
-              signMock.mock.calls[0]![0].input.serializedTransaction,
-            ).toStrictEqual(patchedTx);
+              delayedSignMock.mock.calls[0]![0].input.serializedTransaction,
+            ).toStrictEqual(exampleTx);
             const last = states[states.length - 1]!;
             expect(
               last.status === DeviceActionStatus.Completed && last.output,
@@ -162,9 +137,9 @@ describe("SignBasicClearSignDeviceAction", () => {
       );
     }));
 
-  it("preview user rejection (6985): surfaces an error, never signs", () =>
+  it("prompt user cancel (6985): surfaces an error, never signs", () =>
     new Promise<void>((resolve, reject) => {
-      previewMock.mockResolvedValue(
+      promptMock.mockResolvedValue(
         CommandResultFactory({
           error: new SolanaAppCommandError({
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -173,15 +148,10 @@ describe("SignBasicClearSignDeviceAction", () => {
         }),
       );
       run(
-        {
-          derivationPath: defaultDerivation,
-          transaction: exampleTx,
-          rpcUrl,
-        },
+        { derivationPath: defaultDerivation, transaction: exampleTx, rpcUrl },
         (states) => {
           try {
             expect(delayedSignMock).not.toHaveBeenCalled();
-            expect(signMock).not.toHaveBeenCalled();
             expect(states[states.length - 1]!.status).toBe(
               DeviceActionStatus.Error,
             );
@@ -194,26 +164,25 @@ describe("SignBasicClearSignDeviceAction", () => {
       );
     }));
 
-  it("preview throws: degrades to a one-shot sign of the original tx", () =>
+  it("prompt non-cancel error (6a80): degrades, never signs", () =>
     new Promise<void>((resolve, reject) => {
-      previewMock.mockRejectedValue(new Error("preview boom"));
+      promptMock.mockResolvedValue(
+        CommandResultFactory({
+          error: new SolanaAppCommandError({
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ...({ errorCode: "6a80", message: "merge engine failure" } as any),
+          }),
+        }),
+      );
       run(
-        {
-          derivationPath: defaultDerivation,
-          transaction: exampleTx,
-          rpcUrl,
-        },
+        { derivationPath: defaultDerivation, transaction: exampleTx, rpcUrl },
         (states) => {
           try {
-            expect(signMock).toHaveBeenCalledTimes(1);
             expect(delayedSignMock).not.toHaveBeenCalled();
-            expect(
-              signMock.mock.calls[0]![0].input.serializedTransaction,
-            ).toStrictEqual(exampleTx);
             const last = states[states.length - 1]!;
             expect(
               last.status === DeviceActionStatus.Completed && last.output,
-            ).toStrictEqual(exampleSignature);
+            ).toBe("degraded");
             resolve();
           } catch (e) {
             reject(e);
@@ -223,22 +192,44 @@ describe("SignBasicClearSignDeviceAction", () => {
       );
     }));
 
-  it("no blockhash source: primary one-shot sign (0x06), no preview", () =>
+  it("prompt throws: degrades, never signs", () =>
     new Promise<void>((resolve, reject) => {
+      promptMock.mockRejectedValue(new Error("prompt boom"));
       run(
-        { derivationPath: defaultDerivation, transaction: exampleTx },
+        { derivationPath: defaultDerivation, transaction: exampleTx, rpcUrl },
         (states) => {
           try {
-            expect(previewMock).not.toHaveBeenCalled();
             expect(delayedSignMock).not.toHaveBeenCalled();
-            expect(signMock).toHaveBeenCalledTimes(1);
-            expect(
-              signMock.mock.calls[0]![0].input.serializedTransaction,
-            ).toStrictEqual(exampleTx);
             const last = states[states.length - 1]!;
             expect(
               last.status === DeviceActionStatus.Completed && last.output,
-            ).toStrictEqual(exampleSignature);
+            ).toBe("degraded");
+            resolve();
+          } catch (e) {
+            reject(e);
+          }
+        },
+        reject,
+      );
+    }));
+
+  it("delayed sign failure (hash mismatch): surfaces an error", () =>
+    new Promise<void>((resolve, reject) => {
+      delayedSignMock.mockResolvedValue(
+        CommandResultFactory({
+          error: new SolanaAppCommandError({
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ...({ errorCode: "6f11", message: "hash mismatch" } as any),
+          }),
+        }),
+      );
+      run(
+        { derivationPath: defaultDerivation, transaction: exampleTx, rpcUrl },
+        (states) => {
+          try {
+            expect(states[states.length - 1]!.status).toBe(
+              DeviceActionStatus.Error,
+            );
             resolve();
           } catch (e) {
             reject(e);
