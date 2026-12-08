@@ -16,8 +16,8 @@ catalogs:
       specifier: ^7.28.3
       version: 7.29.10
     '@changesets/changelog-github':
-      specifier: 1.0.1
-      version: 1.0.1
+      specifier: 2.0.0
+      version: 2.0.0
     '@changesets/cli':
       specifier: 3.0.3
       version: 3.0.3
@@ -379,8 +379,8 @@ catalogs:
       specifier: ^0.1.5
       version: 0.1.5
     ws:
-      specifier: ^8.22.0
-      version: 8.22.0
+      specifier: ^8.23.0
+      version: 8.23.1
     xstate:
       specifier: 5.19.2
       version: 5.19.2
@@ -397,7 +397,7 @@ importers:
     devDependencies:
       '@changesets/changelog-github':
         specifier: 'catalog:'
-        version: 1.0.1
+        version: 2.0.0
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.0.3
@@ -560,7 +560,7 @@ importers:
         version: 0.2.2
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     devDependencies:
       '@ledgerhq/device-mock-server-ui':
         specifier: workspace:^
@@ -1374,7 +1374,7 @@ importers:
         version: 7.5.1(reflect-metadata@0.2.2)
       isomorphic-ws:
         specifier: 'catalog:'
-        version: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+        version: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       purify-ts:
         specifier: 'catalog:'
         version: 2.1.0
@@ -1389,7 +1389,7 @@ importers:
         version: 11.0.3
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       xstate:
         specifier: 'catalog:'
         version: 5.19.2
@@ -1411,7 +1411,7 @@ importers:
         version: link:../config/vitest
       '@statelyai/inspect':
         specifier: 'catalog:'
-        version: 0.4.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)
+        version: 0.4.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)
       '@types/semver':
         specifier: 'catalog:'
         version: 7.7.0
@@ -1599,7 +1599,7 @@ importers:
         version: link:../websocket-common
       isomorphic-ws:
         specifier: 'catalog:'
-        version: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+        version: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
@@ -1636,7 +1636,7 @@ importers:
         version: 7.8.2
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     devDependencies:
       '@ledgerhq/device-management-kit':
         specifier: workspace:^
@@ -3879,8 +3879,8 @@ packages:
     resolution: {integrity: sha512-3Dst2Ime2Op5nd4XmWJLPIgp11ZFqJqSkVug9izK6TDcIV4YlhPS4ECbEVR+eGI0bk0r1ItogD4j2Oli87bJrA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/changelog-github@1.0.1':
-    resolution: {integrity: sha512-QUcrV7878yHlWPXXPA6gqSxNKwtVHCd1K22L7ZAoJw2yGy8K4QvjwOStD75+1Q9KD9ZSUgGS94HuYdd7HOVtpA==}
+  '@changesets/changelog-github@2.0.0':
+    resolution: {integrity: sha512-i2c9rub+cYmgzYZ+xc6cFP/mOXRkd0pgcINOdsjC2rVGBWw95Kds7Nfpl9PHIB7QSmTfQdvkThVaUeYsW9tI8w==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/cli@3.0.3':
@@ -3930,6 +3930,10 @@ packages:
 
   '@changesets/types@7.0.0':
     resolution: {integrity: sha512-c5GoiQyt3pxiXjrWSNoP8/GRf4kG+VnKzovx1OQM8dYYALlSwgedmkPmJ+ZqGxqwg9D3Bkj85Uo4KLd5BN3A0w==}
+    engines: {node: ^22.11 || ^24 || >=26}
+
+  '@changesets/types@7.1.0':
+    resolution: {integrity: sha512-UmpOTft7EIMCJRpLy5oy8rLNXdyhTBMMOaNi5t4B/2zEiluyys3pKc1jBXDE22SXmmwMgKtJ/m2qxgD/w1iJJA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/write@1.0.1':
@@ -14500,6 +14504,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xcase@2.0.1:
     resolution: {integrity: sha512-UmFXIPU+9Eg3E9m/728Bii0lAIuoc+6nbrNUKaRPJOFp91ih44qqGlWtxMB6kXFrRD6po+86ksHM5XHCfk6iPw==}
 
@@ -15610,10 +15626,10 @@ snapshots:
     dependencies:
       '@changesets/types': 7.0.0
 
-  '@changesets/changelog-github@1.0.1':
+  '@changesets/changelog-github@2.0.0':
     dependencies:
       '@changesets/get-github-info': 1.0.1
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/cli@3.0.3':
     dependencies:
@@ -15693,6 +15709,8 @@ snapshots:
       '@changesets/types': 7.0.0
 
   '@changesets/types@7.0.0': {}
+
+  '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
@@ -19229,7 +19247,7 @@ snapshots:
       '@solana/functional': 8.6.0(typescript@5.9.2)
       '@solana/rpc-subscriptions-spec': 8.6.0(typescript@5.9.2)
       '@solana/subscribable': 8.6.0(typescript@5.9.2)
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     optionalDependencies:
       typescript: 5.9.2
     transitivePeerDependencies:
@@ -19448,10 +19466,10 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@statelyai/inspect@0.4.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)':
+  '@statelyai/inspect@0.4.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)':
     dependencies:
       fast-safe-stringify: 2.1.1
-      isomorphic-ws: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      isomorphic-ws: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       partysocket: 0.0.25
       safe-stable-stringify: 2.4.3
       superjson: 1.13.3
@@ -23851,9 +23869,9 @@ snapshots:
 
   isobject@3.0.1: {}
 
-  isomorphic-ws@5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)):
+  isomorphic-ws@5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)):
     dependencies:
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
 
   istanbul-lib-coverage@3.2.2: {}
 
@@ -28609,6 +28627,11 @@ snapshots:
       utf-8-validate: 5.0.10
 
   ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10):
+    optionalDependencies:
+      bufferutil: 4.0.9
+      utf-8-validate: 5.0.10
+
+  ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.0.9
       utf-8-validate: 5.0.10
