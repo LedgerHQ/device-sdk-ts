@@ -156,6 +156,67 @@ describe("BtcLegacyAppBinder", () => {
     });
   });
 
+  describe("signMessage", () => {
+    it("should run the sign message task in the profile's app", () => {
+      const binder = new BtcLegacyAppBinder(
+        dmk,
+        sessionId,
+        LITECOIN_PROFILE,
+        signTransactionTask,
+        loggerFactory,
+      );
+
+      binder.signMessage({
+        derivationPath: "44'/2'/0'/0/0",
+        message: "Hello",
+        skipOpenApp: true,
+      });
+
+      const { deviceAction } = executeDeviceAction.mock.calls[0]![0] as {
+        deviceAction: CallTaskInAppDeviceAction<
+          unknown,
+          never,
+          UserInteractionRequired
+        >;
+      };
+      expect(deviceAction).toBeInstanceOf(CallTaskInAppDeviceAction);
+      expect(deviceAction.input).toMatchObject({
+        appName: "Litecoin",
+        requiredUserInteraction: UserInteractionRequired.SignPersonalMessage,
+        skipOpenApp: true,
+      });
+      expect(loggerFactory).toHaveBeenCalledWith("SignMessageTask");
+    });
+
+    it.each([
+      ["an invalid derivation path", "", "Hello", "Invalid derivation path"],
+      ["an empty message", "44'/2'/0'/0/0", "", "The message is empty"],
+    ])(
+      "should reject %s before opening the app",
+      async (_, derivationPath, message, error) => {
+        const binder = new BtcLegacyAppBinder(
+          dmk,
+          sessionId,
+          LITECOIN_PROFILE,
+          signTransactionTask,
+          loggerFactory,
+        );
+
+        const { observable } = binder.signMessage({
+          derivationPath,
+          message,
+          skipOpenApp: false,
+        });
+
+        await expect(lastValueFrom(observable)).resolves.toStrictEqual({
+          status: DeviceActionStatus.Error,
+          error: new InvalidStatusWordError(error),
+        });
+        expect(executeDeviceAction).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("signTransaction", () => {
     it("should run the signing task in the profile's app", async () => {
       const binder = new BtcLegacyAppBinder(

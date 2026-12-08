@@ -10,6 +10,7 @@ import { SignTransactionTask } from "@internal/app-binder/task/SignTransactionTa
 import { btcLegacyTypes } from "@internal/btcLegacyTypes";
 import { GetAddressUseCase } from "@internal/use-cases/address/GetAddressUseCase";
 import { GetExtendedPublicKeyUseCase } from "@internal/use-cases/address/GetExtendedPublicKeyUseCase";
+import { SignMessageUseCase } from "@internal/use-cases/message/SignMessageUseCase";
 import { SignTransactionUseCase } from "@internal/use-cases/transaction/SignTransactionUseCase";
 
 export const btcLegacyModuleFactory = () =>
@@ -20,6 +21,7 @@ export const btcLegacyModuleFactory = () =>
       GetExtendedPublicKeyUseCase,
     );
     bind(btcLegacyTypes.SignTransactionUseCase).to(SignTransactionUseCase);
+    bind(btcLegacyTypes.SignMessageUseCase).to(SignMessageUseCase);
     bind(btcLegacyTypes.GetTrustedInputTask).to(GetTrustedInputTask);
     bind(btcLegacyTypes.SignTransactionTask).to(SignTransactionTask);
     bind(btcLegacyTypes.TrustedInputSerializer).to(
