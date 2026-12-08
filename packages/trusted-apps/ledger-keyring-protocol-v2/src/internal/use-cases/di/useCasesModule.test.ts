@@ -17,6 +17,10 @@ import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMemb
 import { GetMembersWithKeyPairUseCase } from "@internal/use-cases/members/GetMembersWithKeyPairUseCase";
 import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/RemoveMembersWithDeviceUseCase";
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
+import { AcceptMembershipRequestWithDeviceUseCase } from "@internal/use-cases/pairing/AcceptMembershipRequestWithDeviceUseCase";
+import { AcceptMembershipRequestWithKeyPairUseCase } from "@internal/use-cases/pairing/AcceptMembershipRequestWithKeyPairUseCase";
+import { RequestMembershipWithDeviceUseCase } from "@internal/use-cases/pairing/RequestMembershipWithDeviceUseCase";
+import { RequestMembershipWithKeyPairUseCase } from "@internal/use-cases/pairing/RequestMembershipWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
 import { CloseStreamWithKeyPairUseCase } from "@internal/use-cases/stream/CloseStreamWithKeyPairUseCase";
 import { CreateTreeWithDeviceUseCase } from "@internal/use-cases/tree/CreateTreeWithDeviceUseCase";
@@ -42,6 +46,8 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       GetMembersUseCase: GetMembersWithDeviceUseCase,
       GetEncryptionKeyUseCase: GetEncryptionKeyWithDeviceUseCase,
       DeleteTreeUseCase: DeleteTreeWithDeviceUseCase,
+      RequestMembershipUseCase: RequestMembershipWithDeviceUseCase,
+      AcceptMembershipRequestUseCase: AcceptMembershipRequestWithDeviceUseCase,
     },
   ],
   [
@@ -59,6 +65,8 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       GetMembersUseCase: GetMembersWithKeyPairUseCase,
       GetEncryptionKeyUseCase: GetEncryptionKeyWithKeyPairUseCase,
       DeleteTreeUseCase: DeleteTreeWithKeyPairUseCase,
+      RequestMembershipUseCase: RequestMembershipWithKeyPairUseCase,
+      AcceptMembershipRequestUseCase: AcceptMembershipRequestWithKeyPairUseCase,
     },
   ],
 ])("useCasesModule in %o mode", (mode, expected) => {

@@ -22,6 +22,7 @@ describe("LedgerKeyringProtocolV2Builder", () => {
     config: { baseUrl: "https://lkrp.example", apiKey: "api-key" },
   });
   const streamPath = [0, 16];
+  const channel = { type: "create" } as const;
 
   const kits = {
     device: builder.build({
@@ -35,6 +36,10 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       rootId: "root-id",
     }),
   };
+  const kitWithoutRootId = builder.build({
+    mode: lkrpV2Modes.KEYPAIR,
+    keyPair: {} as MemberKeyPair,
+  });
 
   describe.each(Object.entries(kits))("%s mode", (_, kit) => {
     it.each<
@@ -84,4 +89,54 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       expect("error" in result && result.error).toBeInstanceOf(error);
     },
   );
+
+  describe("pairing", () => {
+    const calls: [
+      string,
+      (
+        kit: typeof kitWithoutRootId,
+      ) => ExecuteDeviceActionReturnType<unknown, unknown, unknown>,
+    ][] = [
+      [
+        "requestMembership",
+        (kit) =>
+          kit.requestMembership({
+            channel,
+            streamPath,
+            name: "name",
+            permissions: 0,
+          }),
+      ],
+      [
+        "acceptMembershipRequest",
+        (kit) => kit.acceptMembershipRequest({ channel, streamPath }),
+      ],
+    ];
+
+    describe.each(calls)("%s", (_name, call) => {
+      it.each([
+        ["without a rootId", kitWithoutRootId],
+        ["with a rootId", kits.keypair],
+      ])(
+        "ends with a not implemented error in keypair mode %s",
+        async (_, kit) => {
+          const state = await lastValueFrom(call(kit).observable);
+
+          expect(state.status).toBe(DeviceActionStatus.Error);
+          expect("error" in state && state.error).toBeInstanceOf(
+            LKRPV2NotImplementedError,
+          );
+        },
+      );
+
+      it("ends with an unsupported mode error in device mode", async () => {
+        const state = await lastValueFrom(call(kits.device).observable);
+
+        expect(state.status).toBe(DeviceActionStatus.Error);
+        expect("error" in state && state.error).toBeInstanceOf(
+          LKRPV2UnsupportedModeError,
+        );
+      });
+    });
+  });
 });
