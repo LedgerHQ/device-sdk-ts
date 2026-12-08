@@ -16,4 +16,4 @@ jobs:
 
       - uses: ./.github/actions/setup-composite
 
-      - uses: LedgerHQ/device-sdk-ts/.github/actions/generate-sbom-composite@eb9608e6ff3cc76a03f23462c5b6275438da90d9
+      - uses: LedgerHQ/device-sdk-ts/.github/actions/generate-sbom-composite@553dc215a0e3286af8d9949c21393a4392594d78
