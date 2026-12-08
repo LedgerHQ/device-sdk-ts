@@ -7,13 +7,13 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { v1FromLegacyMessage } from "@internal/app-binder/services/__test-utils__/v1Fixtures";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   getAssociatedTokenAddressSync,
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
 } from "@internal/app-binder/services/utils/splToken";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import {
   createAssociatedTokenAccountInstruction,

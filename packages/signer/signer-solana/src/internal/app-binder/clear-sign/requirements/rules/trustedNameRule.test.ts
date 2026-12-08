@@ -7,7 +7,7 @@ import {
   ValueSource,
 } from "@internal/app-binder/clear-sign/requirements/records";
 import { RequirementAccumulator } from "@internal/app-binder/clear-sign/requirements/RequirementAccumulator";
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { applyTrustedNameRule } from "./trustedNameRule";
 

@@ -16,9 +16,11 @@ import {
   SolanaAppCommandErrorFactory,
   type SolanaAppErrorCodes,
 } from "./utils/SolanaApplicationErrors";
+import {
+  TRANSACTION_CHECK_CLA,
+  TRANSACTION_CHECK_INS,
+} from "./utils/transactionCheckConstants";
 
-export const TRANSACTION_CHECK_CLA = 0xe0;
-export const TRANSACTION_CHECK_INS = 0x23;
 export const TRANSACTION_CHECK_P1_PROVIDE = 0x00;
 
 export type ProvideTransactionCheckCommandArgs = {
