@@ -27,7 +27,7 @@ import { TransactionParserService } from "@internal/transaction/service/parser/T
 import { type TypedDataParserService } from "@internal/typed-data/service/TypedDataParserService";
 
 import { SignTransactionDeviceAction } from "./device-action/SignTransaction/SignTransactionDeviceAction";
-import { VerifySafeAddressDeviceAction } from "./device-action/VerifySafeAddress/VerifySafeAddress";
+import { VerifySafeAddressDeviceAction } from "./device-action/VerifySafeAddress/VerifySafeAddressDeviceAction";
 import { SendGetAddressTask } from "./task/SendGetAddressTask";
 import { SendSignAuthorizationDelegationTask } from "./task/SendSignAuthorizationDelegationTask";
 import { APP_NAME } from "./constants";

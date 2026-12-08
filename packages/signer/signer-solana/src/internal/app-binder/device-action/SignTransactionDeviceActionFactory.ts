@@ -2,7 +2,7 @@ import type { LoggerPublisherService } from "@ledgerhq/device-management-kit";
 
 import { type SignTransactionDAInput } from "@api/app-binder/SignTransactionDeviceActionTypes";
 
-import { SignTransactionDeviceAction } from "./SignTransactionDeviceAction";
+import { SignTransactionDeviceAction } from "./SignTransaction/SignTransactionDeviceAction";
 
 export const SignTransactionDeviceActionFactory = (args: {
   input: SignTransactionDAInput;

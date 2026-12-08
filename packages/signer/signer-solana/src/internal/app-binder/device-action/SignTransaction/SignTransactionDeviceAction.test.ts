@@ -26,6 +26,12 @@ import { PublicKeyDisplayMode } from "@api/model/PublicKeyDisplayMode";
 import { type SolanaAddressBook } from "@api/model/SolanaAddressBook";
 import { ProvideGatedSigningCommand } from "@internal/app-binder/command/ProvideGatedSigningCommand";
 import { SolanaAppCommandError } from "@internal/app-binder/command/utils/SolanaApplicationErrors";
+import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
+import { ProvisionBasicClearSignDeviceAction } from "@internal/app-binder/device-action/ProvisionBasicClearSign/ProvisionBasicClearSignDeviceAction";
+import { ProvisionGenericClearSignDeviceAction } from "@internal/app-binder/device-action/ProvisionGenericClearSign/ProvisionGenericClearSignDeviceAction";
+import { ProvisionTransactionCheckDeviceAction } from "@internal/app-binder/device-action/ProvisionTransactionCheck/ProvisionTransactionCheckDeviceAction";
+import { SignBasicClearSignDeviceAction } from "@internal/app-binder/device-action/SignBasicClearSign/SignBasicClearSignDeviceAction";
+import { SignGenericClearSignDeviceAction } from "@internal/app-binder/device-action/SignGenericClearSign/SignGenericClearSignDeviceAction";
 import {
   SEND_WITH_MEMO_MESSAGE,
   UNSTAKE_MESSAGE,
@@ -46,12 +52,6 @@ import {
   SOLANA_MIN_V1_TRANSACTIONS_VERSION,
 } from "@internal/app-binder/SolanaApplicationResolver";
 
-import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
-import { ProvisionBasicClearSignDeviceAction } from "./ProvisionBasicClearSignDeviceAction";
-import { ProvisionGenericClearSignDeviceAction } from "./ProvisionGenericClearSignDeviceAction";
-import { ProvisionTransactionCheckDeviceAction } from "./ProvisionTransactionCheckDeviceAction";
-import { SignBasicClearSignDeviceAction } from "./SignBasicClearSignDeviceAction";
-import { SignGenericClearSignDeviceAction } from "./SignGenericClearSignDeviceAction";
 import { SignTransactionDeviceAction } from "./SignTransactionDeviceAction";
 
 /**
