@@ -7,7 +7,7 @@ The builder has two modes, defined in `lkrpV2Modes`:
 - `device`: built with a `dmk` and a `sessionId`. Changes go through intents, and the Ledger device signs.
 - `keypair`: built with a member `keyPair`, plus a `rootId` once the key pair is in a tree. The key pair signs, no device is involved.
 
-Each kit works on one tree, known by its `rootId`. The kit keeps only the `rootId` and fetches the tree from the backend when it needs it. A `device` kit gets the `rootId` from `createTree`. A `keypair` kit gets it from the build input or from `requestMembership`.
+Each kit works on one tree, known by its `rootId`. The kit keeps only the `rootId` and fetches the tree from the backend when it needs it. A `device` kit gets the `rootId` from `createTree`. A `keypair` kit gets it from the build input or from `requestMembership`. Until the kit has a `rootId`, its other methods return a `LKRPV2TreeNotFoundError`.
 
 ```ts
 const lkrp = new LedgerKeyringProtocolV2Builder({
@@ -70,4 +70,4 @@ requester
 
 Because of these functions, the intermediate value is not plain data: remove them before you log or store it. The kit ignores a late or second call.
 
-> **Note:** This package is a skeleton. Every method that the mode supports returns a `LKRPV2NotImplementedError`.
+> **Note:** This package is a skeleton. Once the kit has a `rootId`, every method that the mode supports returns a `LKRPV2NotImplementedError`. `createTree` does not set the `rootId` yet, so a `device` kit never has one.
