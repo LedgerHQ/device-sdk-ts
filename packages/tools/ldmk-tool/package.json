@@ -13,6 +13,11 @@
     "guardrails/rules.json",
     "!.prettierrc.cjs"
   ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run"
+  },
   "dependencies": {
     "@inquirer/prompts": "catalog:",
     "dependency-cruiser": "catalog:"
@@ -20,6 +25,7 @@
   "devDependencies": {
     "@ledgerhq/eslint-config-dsdk": "workspace:^",
     "@ledgerhq/prettier-config-dsdk": "workspace:^",
+    "@ledgerhq/vitest-config-dmk": "workspace:^",
     "esbuild": "catalog:",
     "esbuild-node-externals": "catalog:"
   }
