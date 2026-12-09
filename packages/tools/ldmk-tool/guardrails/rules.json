@@ -1,4 +1,11 @@
 {
+  "docs": "packages/tools/ldmk-tool/guardrails/README.md",
+  "checks": ["./dmkChecks.cjs"],
+  "roles": {
+    "signer-kit": ["packages/signer/signer-*", "!packages/signer/signer-utils"],
+    "transport": ["packages/transport/*"]
+  },
+  "apps": ["apps/*"],
   "rules": [
     {
       "id": "deps/core-is-peer",

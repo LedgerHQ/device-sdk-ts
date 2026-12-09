@@ -8,6 +8,7 @@ const escapeAnnotation = (text) =>
 const describe = ({ path, detail }) => (detail ? `${path} (${detail})` : path);
 
 // One block per package and rule: the paths, then why, fix and docs once.
+// `docs` is a path or URL; each rule id is an anchor in it.
 const formatReport = (findings, rules, { docs, githubActions = false }) => {
   const rulesById = new Map(rules.map((rule) => [rule.id, rule]));
   const sorted = [...findings].sort(
@@ -31,7 +32,7 @@ const formatReport = (findings, rules, { docs, githubActions = false }) => {
       ...group.map((finding) => `    ${describe(finding)}`),
       `  Why:  ${rule.why}`,
       `  Fix:  ${rule.fix}`,
-      `  Docs: ${docs}#${id.replace(/\//g, "-")}`,
+      ...(docs ? [`  Docs: ${docs}#${id.replace(/\//g, "-")}`] : []),
       "",
     );
     if (githubActions) {

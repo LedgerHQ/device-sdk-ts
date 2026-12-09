@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-const { createPackage } = require("../domain/package.cjs");
+const { createPackage, matchesGlobs } = require("../domain/package.cjs");
 const { CONFIG_FILE } = require("../domain/rules.cjs");
 const { findImportCycles } = require("./importCycles.cjs");
 
@@ -15,16 +15,29 @@ const gitLines = (cwd, args) =>
     .split(/\0|\n/)
     .filter(Boolean);
 
-// The `packages:` list of pnpm-workspace.yaml, without a YAML parser.
-const workspaceGlobs = (text) => {
+// The block list under `packages:` in pnpm-workspace.yaml, without a YAML
+// parser. Blank and comment lines are skipped.
+const pnpmGlobs = (text) => {
   const lines = text.split("\n");
+  const start = lines.findIndex((line) => /^packages:\s*$/.test(line));
+  if (start === -1) return [];
   const globs = [];
-  for (const line of lines.slice(lines.indexOf("packages:") + 1)) {
-    const match = /^\s+-\s+['"]?([^'"\s]+)['"]?\s*$/.exec(line);
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*(#.*)?$/.test(line)) continue;
+    const match = /^\s+-\s+['"]?([^'"\s#]+)['"]?\s*(#.*)?$/.exec(line);
     if (!match) break;
     globs.push(match[1]);
   }
   return globs;
+};
+
+// pnpm-workspace.yaml, else the `workspaces` of the root package.json (npm,
+// yarn, bun). A "!glob" leaves packages out.
+const workspaceGlobs = (readText) => {
+  const pnpm = readText("pnpm-workspace.yaml");
+  if (pnpm !== null) return pnpmGlobs(pnpm);
+  const { workspaces = [] } = JSON.parse(readText("package.json") ?? "{}");
+  return Array.isArray(workspaces) ? workspaces : (workspaces.packages ?? []);
 };
 
 // What the change touched, against the merge-base with `base`. Without a
@@ -45,7 +58,9 @@ const changes = (root, base) => {
   };
 };
 
-const readWorkspace = async ({ cwd, base }) => {
+// `layout` gives each package its role (domain/package.cjs). `toolPaths` are
+// absolute: the tool and its rules, so a change to them re-checks everything.
+const readWorkspace = async ({ cwd, base, layout, toolPaths = [] }) => {
   const [root] = gitLines(cwd, ["rev-parse", "--show-toplevel"]);
   const readText = (file) => {
     const absolute = path.join(root, file);
@@ -59,31 +74,42 @@ const readWorkspace = async ({ cwd, base }) => {
     "--exclude-standard",
   ]).filter((file) => fs.existsSync(path.join(root, file)));
 
-  const globs = workspaceGlobs(readText("pnpm-workspace.yaml") ?? "");
+  const globs = workspaceGlobs(readText);
   const packages = [];
   for (const file of repoFiles.filter((f) => f.endsWith("/package.json"))) {
     const dir = path.posix.dirname(file);
-    if (!globs.some((glob) => path.posix.matchesGlob(dir, glob))) continue;
+    if (!matchesGlobs(dir, globs)) continue;
     const files = repoFiles
       .filter((repoFile) => repoFile.startsWith(`${dir}/`))
       .map((repoFile) => repoFile.slice(dir.length + 1));
     const configUrl = pathToFileURL(path.join(root, dir, CONFIG_FILE)).href;
     packages.push(
-      createPackage({
-        dir,
-        manifest: JSON.parse(readText(file)),
-        files,
-        guardrailsConfig: files.includes(CONFIG_FILE)
-          ? ((await import(configUrl)).default ?? {})
-          : null,
-      }),
+      createPackage(
+        {
+          dir,
+          manifest: JSON.parse(readText(file)),
+          files,
+          guardrailsConfig: files.includes(CONFIG_FILE)
+            ? ((await import(configUrl)).default ?? {})
+            : null,
+        },
+        layout,
+      ),
     );
   }
 
   const fileSet = new Set(repoFiles);
+  const { changedFiles, addedFiles } = changes(root, base);
+  const tool = toolPaths.map((toolPath) => path.relative(root, toolPath));
   return {
     packages,
-    ...changes(root, base),
+    changedFiles,
+    addedFiles,
+    toolChanged: (changedFiles ?? []).some((file) =>
+      tool.some(
+        (toolPath) => file === toolPath || file.startsWith(`${toolPath}/`),
+      ),
+    ),
     hasFile: (file) => fileSet.has(file),
     readText,
     importCycles: (pkg) => findImportCycles(root, pkg),
