@@ -1722,6 +1722,7 @@ describe("HttpCalldataDescriptorDataSource", () => {
           type_size: 4,
           binary_path: { type: "DATA", elements: KEY_PATH },
         },
+        source: "CAL",
       },
     };
 
@@ -1817,9 +1818,9 @@ describe("HttpCalldataDescriptorDataSource", () => {
           payload: fieldTokenMap.descriptor,
           reference: {
             type: "ethereumToken",
-            map: { id: 0, keyPath: genericKeyPath },
+            map: { id: 0, keyPath: genericKeyPath, source: "CAL" },
           },
-          mapReferences: [{ id: 0, keyPath: genericKeyPath }],
+          mapReferences: [{ id: 0, keyPath: genericKeyPath, source: "CAL" }],
         },
       ]);
     });
@@ -1850,9 +1851,9 @@ describe("HttpCalldataDescriptorDataSource", () => {
           payload: fieldTokenParamMap.descriptor,
           reference: {
             type: "ethereumToken",
-            map: { id: 0, keyPath: genericKeyPath },
+            map: { id: 0, keyPath: genericKeyPath, source: "CAL" },
           },
-          mapReferences: [{ id: 0, keyPath: genericKeyPath }],
+          mapReferences: [{ id: 0, keyPath: genericKeyPath, source: "CAL" }],
         },
       ]);
     });
@@ -1895,8 +1896,8 @@ describe("HttpCalldataDescriptorDataSource", () => {
           expect.objectContaining({
             type: "ethereumTransactionFieldDescription",
             mapReferences: [
-              { id: 0, keyPath: genericKeyPath },
-              { id: 1, keyPath: genericKeyPath },
+              { id: 0, keyPath: genericKeyPath, source: "CAL" },
+              { id: 1, keyPath: genericKeyPath, source: "CAL" },
             ],
           }),
         ]),
@@ -1926,9 +1927,9 @@ describe("HttpCalldataDescriptorDataSource", () => {
             payload: "0001",
             reference: {
               type: "ethereumNft",
-              map: { id: 0, keyPath: genericKeyPath },
+              map: { id: 0, keyPath: genericKeyPath, source: "CAL" },
             },
-            mapReferences: [{ id: 0, keyPath: genericKeyPath }],
+            mapReferences: [{ id: 0, keyPath: genericKeyPath, source: "CAL" }],
           },
         ]),
       );
@@ -2004,5 +2005,60 @@ describe("HttpCalldataDescriptorDataSource", () => {
       // THEN
       expect(result.isLeft()).toBe(true);
     });
+
+    it.each([["CAL"], ["TRUST_SERVICE"]])(
+      "should carry the map source when it is %s",
+      async (source) => {
+        // GIVEN
+        const field = {
+          ...fieldTokenMap,
+          param: {
+            ...fieldTokenMap.param,
+            token: {
+              ...mapRefValue,
+              map_ref: { ...mapRefValue.map_ref, source },
+            },
+          },
+        };
+        httpMock.get.mockResolvedValue([createCalldataWithMaps(maps, [field])]);
+
+        // WHEN
+        const result = await getDescriptors();
+
+        // THEN
+        expect(result.extract()).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              type: "ethereumTransactionFieldDescription",
+              mapReferences: [{ id: 0, keyPath: genericKeyPath, source }],
+            }),
+          ]),
+        );
+      },
+    );
+
+    it.each([["UNKNOWN"], [1], [null], [undefined]])(
+      "should return an error when a field map source is %s",
+      async (source) => {
+        // GIVEN
+        const field = {
+          ...fieldTokenMap,
+          param: {
+            ...fieldTokenMap.param,
+            token: {
+              ...mapRefValue,
+              map_ref: { ...mapRefValue.map_ref, source },
+            },
+          },
+        };
+        httpMock.get.mockResolvedValue([createCalldataWithMaps(maps, [field])]);
+
+        // WHEN
+        const result = await getDescriptors();
+
+        // THEN
+        expect(result.isLeft()).toBe(true);
+      },
+    );
   });
 });

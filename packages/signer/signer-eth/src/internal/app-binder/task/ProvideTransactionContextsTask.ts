@@ -107,6 +107,10 @@ export class ProvideTransactionContextsTask {
     });
 
     let transactionInfoProvided = false;
+    // From Ethereum app 1.25.0, the device refuses a second MAP_ENTRY for the same
+    // operation, map and key, while several fields (or several keys read by one field)
+    // may look up the same entry: provide each signed entry only once.
+    const providedMapEntries = new Set<string>();
     const contactProvided = await this._provideExternalContact();
 
     for (const { context, subcontextCallbacks } of this._args.contexts) {
@@ -131,6 +135,16 @@ export class ProvideTransactionContextsTask {
         if (!isEthereumClearSignContextSuccess(subcontext)) {
           // silently ignore non-Ethereum subcontexts
           continue;
+        }
+
+        if (subcontext.type === ClearSignContextType.ETHEREUM_MAP_ENTRY) {
+          if (providedMapEntries.has(subcontext.payload)) {
+            this._logger.debug("[run] Map entry already provided, skipping", {
+              data: { id: subcontext.id, key: subcontext.key },
+            });
+            continue;
+          }
+          providedMapEntries.add(subcontext.payload);
         }
 
         // Don't fail immediately on subcontext errors because the main context may still be successful

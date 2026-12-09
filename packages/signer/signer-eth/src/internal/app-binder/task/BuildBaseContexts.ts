@@ -295,7 +295,7 @@ export class BuildBaseContexts {
         appConfig,
         new EthereumApplicationResolver(),
       )
-        // 1.23.0 release candidates and dev builds already carry maps
+        // release candidates and dev builds already carry the maps format
         .withMinVersionInclusiveAcceptingPrerelease(
           MIN_ETH_APP_VERSION_FOR_MAPS,
         )

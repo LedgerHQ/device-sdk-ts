@@ -22,7 +22,14 @@ export enum ClearSignContextReferenceType {
 export type ClearSignContextMapReference = {
   id: number; // map id, as referenced by the MAP_ENTRY contexts
   keyPath: GenericPath; // where to read the map key in the transaction
+  source: ClearSignContextMapSource; // signer of the MAP_ENTRY the device looks up
 };
+
+/**
+ * Signer of a MAP_ENTRY: CAL for the static entries of a descriptor, or the
+ * Trust Service for the entries it resolves when the operation is signed (ERC-7730 oracles).
+ */
+export type ClearSignContextMapSource = "CAL" | "TRUST_SERVICE";
 
 type PathOnly = {
   valuePath: GenericPath;

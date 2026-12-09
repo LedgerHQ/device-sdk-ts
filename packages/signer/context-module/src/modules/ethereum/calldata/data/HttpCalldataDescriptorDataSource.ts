@@ -356,6 +356,7 @@ export class HttpCalldataDescriptorDataSource
     return {
       id: value.map_ref.id,
       keyPath: this.toGenericPath(value.map_ref.key.binary_path),
+      source: value.map_ref.source,
     };
   }
 
@@ -559,7 +560,8 @@ export class HttpCalldataDescriptorDataSource
       typeof data.map_ref.key === "object" &&
       data.map_ref.key !== null &&
       data.map_ref.key.type === "path" &&
-      this.isCalldataDescriptorValueBinaryPathV1(data.map_ref.key)
+      this.isCalldataDescriptorValueBinaryPathV1(data.map_ref.key) &&
+      (data.map_ref.source === "CAL" || data.map_ref.source === "TRUST_SERVICE")
     );
   }
 

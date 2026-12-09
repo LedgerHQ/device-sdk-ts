@@ -7,8 +7,10 @@ export const MIN_ETH_APP_VERSION_FOR_GATED_SIGNING = "1.22.0";
 /**
  * Minimum Ethereum app version that supports ERC-7730 maps looked up by the device
  * (MAP_REF values in field descriptors and PROVIDE MAP ENTRY).
+ * 1.25.0 made the SOURCE tag of MAP_ENTRY and MAP_REF mandatory: 1.23.0 and 1.24.0 refuse
+ * descriptors carrying it, and 1.25.0 refuses the ones without it.
  */
-export const MIN_ETH_APP_VERSION_FOR_MAPS = "1.23.0";
+export const MIN_ETH_APP_VERSION_FOR_MAPS = "1.25.0";
 
 /**
  * Version threshold for generic parser (ERC-7730) support. The app must be strictly newer
