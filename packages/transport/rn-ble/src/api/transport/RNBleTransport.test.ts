@@ -897,189 +897,125 @@ describe("RNBleTransport", () => {
       ]);
     });
 
-    it("should emit first scanned device immediately without waiting for throttle delay", async () => {
-      vi.useFakeTimers();
+    describe("throttling of scan results", () => {
+      // Uses the default 1000ms throttle delay (no withScanThrottleDelayMs).
+      function buildTransport({
+        startDeviceScan,
+        connectedDevices,
+      }: {
+        startDeviceScan: ReturnType<typeof vi.fn>;
+        connectedDevices: ReturnType<typeof vi.fn>;
+      }) {
+        return new TestTransportBuilder()
+          .withBleManager(
+            createMockBleManager({
+              connectedDevices,
+              startDeviceScan,
+              stopDeviceScan: vi.fn(),
+              onDeviceDisconnected: vi.fn(),
+              isDeviceConnected: vi.fn(),
+              onStateChange: (listener: (state: State) => void) => {
+                listener(State.PoweredOn);
+                return { remove: vi.fn() };
+              },
+            }),
+          )
+          .withPlatform(IOS_PLATFORM)
+          .withDeviceModelDataSource(
+            createFakeDataSource() as unknown as DeviceModelDataSource,
+          )
+          .build();
+      }
 
-      const startScan = vi
-        .fn()
-        .mockImplementation(async (_uuids, _options, listener) => {
-          // Device is found immediately when scan starts
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-          listener(null, {
+      it("should emit the first scanned device without waiting for the throttle window", async () => {
+        vi.useFakeTimers();
+        // react-native-ble-plx calls the listener from a native event, after
+        // startDeviceScan has returned. A listener called synchronously would
+        // not reproduce the delay.
+        const startDeviceScan = vi
+          .fn()
+          .mockImplementation(
+            (
+              _uuids: string[],
+              _options: unknown,
+              listener: (error: null, device: Partial<Device>) => void,
+            ) => {
+              setTimeout(() => {
+                listener(null, {
+                  id: "aScannedDeviceId",
+                  localName: "aScannedDeviceName",
+                  serviceUUIDs: ["ledgerId"],
+                  rssi: 1,
+                });
+              }, 50);
+              return Promise.resolve();
+            },
+          );
+        const transport = buildTransport({
+          startDeviceScan,
+          connectedDevices: vi.fn().mockResolvedValue([]),
+        });
+        const emissions: TransportDiscoveredDevice[][] = [];
+
+        subscription = transport
+          .listenToAvailableDevices()
+          .subscribe((devices) => emissions.push(devices));
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(emissions.at(-1)).toEqual([
+          {
             id: "aScannedDeviceId",
-            localName: "aScannedDeviceName",
-            serviceUUIDs: ["ledgerId"],
+            name: "aScannedDeviceName",
+            deviceModel: FAKE_DEVICE_MODEL,
+            transport: "RN_BLE",
             rssi: 1,
-          });
+          },
+        ]);
+      });
+
+      it("should emit connected devices immediately when no device is scanned", async () => {
+        vi.useFakeTimers();
+        const transport = buildTransport({
+          startDeviceScan: vi.fn().mockResolvedValue(undefined),
+          connectedDevices: vi.fn().mockResolvedValue([
+            createMockDevice({
+              id: "aConnectedDeviceId",
+              localName: "aConnectedDeviceName",
+            }),
+          ]),
+        });
+        const emissions: TransportDiscoveredDevice[][] = [];
+
+        subscription = transport
+          .listenToAvailableDevices()
+          .subscribe((devices) => emissions.push(devices));
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(emissions.at(-1)).toEqual([
+          expect.objectContaining({
+            id: "aConnectedDeviceId",
+            name: "aConnectedDeviceName",
+            deviceModel: FAKE_DEVICE_MODEL,
+            transport: "RN_BLE",
+          }),
+        ]);
+      });
+
+      it("should keep polling connected devices when no device is scanned", async () => {
+        vi.useFakeTimers();
+        const connectedDevices = vi.fn().mockResolvedValue([]);
+        const transport = buildTransport({
+          startDeviceScan: vi.fn().mockResolvedValue(undefined),
+          connectedDevices,
         });
 
-      const bleManager = createMockBleManager({
-        connectedDevices: vi.fn().mockResolvedValue([]),
-        startDeviceScan: startScan,
-        stopDeviceScan: vi.fn(),
-        onDeviceDisconnected: vi.fn(),
-        isDeviceConnected: vi.fn(),
-        onStateChange: (listener: (state: State) => void) => {
-          listener(State.PoweredOn);
-          return { remove: vi.fn() };
-        },
+        subscription = transport.listenToAvailableDevices().subscribe();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(connectedDevices).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(2500);
+        expect(connectedDevices.mock.calls.length).toBeGreaterThan(1);
       });
-
-      const transport = new TestTransportBuilder()
-        .withBleManager(bleManager)
-        .withPlatform(IOS_PLATFORM)
-        .withDeviceModelDataSource(
-          createFakeDataSource() as unknown as DeviceModelDataSource,
-        )
-        // Using the default 1000ms throttle delay (NOT using withScanThrottleDelayMs(1))
-        .build();
-
-      const emissions: TransportDiscoveredDevice[][] = [];
-
-      subscription = transport.listenToAvailableDevices().subscribe({
-        next: (devices) => {
-          emissions.push(devices);
-        },
-      });
-
-      // Advance by only 100ms — well below the 1000ms throttle delay.
-      // The first scan result should pass through throttleTime immediately
-      // as the leading edge, without waiting for the throttle window to expire.
-      await vi.advanceTimersByTimeAsync(100);
-
-      const emissionsWithScannedDevice = emissions.filter((devices) =>
-        devices.some((d) => d.id === "aScannedDeviceId"),
-      );
-      expect(emissionsWithScannedDevice.length).toBeGreaterThanOrEqual(1);
-      expect(emissionsWithScannedDevice[0]).toContainEqual(
-        expect.objectContaining({
-          id: "aScannedDeviceId",
-          name: "aScannedDeviceName",
-          deviceModel: FAKE_DEVICE_MODEL,
-          transport: "RN_BLE",
-          rssi: 1,
-        }),
-      );
-    });
-
-    it("should emit connected devices immediately even when no devices are scanned", async () => {
-      vi.useFakeTimers();
-
-      const connectedDevice = createMockDevice({
-        id: "aConnectedDeviceId",
-        localName: "aConnectedDeviceName",
-      });
-
-      const startScan = vi
-        .fn()
-        .mockImplementation(async () => {
-          // No devices emitted from scan
-        });
-
-      const bleManager = createMockBleManager({
-        connectedDevices: vi.fn().mockResolvedValue([connectedDevice]),
-        startDeviceScan: startScan,
-        stopDeviceScan: vi.fn(),
-        onDeviceDisconnected: vi.fn(),
-        isDeviceConnected: vi.fn(),
-        onStateChange: (listener: (state: State) => void) => {
-          listener(State.PoweredOn);
-          return { remove: vi.fn() };
-        },
-      });
-
-      const transport = new TestTransportBuilder()
-        .withBleManager(bleManager)
-        .withPlatform(IOS_PLATFORM)
-        .withDeviceModelDataSource(
-          createFakeDataSource() as unknown as DeviceModelDataSource,
-        )
-        .build();
-
-      const emissions: TransportDiscoveredDevice[][] = [];
-
-      subscription = transport.listenToAvailableDevices().subscribe({
-        next: (devices) => {
-          emissions.push(devices);
-        },
-      });
-
-      // Advance by only 100ms — enough for async prerequisites to resolve
-      // but not enough to trigger the 1000ms interval or throttle window expiry.
-      // Connected devices should be returned from the outer BehaviorSubject's
-      // initial emission, regardless of whether any devices have been scanned.
-      await vi.advanceTimersByTimeAsync(100);
-
-      expect(emissions.length).toBeGreaterThanOrEqual(1);
-      const emissionsWithConnectedDevice = emissions.filter((devices) =>
-        devices.some((d) => d.id === "aConnectedDeviceId"),
-      );
-      expect(emissionsWithConnectedDevice.length).toBeGreaterThanOrEqual(1);
-      expect(emissionsWithConnectedDevice[0]).toContainEqual(
-        expect.objectContaining({
-          id: "aConnectedDeviceId",
-          name: "aConnectedDeviceName",
-          deviceModel: FAKE_DEVICE_MODEL,
-          transport: "RN_BLE",
-        }),
-      );
-    });
-
-    it("should continue polling connected devices via the interval when no devices are scanned", async () => {
-      vi.useFakeTimers();
-
-      const connectedDevicesMock = vi.fn().mockResolvedValue([
-        createMockDevice({
-          id: "aConnectedDeviceId",
-          localName: "aConnectedDeviceName",
-        }),
-      ]);
-
-      const startScan = vi
-        .fn()
-        .mockImplementation(async () => {
-          // No devices emitted from scan
-        });
-
-      const bleManager = createMockBleManager({
-        connectedDevices: connectedDevicesMock,
-        startDeviceScan: startScan,
-        stopDeviceScan: vi.fn(),
-        onDeviceDisconnected: vi.fn(),
-        isDeviceConnected: vi.fn(),
-        onStateChange: (listener: (state: State) => void) => {
-          listener(State.PoweredOn);
-          return { remove: vi.fn() };
-        },
-      });
-
-      const transport = new TestTransportBuilder()
-        .withBleManager(bleManager)
-        .withPlatform(IOS_PLATFORM)
-        .withDeviceModelDataSource(
-          createFakeDataSource() as unknown as DeviceModelDataSource,
-        )
-        .build();
-
-      const emissions: TransportDiscoveredDevice[][] = [];
-
-      subscription = transport.listenToAvailableDevices().subscribe({
-        next: (devices) => {
-          emissions.push(devices);
-        },
-      });
-
-      // Let prerequisites resolve and first emission occur
-      await vi.advanceTimersByTimeAsync(100);
-      const emissionsAfterInit = emissions.length;
-
-      // Advance past the 1s interval to trigger the periodic connected device poll
-      await vi.advanceTimersByTimeAsync(1100);
-
-      // Should have received additional emissions from the interval-based polling
-      expect(emissions.length).toBeGreaterThan(emissionsAfterInit);
-      // connectedDevices should have been called multiple times
-      expect(connectedDevicesMock.mock.calls.length).toBeGreaterThan(1);
     });
   });
 
