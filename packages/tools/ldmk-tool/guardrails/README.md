@@ -58,7 +58,7 @@ Every rule is an entry of the `rules` list in [`rules.json`](rules.json): what i
 }
 ```
 
-- `id` is also this README's anchor (`#tree-task-name`): give every rule a section here.
+- `id` is also this README's anchor (`#tree-task-name`) and the name of its test file (`__tests__/rules/tree/task-name.test.mjs`): give every rule both.
 - `appliesTo` (and `when` inside a check) selects packages on their facts: `role` (one of the `roles` in `rules.json`), `folder`, `private` and `isApp`. Every key must match, a list matches any of its values, `anyOf` matches any of its matchers, and a missing or empty matcher matches every package.
 - `check.kind` names a function in [`domain/checks.cjs`](domain/checks.cjs) (any repo) or [`dmkChecks.cjs`](dmkChecks.cjs) (this repo only); the rest of `check` is its parameters. A comment on each function says what it checks.
 
@@ -94,6 +94,31 @@ What the other repo needs:
 - **git and Node 22.5 or later** (for `path.matchesGlob`), plus `dependency-cruiser` for `no-runtime-cycles`.
 - **Workspaces** in `pnpm-workspace.yaml` (a block list under `packages:`) or in the `workspaces` of the root `package.json` (npm, yarn, bun).
 - **TypeScript packages with their code in `src/`**, and tests in `*.test.ts` files or `__tests__`-style folders. The file-tree checks and `no-runtime-cycles` read `src/`; the `package.json` checks don't care.
+
+## Tests
+
+Both tools are tested the same way: one test file per rule, named after the rule id, and one test that fails when a rule has no test file.
+
+**Script** (`pnpm --filter @ledgerhq/ldmk-tool test`), in `__tests__/`:
+
+| Folder or file                  | Tests                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rules/<group>/<rule>.test.mjs` | one rule of `rules.json` with its real parameters, through the real use case: a complete kit or transport, minus one thing                 |
+| `engine/`                       | the parts any repo would copy: packages and roles, rules and exceptions, the use case, the report, reading git, the whole command, the CLI |
+| `rules.test.mjs`                | every rule loads and has a test file and a README section; every check kind is used; the complete kit and transport pass every rule        |
+| `helpers.mjs`                   | packages built from the real `rules.json`, a fake workspace, `reportOf(ruleId, pkg)`, throwaway git repos                                  |
+
+`layers/no-circular` and the `engine/` tests of git, the whole command and the CLI work on throwaway folders: they run dependency-cruiser, git and `ldmk-tool guardrails` for real.
+
+**ESLint presets** (`pnpm --filter @ledgerhq/eslint-config-dsdk test`), in `packages/config/eslint/__tests__/`:
+
+| Folder or file                                  | Tests                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `layers/<rule>.test.js`, `deps/no-deep.test.js` | one guardrail rule: code it reports and code it accepts, at the file paths it applies to          |
+| `eslint-comments/<rule>.test.js`                | the rules on disable comments                                                                     |
+| `base.test.js`                                  | what the guardrails added to the base config                                                      |
+| `presets.test.js`                               | every rule the presets turn on has a test file; every guardrail message links to its section here |
+| `lint.js`                                       | lints a snippet as a file of a signer kit, a transport or any package                             |
 
 ---
 
