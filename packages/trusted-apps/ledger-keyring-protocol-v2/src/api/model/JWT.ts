@@ -1,7 +1,7 @@
 export type JWT = {
   access_token: string;
   permissions: {
-    [trustchainId: string]: {
+    [rootId: string]: {
       [path: string]: string[];
     };
   };

@@ -16,10 +16,10 @@ import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/Remo
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
 import { CloseStreamWithKeyPairUseCase } from "@internal/use-cases/stream/CloseStreamWithKeyPairUseCase";
-import { CreateTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithDeviceUseCase";
-import { CreateTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithKeyPairUseCase";
-import { DeleteTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithDeviceUseCase";
-import { DeleteTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithKeyPairUseCase";
+import { CreateTreeWithDeviceUseCase } from "@internal/use-cases/tree/CreateTreeWithDeviceUseCase";
+import { CreateTreeWithKeyPairUseCase } from "@internal/use-cases/tree/CreateTreeWithKeyPairUseCase";
+import { DeleteTreeWithDeviceUseCase } from "@internal/use-cases/tree/DeleteTreeWithDeviceUseCase";
+import { DeleteTreeWithKeyPairUseCase } from "@internal/use-cases/tree/DeleteTreeWithKeyPairUseCase";
 
 import { useCasesTypes } from "./useCasesTypes";
 
@@ -27,9 +27,7 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
   new ContainerModule(({ bind }) => {
     if (mode === lkrpV2Modes.DEVICE) {
       bind(useCasesTypes.AuthenticateUseCase).to(AuthenticateWithDeviceUseCase);
-      bind(useCasesTypes.CreateTrustchainUseCase).to(
-        CreateTrustchainWithDeviceUseCase,
-      );
+      bind(useCasesTypes.CreateTreeUseCase).to(CreateTreeWithDeviceUseCase);
       bind(useCasesTypes.AddMembersUseCase).to(AddMembersWithDeviceUseCase);
       bind(useCasesTypes.RemoveMembersUseCase).to(
         RemoveMembersWithDeviceUseCase,
@@ -39,16 +37,12 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
       bind(useCasesTypes.GetEncryptionKeyUseCase).to(
         GetEncryptionKeyWithDeviceUseCase,
       );
-      bind(useCasesTypes.DeleteTrustchainUseCase).to(
-        DeleteTrustchainWithDeviceUseCase,
-      );
+      bind(useCasesTypes.DeleteTreeUseCase).to(DeleteTreeWithDeviceUseCase);
     } else {
       bind(useCasesTypes.AuthenticateUseCase).to(
         AuthenticateWithKeyPairUseCase,
       );
-      bind(useCasesTypes.CreateTrustchainUseCase).to(
-        CreateTrustchainWithKeyPairUseCase,
-      );
+      bind(useCasesTypes.CreateTreeUseCase).to(CreateTreeWithKeyPairUseCase);
       bind(useCasesTypes.AddMembersUseCase).to(AddMembersWithKeyPairUseCase);
       bind(useCasesTypes.RemoveMembersUseCase).to(
         RemoveMembersWithKeyPairUseCase,
@@ -58,8 +52,6 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
       bind(useCasesTypes.GetEncryptionKeyUseCase).to(
         GetEncryptionKeyWithKeyPairUseCase,
       );
-      bind(useCasesTypes.DeleteTrustchainUseCase).to(
-        DeleteTrustchainWithKeyPairUseCase,
-      );
+      bind(useCasesTypes.DeleteTreeUseCase).to(DeleteTreeWithKeyPairUseCase);
     }
   });

@@ -23,9 +23,9 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute();
   }
 
-  createTrustchain() {
+  createTree() {
     return this._container
-      .get<UseCase<"createTrustchain">>(useCasesTypes.CreateTrustchainUseCase)
+      .get<UseCase<"createTree">>(useCasesTypes.CreateTreeUseCase)
       .execute();
   }
 
@@ -47,9 +47,9 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute(input);
   }
 
-  deleteTrustchain() {
+  deleteTree() {
     return this._container
-      .get<UseCase<"deleteTrustchain">>(useCasesTypes.DeleteTrustchainUseCase)
+      .get<UseCase<"deleteTree">>(useCasesTypes.DeleteTreeUseCase)
       .execute();
   }
 

@@ -19,10 +19,10 @@ import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/Remo
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
 import { CloseStreamWithKeyPairUseCase } from "@internal/use-cases/stream/CloseStreamWithKeyPairUseCase";
-import { CreateTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithDeviceUseCase";
-import { CreateTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/CreateTrustchainWithKeyPairUseCase";
-import { DeleteTrustchainWithDeviceUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithDeviceUseCase";
-import { DeleteTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustchain/DeleteTrustchainWithKeyPairUseCase";
+import { CreateTreeWithDeviceUseCase } from "@internal/use-cases/tree/CreateTreeWithDeviceUseCase";
+import { CreateTreeWithKeyPairUseCase } from "@internal/use-cases/tree/CreateTreeWithKeyPairUseCase";
+import { DeleteTreeWithDeviceUseCase } from "@internal/use-cases/tree/DeleteTreeWithDeviceUseCase";
+import { DeleteTreeWithKeyPairUseCase } from "@internal/use-cases/tree/DeleteTreeWithKeyPairUseCase";
 
 import { useCasesTypes } from "./useCasesTypes";
 
@@ -35,13 +35,13 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     },
     {
       AuthenticateUseCase: AuthenticateWithDeviceUseCase,
-      CreateTrustchainUseCase: CreateTrustchainWithDeviceUseCase,
+      CreateTreeUseCase: CreateTreeWithDeviceUseCase,
       AddMembersUseCase: AddMembersWithDeviceUseCase,
       RemoveMembersUseCase: RemoveMembersWithDeviceUseCase,
       CloseStreamUseCase: CloseStreamWithDeviceUseCase,
       GetMembersUseCase: GetMembersWithDeviceUseCase,
       GetEncryptionKeyUseCase: GetEncryptionKeyWithDeviceUseCase,
-      DeleteTrustchainUseCase: DeleteTrustchainWithDeviceUseCase,
+      DeleteTreeUseCase: DeleteTreeWithDeviceUseCase,
     },
   ],
   [
@@ -52,13 +52,13 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     },
     {
       AuthenticateUseCase: AuthenticateWithKeyPairUseCase,
-      CreateTrustchainUseCase: CreateTrustchainWithKeyPairUseCase,
+      CreateTreeUseCase: CreateTreeWithKeyPairUseCase,
       AddMembersUseCase: AddMembersWithKeyPairUseCase,
       RemoveMembersUseCase: RemoveMembersWithKeyPairUseCase,
       CloseStreamUseCase: CloseStreamWithKeyPairUseCase,
       GetMembersUseCase: GetMembersWithKeyPairUseCase,
       GetEncryptionKeyUseCase: GetEncryptionKeyWithKeyPairUseCase,
-      DeleteTrustchainUseCase: DeleteTrustchainWithKeyPairUseCase,
+      DeleteTreeUseCase: DeleteTreeWithKeyPairUseCase,
     },
   ],
 ])("useCasesModule in %o mode", (mode, expected) => {

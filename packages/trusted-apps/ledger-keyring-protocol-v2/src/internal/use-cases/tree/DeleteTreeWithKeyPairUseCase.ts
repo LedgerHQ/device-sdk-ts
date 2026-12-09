@@ -1,14 +1,12 @@
 import { injectable } from "inversify";
 
-import { type CreateTrustchainDAReturnType } from "@api/app-binder/CreateTrustchainDeviceActionTypes";
+import { type DeleteTreeDAReturnType } from "@api/app-binder/DeleteTreeDeviceActionTypes";
 import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
 import { notImplementedDeviceAction } from "@internal/use-cases/utils/stubs";
 
 @injectable()
-export class CreateTrustchainWithDeviceUseCase
-  implements UseCase<"createTrustchain">
-{
-  execute(): CreateTrustchainDAReturnType {
+export class DeleteTreeWithKeyPairUseCase implements UseCase<"deleteTree"> {
+  execute(): DeleteTreeDAReturnType {
     return notImplementedDeviceAction();
   }
 }

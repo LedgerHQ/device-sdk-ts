@@ -9,8 +9,8 @@ import {
   type CloseStreamDAInput,
   type CloseStreamDAReturnType,
 } from "@api/app-binder/CloseStreamDeviceActionTypes";
-import { type CreateTrustchainDAReturnType } from "@api/app-binder/CreateTrustchainDeviceActionTypes";
-import { type DeleteTrustchainDAReturnType } from "@api/app-binder/DeleteTrustchainDeviceActionTypes";
+import { type CreateTreeDAReturnType } from "@api/app-binder/CreateTreeDeviceActionTypes";
+import { type DeleteTreeDAReturnType } from "@api/app-binder/DeleteTreeDeviceActionTypes";
 import {
   type GetMembersDAInput,
   type GetMembersDAReturnType,
@@ -26,7 +26,7 @@ import { type StreamPath } from "@api/model/StreamPath";
 export interface LedgerKeyringProtocolV2 {
   authenticate: () => AuthenticateDAReturnType;
 
-  createTrustchain: () => CreateTrustchainDAReturnType;
+  createTree: () => CreateTreeDAReturnType;
 
   addMembers: (input: AddMembersDAInput) => AddMembersDAReturnType;
 
@@ -34,7 +34,7 @@ export interface LedgerKeyringProtocolV2 {
 
   closeStream: (input: CloseStreamDAInput) => CloseStreamDAReturnType;
 
-  deleteTrustchain: () => DeleteTrustchainDAReturnType;
+  deleteTree: () => DeleteTreeDAReturnType;
 
   getMembers: (input: GetMembersDAInput) => GetMembersDAReturnType;
 

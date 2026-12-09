@@ -6,11 +6,11 @@ export type UseCase<K extends keyof LedgerKeyringProtocolV2> = {
 
 export const useCasesTypes = {
   AuthenticateUseCase: Symbol.for("AuthenticateUseCase"),
-  CreateTrustchainUseCase: Symbol.for("CreateTrustchainUseCase"),
+  CreateTreeUseCase: Symbol.for("CreateTreeUseCase"),
   AddMembersUseCase: Symbol.for("AddMembersUseCase"),
   RemoveMembersUseCase: Symbol.for("RemoveMembersUseCase"),
   CloseStreamUseCase: Symbol.for("CloseStreamUseCase"),
   GetMembersUseCase: Symbol.for("GetMembersUseCase"),
-  DeleteTrustchainUseCase: Symbol.for("DeleteTrustchainUseCase"),
+  DeleteTreeUseCase: Symbol.for("DeleteTreeUseCase"),
   GetEncryptionKeyUseCase: Symbol.for("GetEncryptionKeyUseCase"),
 };

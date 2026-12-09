@@ -45,7 +45,7 @@ describe("LedgerKeyringProtocolV2Builder", () => {
       ["removeMembers", () => kit.removeMembers({ streamPath, memberIds: [] })],
       ["closeStream", () => kit.closeStream({ streamPath })],
       ["getMembers", () => kit.getMembers({ streamPath })],
-      ["deleteTrustchain", () => kit.deleteTrustchain()],
+      ["deleteTree", () => kit.deleteTree()],
     ])(
       "%s device action ends with a not implemented error",
       async (_name, call) => {
@@ -63,9 +63,9 @@ describe("LedgerKeyringProtocolV2Builder", () => {
     ["device", kits.device, LKRPV2NotImplementedError],
     ["keypair", kits.keypair, LKRPV2UnsupportedModeError],
   ])(
-    "createTrustchain in %s mode ends with the expected error",
+    "createTree in %s mode ends with the expected error",
     async (_mode, kit, error) => {
-      const state = await lastValueFrom(kit.createTrustchain().observable);
+      const state = await lastValueFrom(kit.createTree().observable);
 
       expect(state.status).toBe(DeviceActionStatus.Error);
       expect("error" in state && state.error).toBeInstanceOf(error);
