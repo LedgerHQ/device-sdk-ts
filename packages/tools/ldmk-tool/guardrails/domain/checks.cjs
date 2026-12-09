@@ -1,4 +1,4 @@
-// Every check kind a rule in rules.json can name:
+// The check kinds any repo can use (a rules file adds its own with `checks`):
 //   (pkg, params, { workspace, ruleIds }) → offending paths, "path" or { path, detail }
 //   (or a promise of them)
 // `params` is the rule's `check` object.
@@ -105,33 +105,6 @@ module.exports = {
         !suffixes.some((suffix) => file.endsWith(suffix)),
     ),
 
-  // Each device action lives in <folder>/<Name>/<Name><entrySuffix>; only
-  // *<factorySuffix> files sit directly in <folder>/.
-  "device-action-folders"(pkg, { folder, entrySuffix, factorySuffix }) {
-    const results = [];
-    const hasEntry = new Map(); // <folder>/<Name> → has <Name><entrySuffix>
-    for (const file of pkg.sourceFiles) {
-      const [prefix, rest] = file.split(`/${folder}/`);
-      if (rest === undefined) continue;
-      const [name, ...inside] = rest.split("/");
-      if (inside.length === 0) {
-        if (!name.endsWith(factorySuffix)) results.push(file);
-        continue;
-      }
-      const actionFolder = `${prefix}/${folder}/${name}`;
-      const isEntry = inside.join("/") === `${name}${entrySuffix}`;
-      hasEntry.set(actionFolder, hasEntry.get(actionFolder) || isEntry);
-      if (!isEntry && file.endsWith(entrySuffix)) results.push(file);
-    }
-    for (const [actionFolder, found] of hasEntry) {
-      if (!found) {
-        const detail = `no ${basename(actionFolder)}${entrySuffix}`;
-        results.push({ path: actionFolder, detail });
-      }
-    }
-    return results;
-  },
-
   // Each .-separated part of a production file name matches `pattern`.
   "file-case": (pkg, { pattern }) =>
     pkg.sourceFiles.filter((file) =>
@@ -178,27 +151,6 @@ module.exports = {
             workspace.addedFiles.has(`${pkg.dir}/${file}`) &&
             !pkg.files.includes(file.replace(/\.ts$/, ".test.ts")),
         ),
-
-  // The kit is in the release config, in the sample app's dependencies, and
-  // has a docs page named after its folder without "signer-".
-  registered(
-    pkg,
-    { releaseConfig, sampleManifest, docsFolder },
-    { workspace },
-  ) {
-    const sample = JSON.parse(workspace.readText(sampleManifest) ?? "{}");
-    const docsPage = `${docsFolder}${pkg.folder.replace(/^signer-/, "")}.mdx`;
-    return [
-      [
-        "release",
-        (workspace.readText(releaseConfig) ?? "").includes(`"${pkg.name}"`),
-      ],
-      ["sample", pkg.name in (sample.dependencies ?? {})],
-      ["docs", workspace.hasFile(docsPage)],
-    ]
-      .filter(([, registered]) => !registered)
-      .map(([place]) => place);
-  },
 
   // Every entry of guardrails.config.mjs names a known rule, a path and a reason.
   "valid-exceptions": (pkg, _, { ruleIds }) =>

@@ -22,7 +22,7 @@ const toFinding = (ruleId, pkg) => (result) => {
 };
 
 // Bad entries fail here, when the rules are loaded, not halfway through a run.
-const createRule = (spec, checks) => {
+const createRule = (spec, checks, roles) => {
   for (const field of ["id", "why", "fix"]) {
     if (typeof spec[field] !== "string" || spec[field] === "") {
       throw new Error(`${spec.id ?? "A rule"}: missing "${field}"`);
@@ -31,9 +31,9 @@ const createRule = (spec, checks) => {
   const { kind, ...params } = spec.check ?? {};
   const check = checks[kind];
   if (!check) throw new Error(`${spec.id}: unknown check kind "${kind}"`);
-  validateMatcher(spec.appliesTo, spec.id);
+  validateMatcher(spec.appliesTo, spec.id, roles);
   for (const list of Object.values(params).filter(Array.isArray)) {
-    list.forEach((entry) => validateMatcher(entry?.when, spec.id));
+    list.forEach((entry) => validateMatcher(entry?.when, spec.id, roles));
   }
   return {
     id: spec.id,
@@ -45,8 +45,9 @@ const createRule = (spec, checks) => {
   };
 };
 
-const createRules = (specs, checks) => {
-  const rules = specs.map((spec) => createRule(spec, checks));
+// `checks` maps each check kind to its function; `roles` are the role names.
+const createRules = (specs, checks, roles) => {
+  const rules = specs.map((spec) => createRule(spec, checks, roles));
   const ids = rules.map((rule) => rule.id);
   const duplicate = ids.find((id, index) => ids.indexOf(id) !== index);
   if (duplicate) throw new Error(`${duplicate}: defined twice`);

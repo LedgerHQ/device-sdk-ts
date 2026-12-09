@@ -1,6 +1,6 @@
 // The use case: check the selected packages against every rule. Its inputs
 // are given by the composition root (../index.cjs):
-//   readWorkspace({ base }) → Promise<{ packages, changedFiles, addedFiles, hasFile, readText, importCycles }>
+//   readWorkspace({ base }) → Promise<{ packages, changedFiles, addedFiles, toolChanged, hasFile, readText, importCycles }>
 //   loadRules() → rules, as made by domain/rules.cjs
 const { isExcepted, parseExceptions } = require("../domain/rules.cjs");
 
@@ -16,8 +16,8 @@ const checkPackage = async (pkg, rules, context) => {
 };
 
 // The one at `packageDir`; with `affected`, those with a changed file (all of
-// them when the tool itself changed); else all.
-const selectPackages = (workspace, { packageDir, affected, toolDir }) => {
+// them when the tool or its rules changed); else all.
+const selectPackages = (workspace, { packageDir, affected }) => {
   if (packageDir) {
     const selected = workspace.packages.filter((pkg) => pkg.dir === packageDir);
     if (selected.length === 0) {
@@ -26,11 +26,7 @@ const selectPackages = (workspace, { packageDir, affected, toolDir }) => {
     return selected;
   }
   const changed = workspace.changedFiles;
-  if (
-    !affected ||
-    !changed ||
-    changed.some((file) => file.startsWith(toolDir))
-  ) {
+  if (!affected || !changed || workspace.toolChanged) {
     return workspace.packages;
   }
   return workspace.packages.filter((pkg) =>
@@ -39,7 +35,7 @@ const selectPackages = (workspace, { packageDir, affected, toolDir }) => {
 };
 
 const runGuardrails = async (
-  { readWorkspace, loadRules, toolDir },
+  { readWorkspace, loadRules },
   { packageDir, affected = false, base } = {},
 ) => {
   const rules = loadRules();
@@ -47,11 +43,7 @@ const runGuardrails = async (
   const context = { workspace, ruleIds: rules.map((rule) => rule.id) };
   const findings = [];
   // One package at a time: an import cycle check holds a whole import graph.
-  for (const pkg of selectPackages(workspace, {
-    packageDir,
-    affected,
-    toolDir,
-  })) {
+  for (const pkg of selectPackages(workspace, { packageDir, affected })) {
     findings.push(...(await checkPackage(pkg, rules, context)));
   }
   return { rules, findings };
