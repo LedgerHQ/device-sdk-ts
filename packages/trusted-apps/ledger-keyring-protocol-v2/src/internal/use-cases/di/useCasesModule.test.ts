@@ -65,7 +65,10 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
     },
   ],
 ])("useCasesModule in %o mode", (mode, expected) => {
-  const container = makeContainer({ mode });
+  const container = makeContainer({
+    config: { baseUrl: "https://lkrp.example", apiKey: "api-key" },
+    mode,
+  });
 
   it.each(Object.entries(expected))("binds %s", (name, useCase) => {
     expect(

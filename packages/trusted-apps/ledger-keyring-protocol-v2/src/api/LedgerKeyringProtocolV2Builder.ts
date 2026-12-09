@@ -5,13 +5,12 @@ import {
 
 import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
-import { type LKRPEnv } from "@api/model/Env";
 import { type SecureKeyStore } from "@api/SecureKeyStore";
 import { DefaultLedgerKeyringProtocolV2 } from "@internal/DefaultLedgerKeyringProtocolV2";
 
 export type LKRPV2Config = {
-  env?: LKRPEnv;
-  baseUrl?: string;
+  baseUrl: string;
+  apiKey: string;
 };
 
 export const lkrpV2Modes = Object.freeze({
@@ -32,10 +31,10 @@ export type LKRPV2Mode =
     };
 
 export class LedgerKeyringProtocolV2Builder {
-  private readonly config?: LKRPV2Config;
+  private readonly config: LKRPV2Config;
   private secureKeyStore?: SecureKeyStore;
 
-  constructor(args: { config?: LKRPV2Config } = {}) {
+  constructor(args: { config: LKRPV2Config }) {
     this.config = args.config;
   }
 

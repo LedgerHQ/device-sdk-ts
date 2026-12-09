@@ -12,7 +12,7 @@ import { useCasesModuleFactory } from "./use-cases/di/useCasesModule";
 import { externalTypes } from "./externalTypes";
 
 export type MakeContainerProps = {
-  config?: LKRPV2Config;
+  config: LKRPV2Config;
   secureKeyStore?: SecureKeyStore;
   mode: LKRPV2Mode;
 };

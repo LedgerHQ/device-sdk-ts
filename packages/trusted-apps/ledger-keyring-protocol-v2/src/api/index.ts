@@ -8,7 +8,6 @@ export * from "./app-binder/LKRPV2DeviceActionTypes";
 export * from "./app-binder/RemoveMembersDeviceActionTypes";
 export * from "./crypto/MemberKeyPair";
 export * from "./model/EncryptionKey";
-export * from "./model/Env";
 export * from "./model/Errors";
 export * from "./model/JWT";
 export * from "./model/Member";

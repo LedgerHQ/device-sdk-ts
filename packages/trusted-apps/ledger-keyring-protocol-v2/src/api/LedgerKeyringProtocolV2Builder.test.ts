@@ -19,7 +19,9 @@ import {
 } from "./LedgerKeyringProtocolV2Builder";
 
 describe("LedgerKeyringProtocolV2Builder", () => {
-  const builder = new LedgerKeyringProtocolV2Builder();
+  const builder = new LedgerKeyringProtocolV2Builder({
+    config: { baseUrl: "https://lkrp.example", apiKey: "api-key" },
+  });
   const streamPath = [0, 16];
 
   const kits = {

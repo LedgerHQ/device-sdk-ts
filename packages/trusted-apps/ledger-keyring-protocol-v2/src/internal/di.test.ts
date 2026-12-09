@@ -8,9 +8,12 @@ import { makeContainer } from "./di";
 import { externalTypes } from "./externalTypes";
 
 describe("makeContainer", () => {
+  const config = { baseUrl: "https://lkrp.example", apiKey: "api-key" };
+
   it("binds the dmk in device mode", () => {
     const dmk = {} as DeviceManagementKit;
     const container = makeContainer({
+      config,
       mode: { mode: lkrpV2Modes.DEVICE, dmk, sessionId: "session-id" },
     });
 
@@ -19,6 +22,7 @@ describe("makeContainer", () => {
 
   it("does not bind the dmk in keypair mode", () => {
     const container = makeContainer({
+      config,
       mode: {
         mode: lkrpV2Modes.KEYPAIR,
         keyPair: {} as MemberKeyPair,

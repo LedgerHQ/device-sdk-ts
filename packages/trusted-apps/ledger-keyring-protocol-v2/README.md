@@ -9,11 +9,13 @@ The builder has two modes, defined in `lkrpV2Modes`:
 
 ```ts
 const lkrp = new LedgerKeyringProtocolV2Builder({
-  config: { env: LKRPEnv.STAGING },
+  config: { baseUrl, apiKey },
 })
   .withSecureKeyStore(store)
   .build({ mode: lkrpV2Modes.DEVICE, dmk, sessionId });
 ```
+
+The app picks the backend with `baseUrl` and passes its Gravity `apiKey`.
 
 Every method except `getEncryptionKey` returns a device action in both modes; in `keypair` mode it completes without any device interaction. `getEncryptionKey` returns a `DmkResult`.
 
