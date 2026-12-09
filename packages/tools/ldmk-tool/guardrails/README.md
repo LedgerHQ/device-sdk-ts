@@ -19,7 +19,7 @@ TURBO_SCM_BASE=origin/develop pnpm ldmk-tool guardrails --repo --affected
 
 `--affected` checks only the packages with a file changed against `TURBO_SCM_BASE` (all of them when this folder changes), and turns on `tree/tested`. The script checks the working tree: tracked and untracked files, not ignored ones.
 
-The role of a package comes from its path: `packages/signer/signer-*` (except `signer-utils`) is a **signer kit**, `packages/transport/*` is a **transport**, and everything else is **generic** (only the `deps/*` rules, plus `tree/package-files` when it is published).
+The role of a package comes from its path, as set by `roles` in [`rules.json`](rules.json): `packages/signer/signer-*` (except `signer-utils`) is a **signer kit**, `packages/transport/*` is a **transport**, and everything else has no role (only the `deps/*` rules, plus `tree/package-files` when it is published).
 
 ## Bending a rule
 
@@ -42,7 +42,7 @@ Every exception has a reason, written where the rule is checked.
 
 ## Adding a script rule
 
-Every rule is an entry of [`rules.json`](rules.json): what it says, which packages it applies to, and which check it runs with which parameters.
+Every rule is an entry of the `rules` list in [`rules.json`](rules.json): what it says, which packages it applies to, and which check it runs with which parameters.
 
 ```json
 {
@@ -59,21 +59,41 @@ Every rule is an entry of [`rules.json`](rules.json): what it says, which packag
 ```
 
 - `id` is also this README's anchor (`#tree-task-name`): give every rule a section here.
-- `appliesTo` (and `when` inside a check) selects packages on their facts: `role` (`signer-kit`, `transport`, `generic`), `folder`, `private` and `isApp`. Every key must match, a list matches any of its values, `anyOf` matches any of its matchers, and a missing or empty matcher matches every package.
-- `check.kind` names a function in [`domain/checks.cjs`](domain/checks.cjs); the rest of `check` is its parameters. A comment on each function says what it checks.
+- `appliesTo` (and `when` inside a check) selects packages on their facts: `role` (one of the `roles` in `rules.json`), `folder`, `private` and `isApp`. Every key must match, a list matches any of its values, `anyOf` matches any of its matchers, and a missing or empty matcher matches every package.
+- `check.kind` names a function in [`domain/checks.cjs`](domain/checks.cjs) (any repo) or [`dmkChecks.cjs`](dmkChecks.cjs) (this repo only); the rest of `check` is its parameters. A comment on each function says what it checks.
 
-A rule that reuses an existing check is a JSON change only. A new kind of check is one more function in `domain/checks.cjs`, `(pkg, params, { workspace, ruleIds }) => offending paths`. A rule with an unknown check kind or package fact fails when `rules.json` is loaded, not halfway through a run.
+A rule that reuses an existing check is a JSON change only. A new kind of check is one more function, `(pkg, params, { workspace, ruleIds }) => offending paths`: in `domain/checks.cjs` if any repo could use it, else in `dmkChecks.cjs`. A rule with an unknown check kind, package fact or role fails when `rules.json` is loaded, not halfway through a run.
+
+The rest of `rules.json` describes the repo:
+
+| Key      | What it says                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `roles`  | each role, and the package paths that have it, as globs (`"!glob"` takes a path back). A package has at most one role. |
+| `apps`   | the paths of the apps (`isApp`), as globs                                                                              |
+| `docs`   | where the rules are documented, a path or a URL: each failure prints it with the rule's anchor                         |
+| `checks` | modules with more check kinds, relative to `rules.json`                                                                |
 
 ### How the script is built
 
-| Layer       | Files                                                                        | Holds                                                                       | May require                                            |
-| ----------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Domain      | `domain/package.cjs`, `domain/checks.cjs`, `domain/rules.cjs`                | packages and the matcher, the check functions, rules and exceptions: no I/O | `domain/`, `node:path`                                 |
-| Application | `application/runGuardrails.cjs`                                              | the use case: pick the packages, run the rules, drop the excepted findings  | `domain/`                                              |
-| Adapters    | `adapters/workspace.cjs`, `adapters/importCycles.cjs`, `adapters/report.cjs` | reading git and the file system; the import graph; printing the report      | all of the above, node built-ins, `dependency-cruiser` |
-| Wiring      | `index.cjs`                                                                  | passes `rules.json` and the adapters to the use case                        | everything                                             |
+| Layer       | Files                                                                        | Holds                                                                                  | May require                                            |
+| ----------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Domain      | `domain/package.cjs`, `domain/checks.cjs`, `domain/rules.cjs`                | packages, roles and the matcher, the check functions, rules and exceptions: no I/O     | `domain/`, `node:path`                                 |
+| Application | `application/runGuardrails.cjs`                                              | the use case: pick the packages, run the rules, drop the excepted findings             | `domain/`                                              |
+| Adapters    | `adapters/workspace.cjs`, `adapters/importCycles.cjs`, `adapters/report.cjs` | reading git and the file system; the import graph; printing the report                 | all of the above, node built-ins, `dependency-cruiser` |
+| Wiring      | `index.cjs`                                                                  | loads `rules.json` and its check modules, passes them and the adapters to the use case | everything                                             |
+| This repo   | `rules.json`, `dmkChecks.cjs`, this README                                   | the rules, the roles, the check kinds only DMK needs, the rule docs                    | `node:path`                                            |
 
 The use case gets its inputs from `index.cjs`, so only the adapters touch git, the file system and dependency-cruiser.
+
+### Using it in another repo
+
+Everything but the "This repo" row knows nothing about DMK. To use it elsewhere, copy those files and write your own `rules.json`, rule docs and, if you need them, check modules. Then call `guardrails({ cwd, configFile })` from `index.cjs`.
+
+What the other repo needs:
+
+- **git and Node 22.5 or later** (for `path.matchesGlob`), plus `dependency-cruiser` for `no-runtime-cycles`.
+- **Workspaces** in `pnpm-workspace.yaml` (a block list under `packages:`) or in the `workspaces` of the root `package.json` (npm, yarn, bun).
+- **TypeScript packages with their code in `src/`**, and tests in `*.test.ts` files or `__tests__`-style folders. The file-tree checks and `no-runtime-cycles` read `src/`; the `package.json` checks don't care.
 
 ---
 
