@@ -18,11 +18,10 @@ export const errorDeviceAction = <Output, Step>(
 export const notImplementedDeviceAction = <Output, Step>() =>
   errorDeviceAction<Output, Step>(new LKRPV2NotImplementedError());
 
-export const notImplementedResult = <Data>(): Promise<
-  DmkResult<Data, LKRPV2Error>
-> =>
-  Promise.resolve(
-    DmkResultFactory<Data, LKRPV2Error>({
-      error: new LKRPV2NotImplementedError(),
-    }),
-  );
+export const errorResult = <Data>(
+  error: LKRPV2Error,
+): Promise<DmkResult<Data, LKRPV2Error>> =>
+  Promise.resolve(DmkResultFactory<Data, LKRPV2Error>({ error }));
+
+export const notImplementedResult = <Data>() =>
+  errorResult<Data>(new LKRPV2NotImplementedError());

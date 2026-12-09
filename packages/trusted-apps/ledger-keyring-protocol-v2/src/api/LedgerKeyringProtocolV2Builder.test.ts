@@ -1,7 +1,6 @@
 import {
   DeviceActionStatus,
   type DeviceManagementKit,
-  type DmkResult,
   type ExecuteDeviceActionReturnType,
   isSuccessDmkResult,
 } from "@ledgerhq/device-management-kit";
@@ -58,20 +57,6 @@ describe("LedgerKeyringProtocolV2Builder", () => {
         );
       },
     );
-
-    it.each<[string, () => Promise<DmkResult<unknown, unknown>>]>([
-      [
-        "getEncryptionKey",
-        () => kit.getEncryptionKey({ keyPairs: [], streamPath }),
-      ],
-    ])("%s returns a not implemented error", async (_name, call) => {
-      const result = await call();
-
-      expect(isSuccessDmkResult(result)).toBe(false);
-      expect("error" in result && result.error).toBeInstanceOf(
-        LKRPV2NotImplementedError,
-      );
-    });
   });
 
   it.each([
@@ -84,6 +69,19 @@ describe("LedgerKeyringProtocolV2Builder", () => {
 
       expect(state.status).toBe(DeviceActionStatus.Error);
       expect("error" in state && state.error).toBeInstanceOf(error);
+    },
+  );
+
+  it.each([
+    ["device", kits.device, LKRPV2UnsupportedModeError],
+    ["keypair", kits.keypair, LKRPV2NotImplementedError],
+  ])(
+    "getEncryptionKey in %s mode returns the expected error",
+    async (_mode, kit, error) => {
+      const result = await kit.getEncryptionKey({ streamPath });
+
+      expect(isSuccessDmkResult(result)).toBe(false);
+      expect("error" in result && result.error).toBeInstanceOf(error);
     },
   );
 });

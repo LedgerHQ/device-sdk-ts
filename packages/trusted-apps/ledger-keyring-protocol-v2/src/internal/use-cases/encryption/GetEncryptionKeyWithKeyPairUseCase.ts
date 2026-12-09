@@ -7,7 +7,9 @@ import { type UseCase } from "@internal/use-cases/di/useCasesTypes";
 import { notImplementedResult } from "@internal/use-cases/utils/stubs";
 
 @injectable()
-export class GetEncryptionKeyUseCase implements UseCase<"getEncryptionKey"> {
+export class GetEncryptionKeyWithKeyPairUseCase
+  implements UseCase<"getEncryptionKey">
+{
   execute(): Promise<DmkResult<EncryptionKey, LKRPV2Error>> {
     return notImplementedResult();
   }

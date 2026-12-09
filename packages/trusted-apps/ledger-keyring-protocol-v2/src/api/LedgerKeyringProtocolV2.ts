@@ -19,7 +19,7 @@ import {
   type RemoveMembersDAInput,
   type RemoveMembersDAReturnType,
 } from "@api/app-binder/RemoveMembersDeviceActionTypes";
-import { type EncryptionKey, type KeyPairs } from "@api/model/EncryptionKey";
+import { type EncryptionKey } from "@api/model/EncryptionKey";
 import { type LKRPV2Error } from "@api/model/Errors";
 import { type StreamPath } from "@api/model/StreamPath";
 
@@ -39,7 +39,6 @@ export interface LedgerKeyringProtocolV2 {
   getMembers: (input: GetMembersDAInput) => GetMembersDAReturnType;
 
   getEncryptionKey: (input: {
-    keyPairs: KeyPairs;
     streamPath: StreamPath;
   }) => Promise<DmkResult<EncryptionKey, LKRPV2Error>>;
 }

@@ -6,7 +6,8 @@ import {
 } from "@api/LedgerKeyringProtocolV2Builder";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
-import { GetEncryptionKeyUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyUseCase";
+import { GetEncryptionKeyWithDeviceUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyWithDeviceUseCase";
+import { GetEncryptionKeyWithKeyPairUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyWithKeyPairUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
 import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMembersWithDeviceUseCase";
@@ -24,8 +25,6 @@ import { useCasesTypes } from "./useCasesTypes";
 
 export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
   new ContainerModule(({ bind }) => {
-    bind(useCasesTypes.GetEncryptionKeyUseCase).to(GetEncryptionKeyUseCase);
-
     if (mode === lkrpV2Modes.DEVICE) {
       bind(useCasesTypes.AuthenticateUseCase).to(AuthenticateWithDeviceUseCase);
       bind(useCasesTypes.CreateTrustchainUseCase).to(
@@ -37,6 +36,9 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
       );
       bind(useCasesTypes.CloseStreamUseCase).to(CloseStreamWithDeviceUseCase);
       bind(useCasesTypes.GetMembersUseCase).to(GetMembersWithDeviceUseCase);
+      bind(useCasesTypes.GetEncryptionKeyUseCase).to(
+        GetEncryptionKeyWithDeviceUseCase,
+      );
       bind(useCasesTypes.DeleteTrustchainUseCase).to(
         DeleteTrustchainWithDeviceUseCase,
       );
@@ -53,6 +55,9 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
       );
       bind(useCasesTypes.CloseStreamUseCase).to(CloseStreamWithKeyPairUseCase);
       bind(useCasesTypes.GetMembersUseCase).to(GetMembersWithKeyPairUseCase);
+      bind(useCasesTypes.GetEncryptionKeyUseCase).to(
+        GetEncryptionKeyWithKeyPairUseCase,
+      );
       bind(useCasesTypes.DeleteTrustchainUseCase).to(
         DeleteTrustchainWithKeyPairUseCase,
       );

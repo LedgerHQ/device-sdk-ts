@@ -17,7 +17,7 @@ const lkrp = new LedgerKeyringProtocolV2Builder({
 
 The app picks the backend with `baseUrl` and passes its Gravity `apiKey`.
 
-Every method except `getEncryptionKey` returns a device action in both modes; in `keypair` mode it completes without any device interaction. `getEncryptionKey` returns a `DmkResult`.
+Every method except `getEncryptionKey` returns a device action in both modes; in `keypair` mode it completes without any device interaction. `getEncryptionKey` returns a `DmkResult` and only works in `keypair` mode, with the kit's key pair.
 
 The kit authenticates its own backend calls and refreshes its JWT when needed, so no method takes a JWT. `authenticate()` always gets a new JWT from the backend and returns it with the `rootId`, for apps that call the backend themselves (cloudsync). The app keeps that JWT and calls `authenticate()` again when it is rejected.
 

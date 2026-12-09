@@ -5,7 +5,6 @@ import { type CloseStreamDAInput } from "@api/app-binder/CloseStreamDeviceAction
 import { type GetMembersDAInput } from "@api/app-binder/GetMembersDeviceActionTypes";
 import { type RemoveMembersDAInput } from "@api/app-binder/RemoveMembersDeviceActionTypes";
 import { type LedgerKeyringProtocolV2 } from "@api/LedgerKeyringProtocolV2";
-import { type KeyPairs } from "@api/model/EncryptionKey";
 import { type StreamPath } from "@api/model/StreamPath";
 import { makeContainer, type MakeContainerProps } from "@internal/di";
 
@@ -60,7 +59,7 @@ export class DefaultLedgerKeyringProtocolV2 implements LedgerKeyringProtocolV2 {
       .execute(input);
   }
 
-  getEncryptionKey(input: { keyPairs: KeyPairs; streamPath: StreamPath }) {
+  getEncryptionKey(input: { streamPath: StreamPath }) {
     return this._container
       .get<UseCase<"getEncryptionKey">>(useCasesTypes.GetEncryptionKeyUseCase)
       .execute(input);

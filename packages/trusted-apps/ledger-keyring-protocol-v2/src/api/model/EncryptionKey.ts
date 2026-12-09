@@ -1,8 +1,3 @@
-import { type MemberKeyPair } from "@api/crypto/MemberKeyPair";
-
-// Placeholder until the spec defines which key pairs are needed.
-export type KeyPairs = MemberKeyPair[];
-
 export interface EncryptionKey {
   readonly rootId: string;
   readonly path: string;

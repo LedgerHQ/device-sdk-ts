@@ -9,7 +9,8 @@ import {
 import { makeContainer } from "@internal/di";
 import { AuthenticateWithDeviceUseCase } from "@internal/use-cases/authentication/AuthenticateWithDeviceUseCase";
 import { AuthenticateWithKeyPairUseCase } from "@internal/use-cases/authentication/AuthenticateWithKeyPairUseCase";
-import { GetEncryptionKeyUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyUseCase";
+import { GetEncryptionKeyWithDeviceUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyWithDeviceUseCase";
+import { GetEncryptionKeyWithKeyPairUseCase } from "@internal/use-cases/encryption/GetEncryptionKeyWithKeyPairUseCase";
 import { AddMembersWithDeviceUseCase } from "@internal/use-cases/members/AddMembersWithDeviceUseCase";
 import { AddMembersWithKeyPairUseCase } from "@internal/use-cases/members/AddMembersWithKeyPairUseCase";
 import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMembersWithDeviceUseCase";
@@ -25,10 +26,6 @@ import { DeleteTrustchainWithKeyPairUseCase } from "@internal/use-cases/trustcha
 
 import { useCasesTypes } from "./useCasesTypes";
 
-const shared = {
-  GetEncryptionKeyUseCase,
-};
-
 describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
   [
     {
@@ -37,13 +34,13 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       sessionId: "session-id",
     },
     {
-      ...shared,
       AuthenticateUseCase: AuthenticateWithDeviceUseCase,
       CreateTrustchainUseCase: CreateTrustchainWithDeviceUseCase,
       AddMembersUseCase: AddMembersWithDeviceUseCase,
       RemoveMembersUseCase: RemoveMembersWithDeviceUseCase,
       CloseStreamUseCase: CloseStreamWithDeviceUseCase,
       GetMembersUseCase: GetMembersWithDeviceUseCase,
+      GetEncryptionKeyUseCase: GetEncryptionKeyWithDeviceUseCase,
       DeleteTrustchainUseCase: DeleteTrustchainWithDeviceUseCase,
     },
   ],
@@ -54,13 +51,13 @@ describe.each<[LKRPV2Mode, Record<keyof typeof useCasesTypes, unknown>]>([
       rootId: "root-id",
     },
     {
-      ...shared,
       AuthenticateUseCase: AuthenticateWithKeyPairUseCase,
       CreateTrustchainUseCase: CreateTrustchainWithKeyPairUseCase,
       AddMembersUseCase: AddMembersWithKeyPairUseCase,
       RemoveMembersUseCase: RemoveMembersWithKeyPairUseCase,
       CloseStreamUseCase: CloseStreamWithKeyPairUseCase,
       GetMembersUseCase: GetMembersWithKeyPairUseCase,
+      GetEncryptionKeyUseCase: GetEncryptionKeyWithKeyPairUseCase,
       DeleteTrustchainUseCase: DeleteTrustchainWithKeyPairUseCase,
     },
   ],
