@@ -4,6 +4,9 @@ import {
   type GoToDashboardDAError,
   type GoToDashboardDAIntermediateValue,
   type GoToDashboardDARequiredInteraction,
+  type ListInstalledAppsDAError,
+  type ListInstalledAppsDAIntermediateValue,
+  type ListInstalledAppsDARequiredInteraction,
   type UserInteractionRequired,
   type WaitForAppAndVersionDAError,
   type WaitForAppAndVersionDAIntermediateValue,
@@ -18,16 +21,22 @@ export type ResolveOsUpdatePathDAInput = {
   unlockTimeout: number;
 };
 
-export type ResolveOsUpdatePathDAOutput = OsUpdate[];
+export type ResolveOsUpdatePathDAOutput = {
+  osUpdates: OsUpdate[];
+  /** Installed apps missing from the catalog of the last OS version of the path */
+  deprecatedApps: string[];
+};
 
 export type ResolveOsUpdatePathDAError =
   | WaitForAppAndVersionDAError
   | GoToDashboardDAError
+  | ListInstalledAppsDAError
   | ResolveOsUpdatePathDAErrors;
 
 export type ResolveOsUpdatePathDAIntermediateValue = (
   | WaitForAppAndVersionDAIntermediateValue
   | GoToDashboardDAIntermediateValue
+  | ListInstalledAppsDAIntermediateValue
   | {
       readonly requiredUserInteraction: ResolveOsUpdatePathDARequiredInteraction;
     }
@@ -38,13 +47,16 @@ export type ResolveOsUpdatePathDAIntermediateValue = (
 export type ResolveOsUpdatePathDARequiredInteraction =
   | WaitForAppAndVersionDARequiredInteraction
   | GoToDashboardDARequiredInteraction
+  | ListInstalledAppsDARequiredInteraction
   | UserInteractionRequired.None;
 
 export type ResolveOsUpdatePathDAInternalState = {
   error: ResolveOsUpdatePathDAError | null;
   currentApp: string | null;
   getOsVersionResponse: GetOsVersionResponse | null;
+  installedApps: string[];
   osUpdates: OsUpdate[];
+  deprecatedApps: string[];
 };
 
 export type ResolveOsUpdatePathDAState = DeviceActionState<
@@ -58,5 +70,6 @@ export enum ResolveOsUpdatePathSteps {
   WaitForAppAndVersion = "waitForAppAndVersion",
   GoToDashboard = "goToDashboard",
   GetOsVersion = "getOsVersion",
+  ListInstalledApps = "listInstalledApps",
   ResolveOsUpdatePath = "resolveOsUpdatePath",
 }
