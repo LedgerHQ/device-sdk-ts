@@ -115,8 +115,8 @@ catalogs:
       specifier: ^8.6.0
       version: 8.6.0
     '@solana/web3.js':
-      specifier: ^3.2.1
-      version: 3.2.1
+      specifier: 3.0.0
+      version: 3.0.0
     '@statelyai/inspect':
       specifier: ^0.4.0
       version: 0.4.0
@@ -2345,7 +2345,7 @@ importers:
         version: 8.6.0(typescript@5.9.2)
       '@solana/web3.js':
         specifier: 'catalog:'
-        version: 3.2.1(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
+        version: 3.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
       bs58:
         specifier: 'catalog:'
         version: 6.0.0
@@ -2652,7 +2652,7 @@ importers:
         version: 8.6.0(typescript@5.9.2)
       '@solana/web3.js':
         specifier: 'catalog:'
-        version: 3.2.1(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
+        version: 3.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
       bs58:
         specifier: 'catalog:'
         version: 6.0.0
@@ -6930,31 +6930,30 @@ packages:
   '@sinonjs/fake-timers@10.3.0':
     resolution: {integrity: sha512-V4BG07kuYSUkTCSBHG8G8TNhM+F19jXFWnQtzj+we8DrkpSBCee9Z3Ms8yiGer/dlmhe35/Xdgyo3/0rQKg7YA==}
 
-  '@solana-program/address-lookup-table@0.16.0':
-    resolution: {integrity: sha512-i33+5gX1FApHReFfds6gY9s3taYNJC3t4uwFC7IVLUof9TCM+Wi3sFCk73VLBdcRZWmnXekF8pafiuLyctrEEA==}
+  '@solana-program/address-lookup-table@0.15.0':
+    resolution: {integrity: sha512-O8pkQCmuT1Uo+KvAU7zg8fKWUIA0PoJzOtY2O9UVuN7EzDXCfOFeG8YzvnsMAfsgSXMWSRFhMt6pFxUBtny3qg==}
     peerDependencies:
-      '@solana/kit': ^8.5.0
+      '@solana/kit': ^8.3.0
 
-  '@solana-program/compute-budget@0.20.0':
-    resolution: {integrity: sha512-7SrwpFVNX6R5sjmPnqHUohCwZ3167TsWtE1Htg5wVrnsSoKfS8o1JxH033S/mYE56jGLwusYgNAwJn+Md1JmTQ==}
+  '@solana-program/compute-budget@0.19.0':
+    resolution: {integrity: sha512-YV5T0MnTM//avw46UBvWswZw3KZx+HgqohPZkH/OonEHRX4+MSO9wV/8XePEDDyu/geHtdmdEXY/HlgRGJKa8A==}
     peerDependencies:
-      '@solana/kit': ^8.5.0
+      '@solana/kit': ^8.3.0
 
-  '@solana-program/loader-v3@0.8.0':
-    resolution: {integrity: sha512-WMtdoW24mAnBIOynbSwGCEFzIMe14sBOBnVxMALT9gjSLLTPHGkXd8ZcWqFSwx1IMTyGn7hUsZAM02atqvU9WQ==}
+  '@solana-program/loader-v3@0.7.0':
+    resolution: {integrity: sha512-99XGVhGstmJX0eeZllqWhOuxYdhdCs/GZhVJW+by3g5vVz8qQ7qxGOweKdXXa4kQZvAWlUu3owKnVVIV+V8xdQ==}
     peerDependencies:
-      '@solana/kit': ^8.5.0
+      '@solana/kit': ^8.3.0
 
-  '@solana-program/stake@0.9.0':
-    resolution: {integrity: sha512-mLRn8Hjo7ntHepV2I9fwRNLU1tIJuDc456cbOJSKjEgk9yPKVNHXkwQ6cnl7jDROde4CRjLfEpVLB5OhFqRZhQ==}
-    engines: {node: '>=24.0.0'}
+  '@solana-program/stake@0.9.1':
+    resolution: {integrity: sha512-iguVMu4a4minZM9+7ttciKFVpoq4QOKbmsK2RxhwzauDuXhqYEJufk8GSXvZt3Q3ec7qep2Jq09SfCmutFtuwg==}
     peerDependencies:
       '@solana/kit': ^8.0.0
 
-  '@solana-program/system@0.16.0':
-    resolution: {integrity: sha512-/RG6q2E2vG/XpdOt8Jj/kbQktPlL5JyJuNGAeN9wDcxKDKQtrGTJpDrJgQUxiEy23fsPNXQbLN8XeCtYoMof3Q==}
+  '@solana-program/system@0.15.0':
+    resolution: {integrity: sha512-xE08wZCyNRhOaO/XNRd9A3kSLfUrTe/BnmAHhql8uqc2eriNy2ZmnvaGRrs0m+kOSihvUbANzHljmJsTzGL5kg==}
     peerDependencies:
-      '@solana/kit': ^8.5.0
+      '@solana/kit': ^8.3.0
 
   '@solana/accounts@8.6.0':
     resolution: {integrity: sha512-yIcrKjbUXzs1K6KkcRJfAHFOsn8Jpp9AeczcHOHQoBv11AxHM5KmdCTv8rnv7OObq696sd3gpbamVxtqnL0meQ==}
@@ -7347,8 +7346,8 @@ packages:
       typescript:
         optional: true
 
-  '@solana/web3.js@3.2.1':
-    resolution: {integrity: sha512-1L5VtTSgYgfPdwko+enWQ13IS6suTS0Fm/bVROe5dYKr7JbSUmYGNFUxK36kgzfm+kEaCr33qyOKioTaZLEh3g==}
+  '@solana/web3.js@3.0.0':
+    resolution: {integrity: sha512-v1SY0AUJA2taPA8jRO44oE3PrWYrkK02JSmh4PJqKs1ZAczZbWej7NOB87xHkl79zMEh4UAhYl5O4AVrZA8sVw==}
     engines: {node: '>=20.18.0'}
 
   '@stablelib/base64@1.0.1':
@@ -18927,23 +18926,23 @@ snapshots:
     dependencies:
       '@sinonjs/commons': 3.0.1
 
-  '@solana-program/address-lookup-table@0.16.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
+  '@solana-program/address-lookup-table@0.15.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
     dependencies:
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
 
-  '@solana-program/compute-budget@0.20.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
+  '@solana-program/compute-budget@0.19.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
     dependencies:
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
 
-  '@solana-program/loader-v3@0.8.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
+  '@solana-program/loader-v3@0.7.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
     dependencies:
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
 
-  '@solana-program/stake@0.9.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
+  '@solana-program/stake@0.9.1(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
     dependencies:
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
 
-  '@solana-program/system@0.16.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
+  '@solana-program/system@0.15.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))':
     dependencies:
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
 
@@ -19440,15 +19439,15 @@ snapshots:
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
 
-  '@solana/web3.js@3.2.1(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)':
+  '@solana/web3.js@3.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)':
     dependencies:
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
-      '@solana-program/address-lookup-table': 0.16.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
-      '@solana-program/compute-budget': 0.20.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
-      '@solana-program/loader-v3': 0.8.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
-      '@solana-program/stake': 0.9.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
-      '@solana-program/system': 0.16.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
+      '@solana-program/address-lookup-table': 0.15.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
+      '@solana-program/compute-budget': 0.19.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
+      '@solana-program/loader-v3': 0.7.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
+      '@solana-program/stake': 0.9.1(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
+      '@solana-program/system': 0.15.0(@solana/kit@8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
       '@solana/assertions': 8.6.0(typescript@5.9.2)
       '@solana/fast-stable-stringify': 8.6.0(typescript@5.9.2)
       '@solana/kit': 8.6.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
