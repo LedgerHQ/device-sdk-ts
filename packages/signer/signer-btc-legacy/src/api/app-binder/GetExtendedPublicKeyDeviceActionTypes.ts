@@ -6,13 +6,14 @@ import {
   type UserInteractionRequired,
 } from "@ledgerhq/device-management-kit";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type GetExtendedPublicKeyTaskData } from "@internal/app-binder/task/GetExtendedPublicKeyTask";
 
 export type GetExtendedPublicKeyDAOutput = GetExtendedPublicKeyTaskData;
 
-export type GetExtendedPublicKeyDAError<ErrorCodes extends string> =
+export type GetExtendedPublicKeyDAError =
   | OpenAppDAError
-  | CommandErrorResult<ErrorCodes>["error"];
+  | CommandErrorResult<BtcLegacyErrorCodes>["error"];
 
 export type GetExtendedPublicKeyDAIntermediateValue = {
   readonly requiredUserInteraction:
@@ -20,9 +21,8 @@ export type GetExtendedPublicKeyDAIntermediateValue = {
     | UserInteractionRequired.None;
 };
 
-export type GetExtendedPublicKeyDAReturnType<ErrorCodes extends string> =
-  ExecuteDeviceActionReturnType<
-    GetExtendedPublicKeyDAOutput,
-    GetExtendedPublicKeyDAError<ErrorCodes>,
-    GetExtendedPublicKeyDAIntermediateValue
-  >;
+export type GetExtendedPublicKeyDAReturnType = ExecuteDeviceActionReturnType<
+  GetExtendedPublicKeyDAOutput,
+  GetExtendedPublicKeyDAError,
+  GetExtendedPublicKeyDAIntermediateValue
+>;

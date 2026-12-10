@@ -3,15 +3,15 @@ import { inject, injectable } from "inversify";
 import { type GetExtendedPublicKeyDAReturnType } from "@api/app-binder/GetExtendedPublicKeyDeviceActionTypes";
 import { type ExtendedPublicKeyOptions } from "@api/model/ExtendedPublicKeyOptions";
 import { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 
 @injectable()
-export class GetExtendedPublicKeyUseCase<ErrorCodes extends string> {
-  private readonly _appBinder: BtcLegacyAppBinder<ErrorCodes>;
+export class GetExtendedPublicKeyUseCase {
+  private readonly _appBinder: BtcLegacyAppBinder;
 
   constructor(
-    @inject(btcLegacyTypes.AppBinder)
-    appBinder: BtcLegacyAppBinder<ErrorCodes>,
+    @inject(appBinderTypes.AppBinding)
+    appBinder: BtcLegacyAppBinder,
   ) {
     this._appBinder = appBinder;
   }
@@ -19,7 +19,7 @@ export class GetExtendedPublicKeyUseCase<ErrorCodes extends string> {
   execute(
     derivationPath: string,
     options?: ExtendedPublicKeyOptions,
-  ): GetExtendedPublicKeyDAReturnType<ErrorCodes> {
+  ): GetExtendedPublicKeyDAReturnType {
     return this._appBinder.getExtendedPublicKey({
       derivationPath,
       skipOpenApp: options?.skipOpenApp ?? false,

@@ -12,8 +12,7 @@ import {
 import { lastValueFrom } from "rxjs";
 
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
 import { type SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
 
 import { BtcLegacyAppBinder } from "./BtcLegacyAppBinder";
@@ -27,7 +26,7 @@ describe("BtcLegacyAppBinder", () => {
   const signTransactionTask = {
     run,
     validate,
-  } as unknown as SignTransactionTask<BtcLegacyErrorCodes>;
+  } as unknown as SignTransactionTask;
   const logger = {} as LoggerPublisherService;
   const loggerFactory = vi.fn().mockReturnValue(logger);
 
@@ -60,7 +59,7 @@ describe("BtcLegacyAppBinder", () => {
         sessionId,
         deviceAction: new SendCommandInAppDeviceAction({
           input: {
-            command: new LegacyGetAddressCommand(args, LITECOIN_PROFILE.errors),
+            command: new GetAddressCommand(args),
             appName: "Litecoin",
             requiredUserInteraction: UserInteractionRequired.None,
             skipOpenApp: false,
@@ -68,7 +67,7 @@ describe("BtcLegacyAppBinder", () => {
           logger,
         }),
       });
-      expect(loggerFactory).toHaveBeenCalledWith("LegacyGetAddressCommand");
+      expect(loggerFactory).toHaveBeenCalledWith("GetAddressCommand");
     });
 
     it("should require the address verification when checking on device", () => {

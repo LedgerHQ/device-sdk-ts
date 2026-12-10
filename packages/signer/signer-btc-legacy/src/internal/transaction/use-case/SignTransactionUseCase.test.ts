@@ -7,7 +7,7 @@ describe("SignTransactionUseCase", () => {
   const signTransaction = vi.fn();
   const appBinder = {
     signTransaction,
-  } as unknown as BtcLegacyAppBinder<string>;
+  } as unknown as BtcLegacyAppBinder;
   const transaction: LegacyCreateTransactionArg = {
     inputs: [],
     associatedKeysets: [],

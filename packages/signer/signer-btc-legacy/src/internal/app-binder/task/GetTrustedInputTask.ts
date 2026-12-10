@@ -6,36 +6,28 @@ import {
   InvalidStatusWordError,
   isSuccessCommandResult,
 } from "@ledgerhq/device-management-kit";
-import { inject, injectable } from "inversify";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
-import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { LegacyGetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { GetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
 
 export type GetTrustedInputTaskArgs = {
   readonly transaction: LegacyTransaction;
   readonly indexLookup: number;
 };
 
-export type GetTrustedInputTaskResult<ErrorCodes extends string> = DmkResult<
+export type GetTrustedInputTaskResult = DmkResult<
   Uint8Array,
-  CommandErrorResult<ErrorCodes>["error"]
+  CommandErrorResult<BtcLegacyErrorCodes>["error"]
 >;
 
 /**
  * Streams a previous transaction to the app, which answers the trusted input
  * of one of its outputs after the last chunk.
  */
-@injectable()
-export class GetTrustedInputTask<ErrorCodes extends string> {
-  constructor(
-    @inject(btcLegacyTypes.Profile)
-    private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.TrustedInputSerializer)
-    private readonly serializer: TrustedInputSerializer,
-  ) {}
+export class GetTrustedInputTask {
+  constructor(private readonly serializer: TrustedInputSerializer) {}
 
   // Checks the previous transaction without the device.
   validate(transaction: LegacyTransaction): InvalidStatusWordError | undefined {
@@ -46,7 +38,7 @@ export class GetTrustedInputTask<ErrorCodes extends string> {
   async run(
     api: InternalApi,
     { transaction, indexLookup }: GetTrustedInputTaskArgs,
-  ): Promise<GetTrustedInputTaskResult<ErrorCodes>> {
+  ): Promise<GetTrustedInputTaskResult> {
     const chunks = this.serialize(transaction);
     if (chunks instanceof InvalidStatusWordError) {
       return DmkResultFactory({ error: chunks });
@@ -55,10 +47,10 @@ export class GetTrustedInputTask<ErrorCodes extends string> {
     let trustedInput: Uint8Array = new Uint8Array();
     for (const [index, data] of chunks.entries()) {
       const result = await api.sendCommand(
-        new LegacyGetTrustedInputCommand(
-          { data, indexLookup: index === 0 ? indexLookup : undefined },
-          this.profile.errors,
-        ),
+        new GetTrustedInputCommand({
+          data,
+          indexLookup: index === 0 ? indexLookup : undefined,
+        }),
       );
       if (!isSuccessCommandResult(result)) {
         return DmkResultFactory({ error: result.error });

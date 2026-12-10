@@ -6,7 +6,7 @@ describe("GetExtendedPublicKeyUseCase", () => {
   const getExtendedPublicKey = vi.fn();
   const appBinder = {
     getExtendedPublicKey,
-  } as unknown as BtcLegacyAppBinder<string>;
+  } as unknown as BtcLegacyAppBinder;
 
   beforeEach(() => {
     getExtendedPublicKey.mockReset();

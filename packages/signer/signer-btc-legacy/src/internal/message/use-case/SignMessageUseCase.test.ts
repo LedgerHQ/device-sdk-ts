@@ -4,7 +4,7 @@ import { SignMessageUseCase } from "./SignMessageUseCase";
 
 describe("SignMessageUseCase", () => {
   const signMessage = vi.fn();
-  const appBinder = { signMessage } as unknown as BtcLegacyAppBinder<string>;
+  const appBinder = { signMessage } as unknown as BtcLegacyAppBinder;
 
   beforeEach(() => {
     signMessage.mockReset();

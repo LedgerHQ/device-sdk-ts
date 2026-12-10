@@ -6,7 +6,7 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
 import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 import {
@@ -63,17 +63,11 @@ describe("GetExtendedPublicKeyTask", () => {
     });
     expect(sendCommand).toHaveBeenNthCalledWith(
       1,
-      new LegacyGetAddressCommand(
-        { derivationPath: "84'/2'" },
-        LITECOIN_PROFILE.errors,
-      ),
+      new GetAddressCommand({ derivationPath: "84'/2'" }),
     );
     expect(sendCommand).toHaveBeenNthCalledWith(
       2,
-      new LegacyGetAddressCommand(
-        { derivationPath: "84'/2'/0'" },
-        LITECOIN_PROFILE.errors,
-      ),
+      new GetAddressCommand({ derivationPath: "84'/2'/0'" }),
     );
   });
 

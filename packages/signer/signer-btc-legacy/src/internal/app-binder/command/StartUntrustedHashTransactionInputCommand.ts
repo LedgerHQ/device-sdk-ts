@@ -10,7 +10,7 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
@@ -18,6 +18,10 @@ import {
   TRANSACTION_TYPE,
   type TransactionType,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const START_UNTRUSTED_HASH_TRANSACTION_INPUT_INS = 0x44;
 
@@ -31,30 +35,25 @@ export type StartUntrustedHashTransactionInputCommandArgs = {
 
 export type StartUntrustedHashTransactionInputCommandResponse = ApduResponse;
 
-export class LegacyStartUntrustedHashTransactionInputCommand<
-  ErrorCodes extends string,
-> implements
+export class StartUntrustedHashTransactionInputCommand
+  implements
     Command<
       StartUntrustedHashTransactionInputCommandResponse,
       StartUntrustedHashTransactionInputCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "StartUntrustedHashTransactionInput";
 
   private readonly args: StartUntrustedHashTransactionInputCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     StartUntrustedHashTransactionInputCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: StartUntrustedHashTransactionInputCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: StartUntrustedHashTransactionInputCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -76,7 +75,7 @@ export class LegacyStartUntrustedHashTransactionInputCommand<
     apduResponse: ApduResponse,
   ): CommandResult<
     StartUntrustedHashTransactionInputCommandResponse,
-    ErrorCodes
+    BtcLegacyErrorCodes
   > {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),

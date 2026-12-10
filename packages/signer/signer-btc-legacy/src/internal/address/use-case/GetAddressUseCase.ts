@@ -3,15 +3,15 @@ import { inject, injectable } from "inversify";
 import { type GetAddressDAReturnType } from "@api/app-binder/GetAddressDeviceActionTypes";
 import { type AddressOptions } from "@api/model/AddressOptions";
 import { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 
 @injectable()
-export class GetAddressUseCase<ErrorCodes extends string> {
-  private readonly _appBinder: BtcLegacyAppBinder<ErrorCodes>;
+export class GetAddressUseCase {
+  private readonly _appBinder: BtcLegacyAppBinder;
 
   constructor(
-    @inject(btcLegacyTypes.AppBinder)
-    appBinder: BtcLegacyAppBinder<ErrorCodes>,
+    @inject(appBinderTypes.AppBinding)
+    appBinder: BtcLegacyAppBinder,
   ) {
     this._appBinder = appBinder;
   }
@@ -19,7 +19,7 @@ export class GetAddressUseCase<ErrorCodes extends string> {
   execute(
     derivationPath: string,
     options?: AddressOptions,
-  ): GetAddressDAReturnType<ErrorCodes> {
+  ): GetAddressDAReturnType {
     return this._appBinder.getAddress({
       derivationPath,
       checkOnDevice: options?.checkOnDevice ?? false,

@@ -1,7 +1,4 @@
-import {
-  type BtcLegacyErrorCodes,
-  type LegacyCoinProfile,
-} from "@ledgerhq/device-signer-kit-bitcoin-legacy";
+import { type LegacyCoinProfile } from "@ledgerhq/device-signer-kit-bitcoin-legacy";
 import { Container } from "inversify";
 
 import { type LoggerConfig } from "@root/src/domain/models/config/LoggerConfig";
@@ -18,7 +15,7 @@ import { sharedInfrastructureModuleFactory } from "./modules/sharedInfrastructur
 type MakeBtcLegacyContainerArgs = {
   config: ClearSigningTesterConfig;
   logger: LoggerConfig;
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>;
+  profile: LegacyCoinProfile;
 };
 
 export const makeBtcLegacyContainer = ({

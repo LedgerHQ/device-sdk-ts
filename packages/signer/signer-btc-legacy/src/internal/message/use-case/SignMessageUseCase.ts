@@ -3,15 +3,15 @@ import { inject, injectable } from "inversify";
 import { type SignMessageDAReturnType } from "@api/app-binder/SignMessageDeviceActionTypes";
 import { type MessageOptions } from "@api/model/MessageOptions";
 import { BtcLegacyAppBinder } from "@internal/app-binder/BtcLegacyAppBinder";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 
 @injectable()
-export class SignMessageUseCase<ErrorCodes extends string> {
-  private readonly _appBinder: BtcLegacyAppBinder<ErrorCodes>;
+export class SignMessageUseCase {
+  private readonly _appBinder: BtcLegacyAppBinder;
 
   constructor(
-    @inject(btcLegacyTypes.AppBinder)
-    appBinder: BtcLegacyAppBinder<ErrorCodes>,
+    @inject(appBinderTypes.AppBinding)
+    appBinder: BtcLegacyAppBinder,
   ) {
     this._appBinder = appBinder;
   }
@@ -20,7 +20,7 @@ export class SignMessageUseCase<ErrorCodes extends string> {
     derivationPath: string,
     message: string | Uint8Array,
     options?: MessageOptions,
-  ): SignMessageDAReturnType<ErrorCodes> {
+  ): SignMessageDAReturnType {
     return this._appBinder.signMessage({
       derivationPath,
       message,

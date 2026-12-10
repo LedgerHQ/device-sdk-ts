@@ -1,8 +1,5 @@
 import { UserInteractionRequired } from "@ledgerhq/device-management-kit";
-import {
-  type BtcLegacyErrorCodes,
-  type LegacyCoinProfile,
-} from "@ledgerhq/device-signer-kit-bitcoin-legacy";
+import { type LegacyCoinProfile } from "@ledgerhq/device-signer-kit-bitcoin-legacy";
 import { ContainerModule } from "inversify";
 
 import { type ClearSigningTesterConfig } from "@root/src/di/modules/configModuleFactory";
@@ -21,12 +18,10 @@ import { BtcLegacySigningService } from "@root/src/infrastructure/services/BtcLe
  */
 export const btcLegacyInfrastructureModuleFactory = (
   config: ClearSigningTesterConfig,
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>,
+  profile: LegacyCoinProfile,
 ) =>
   new ContainerModule(({ bind }) => {
-    bind<LegacyCoinProfile<BtcLegacyErrorCodes>>(
-      TYPES.BtcLegacyProfile,
-    ).toConstantValue(profile);
+    bind<LegacyCoinProfile>(TYPES.BtcLegacyProfile).toConstantValue(profile);
 
     // Repositories
     bind<DataFileRepository<TransactionInput>>(TYPES.TransactionFileRepository)

@@ -6,8 +6,7 @@ import {
 } from "@ledgerhq/device-management-kit";
 
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
-import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import { LegacyGetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { GetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
 import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
 
@@ -37,10 +36,10 @@ describe("GetTrustedInputTask", () => {
       .mockResolvedValueOnce(success(new Uint8Array()))
       .mockResolvedValueOnce(success(Uint8Array.of(0x32, 0x00)));
 
-    const result = await new GetTrustedInputTask(
-      LITECOIN_PROFILE,
-      serializer,
-    ).run(api, { transaction, indexLookup: 1 });
+    const result = await new GetTrustedInputTask(serializer).run(api, {
+      transaction,
+      indexLookup: 1,
+    });
 
     expect(result).toStrictEqual({
       status: "SUCCESS",
@@ -49,17 +48,11 @@ describe("GetTrustedInputTask", () => {
     expect(serialize).toHaveBeenCalledWith(transaction);
     expect(sendCommand).toHaveBeenNthCalledWith(
       1,
-      new LegacyGetTrustedInputCommand(
-        { data: chunks[0]!, indexLookup: 1 },
-        LITECOIN_PROFILE.errors,
-      ),
+      new GetTrustedInputCommand({ data: chunks[0]!, indexLookup: 1 }),
     );
     expect(sendCommand).toHaveBeenNthCalledWith(
       2,
-      new LegacyGetTrustedInputCommand(
-        { data: chunks[1]!, indexLookup: undefined },
-        LITECOIN_PROFILE.errors,
-      ),
+      new GetTrustedInputCommand({ data: chunks[1]!, indexLookup: undefined }),
     );
   });
 
@@ -71,10 +64,10 @@ describe("GetTrustedInputTask", () => {
     });
     sendCommand.mockResolvedValueOnce(CommandResultFactory({ error }));
 
-    const result = await new GetTrustedInputTask(
-      LITECOIN_PROFILE,
-      serializer,
-    ).run(api, { transaction, indexLookup: 0 });
+    const result = await new GetTrustedInputTask(serializer).run(api, {
+      transaction,
+      indexLookup: 0,
+    });
 
     expect(result).toStrictEqual({ status: "ERROR", error });
     expect(sendCommand).toHaveBeenCalledTimes(1);
@@ -85,10 +78,10 @@ describe("GetTrustedInputTask", () => {
       throw new Error("Missing field");
     });
 
-    const result = await new GetTrustedInputTask(
-      LITECOIN_PROFILE,
-      serializer,
-    ).run(api, { transaction, indexLookup: 0 });
+    const result = await new GetTrustedInputTask(serializer).run(api, {
+      transaction,
+      indexLookup: 0,
+    });
 
     expect(result).toStrictEqual({
       status: "ERROR",

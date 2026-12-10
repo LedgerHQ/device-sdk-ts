@@ -13,12 +13,16 @@ import {
 } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const HASH_INPUT_FINALIZE_FULL_INS = 0x4a;
 
@@ -28,29 +32,25 @@ export type ProvideOutputFullChangePathCommandArgs = {
 
 export type ProvideOutputFullChangePathCommandResponse = ApduResponse;
 
-export class LegacyProvideOutputFullChangePathCommand<ErrorCodes extends string>
+export class ProvideOutputFullChangePathCommand
   implements
     Command<
       ProvideOutputFullChangePathCommandResponse,
       ProvideOutputFullChangePathCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "ProvideOutputFullChangePath";
 
   private readonly args: ProvideOutputFullChangePathCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     ProvideOutputFullChangePathCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: ProvideOutputFullChangePathCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: ProvideOutputFullChangePathCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -74,7 +74,10 @@ export class LegacyProvideOutputFullChangePathCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<ProvideOutputFullChangePathCommandResponse, ErrorCodes> {
+  ): CommandResult<
+    ProvideOutputFullChangePathCommandResponse,
+    BtcLegacyErrorCodes
+  > {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefault(CommandResultFactory({ data: apduResponse }));

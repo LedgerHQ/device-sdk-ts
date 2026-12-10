@@ -13,7 +13,7 @@ import { lastValueFrom } from "rxjs";
 import { DOGECOIN_PROFILE } from "@api/profiles/dogecoinProfile";
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
 import { SignerBtcLegacyBuilder } from "@api/SignerBtcLegacyBuilder";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
 import { REFERENCE_TRANSACTIONS } from "@internal/app-binder/task/__fixtures__/referenceTransactions";
 
 describe("DefaultSignerBtcLegacy", () => {
@@ -47,10 +47,7 @@ describe("DefaultSignerBtcLegacy", () => {
       sessionId,
       deviceAction: new SendCommandInAppDeviceAction({
         input: {
-          command: new LegacyGetAddressCommand(
-            binderArgs,
-            LITECOIN_PROFILE.errors,
-          ),
+          command: new GetAddressCommand(binderArgs),
           appName: "Litecoin",
           requiredUserInteraction: UserInteractionRequired.VerifyAddress,
           skipOpenApp: false,
