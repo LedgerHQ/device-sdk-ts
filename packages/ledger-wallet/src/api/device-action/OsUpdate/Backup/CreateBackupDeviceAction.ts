@@ -10,6 +10,7 @@ import {
 import { Left, Right } from "purify-ts";
 import { assign, fromPromise, setup } from "xstate";
 
+import { isAppStorageSupported } from "@api/command/OsUpdate/Backup/BackupAppStorageCommand";
 import { isCustomLockScreenSupported } from "@api/customLockScreenUtils/screenSpecs";
 import { backupAppsStorage } from "@api/device-action/OsUpdate/Backup/Substeps/BackupAppsStorage";
 import { downloadCustomLockScreenDevice } from "@api/device-action/OsUpdate/Backup/Substeps/DownloadCustomLockScreen";
@@ -83,11 +84,22 @@ export class CreateBackupDeviceAction extends XStateDeviceAction<
           isDashboardName(context._internalState.currentApp),
         isDeviceOnboarded: ({ context }) =>
           context._internalState.isDeviceOnboarded,
+        isAppStorageFeatureSupported: () =>
+          isAppStorageSupported(internalAPI.getDeviceModel().id),
         isCustomLockScreenFeatureSupported: () =>
           isCustomLockScreenSupported(internalAPI.getDeviceModel().id),
         hasError: ({ context }) => context._internalState.error !== null,
       },
       actions: {
+        assignBackupAppsWithoutStorage: assign({
+          _internalState: (_) => ({
+            ..._.context._internalState,
+            backupApps: _.context._internalState.installedApps.map((app) => ({
+              appName: app.name,
+              data: undefined,
+            })),
+          }),
+        }),
         assignErrorFromEvent: assign({
           _internalState: (_) => ({
             ..._.context._internalState,
@@ -375,7 +387,12 @@ export class CreateBackupDeviceAction extends XStateDeviceAction<
               target: "Error",
             },
             {
+              guard: "isAppStorageFeatureSupported",
               target: "BackupAppsStorage",
+            },
+            {
+              actions: "assignBackupAppsWithoutStorage",
+              target: "CheckIfDeviceSupportCustomLockScreenFeature",
             },
           ],
         },

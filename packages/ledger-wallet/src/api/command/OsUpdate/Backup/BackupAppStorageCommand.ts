@@ -10,10 +10,20 @@ import {
   CommandResultFactory,
   CommandUtils,
   DeviceExchangeError,
+  type DeviceModelId,
   GlobalCommandErrorHandler,
   InvalidStatusWordError,
   isCommandErrorCode,
 } from "@ledgerhq/device-management-kit";
+
+// TODO: app storage is temporarily bypassed for every device (empty list)
+// until the final list of compatible devices / OS versions is defined.
+export const APP_STORAGE_SUPPORTED_DEVICE_MODEL_IDS: Set<DeviceModelId> =
+  new Set();
+
+export function isAppStorageSupported(deviceModelId: DeviceModelId): boolean {
+  return APP_STORAGE_SUPPORTED_DEVICE_MODEL_IDS.has(deviceModelId);
+}
 
 export type BackupAppStorageCommandResponse = {
   chunkData: Uint8Array;
