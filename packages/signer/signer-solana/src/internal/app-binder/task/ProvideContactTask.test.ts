@@ -25,6 +25,11 @@ import { TOKEN_PROGRAM_ID } from "@internal/app-binder/services/utils/splToken";
 
 import { ProvideContactTask } from "./ProvideContactTask";
 
+const { getLoggerMock } = vi.hoisted(() => ({ getLoggerMock: vi.fn() }));
+vi.mock("@ledgerhq/device-management-kit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ledgerhq/device-management-kit")>()),
+  getLogger: getLoggerMock,
+}));
 vi.mock("@ledgerhq/device-contacts-kit", async (importOriginal) => ({
   ...(await importOriginal()),
   sendProvideContactPayload: vi.fn(),
@@ -79,11 +84,11 @@ describe("ProvideContactTask", () => {
     addressBook: ADDRESS_BOOK,
     messageBytes: MESSAGE_BYTES,
     match: { by: "recipient" },
-    logger,
   } as const;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getLoggerMock.mockReturnValue(logger);
     vi.mocked(extractTransferRecipient).mockResolvedValue(RECIPIENT);
     vi.mocked(buildExternalContactPayload).mockReturnValue(PAYLOAD);
     vi.mocked(sendProvideContactPayload).mockResolvedValue(
@@ -101,7 +106,6 @@ describe("ProvideContactTask", () => {
     });
     expect(sendProvideContactPayload).toHaveBeenCalledWith(api, {
       payload: PAYLOAD,
-      logger,
     } satisfies SendProvideContactPayloadArgs);
     expect(logger.warn).not.toHaveBeenCalled();
   });
@@ -180,7 +184,6 @@ describe("ProvideContactTask", () => {
       expect(buildExternalContactPayload).not.toHaveBeenCalled();
       expect(sendProvideContactPayload).toHaveBeenCalledWith(api, {
         payload: PAYLOAD,
-        logger,
       } satisfies SendProvideContactPayloadArgs);
     });
 

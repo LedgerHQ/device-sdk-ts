@@ -6,7 +6,6 @@ import {
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type Signature } from "@api/model/Signature";
@@ -39,7 +38,6 @@ export type SendEIP712V2TaskArgs = {
    * requires blind signing to be enabled in its settings.
    */
   contexts: ContextWithSubContexts[];
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type SendEIP712V2TaskResult = {
@@ -129,7 +127,7 @@ export class SendEIP712V2Task {
       return valuesResult;
     }
 
-    const { derivationPath, loggerFactory } = this.args;
+    const { derivationPath } = this.args;
     let contextErrorCount = 0;
     const contexts = this.args.contexts.map((context) => ({
       ...context,
@@ -147,7 +145,6 @@ export class SendEIP712V2Task {
       const contextsResult = await this.provideContextsTaskFactory(this.api, {
         contexts,
         derivationPath,
-        loggerFactory,
       }).run();
       if (contextsResult.isLeft()) {
         return contextsResult.extract();

@@ -1,12 +1,11 @@
 import {
   DeviceModelId,
+  getLogger,
   HexaString,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { NftDataSource } from "@/modules/ethereum/nft/data/NftDataSource";
 import { nftTypes } from "@/modules/ethereum/nft/di/nftTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
@@ -54,18 +53,15 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class NftContextLoader implements ContextLoader<NftContextInput> {
   private _dataSource: NftDataSource;
   private _certificateLoader: PkiCertificateLoader;
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "NftContextLoader");
 
   constructor(
     @inject(nftTypes.NftDataSource) dataSource: NftDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._dataSource = dataSource;
     this._certificateLoader = certificateLoader;
-    this.logger = loggerFactory("NftContextLoader");
   }
 
   canHandle(

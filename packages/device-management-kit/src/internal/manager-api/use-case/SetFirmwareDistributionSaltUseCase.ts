@@ -1,10 +1,9 @@
 import { inject, injectable } from "inversify";
 
 import { DeviceSessionStateType } from "@api/device-session/DeviceSessionState";
-import { LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { deviceSessionTypes } from "@internal/device-session/di/deviceSessionTypes";
 import type { DeviceSessionService } from "@internal/device-session/service/DeviceSessionService";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 import { type ManagerApiDataSource } from "@internal/manager-api/data/ManagerApiDataSource";
 import { managerApiTypes } from "@internal/manager-api/di/managerApiTypes";
 
@@ -15,18 +14,14 @@ import { managerApiTypes } from "@internal/manager-api/di/managerApiTypes";
  */
 @injectable()
 export class SetFirmwareDistributionSaltUseCase {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SetFirmwareDistributionSaltUseCase");
 
   constructor(
     @inject(deviceSessionTypes.DeviceSessionService)
     private readonly sessionService: DeviceSessionService,
     @inject(managerApiTypes.ManagerApiDataSource)
     private readonly managerApiDataSource: ManagerApiDataSource,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this._logger = loggerFactory("SetFirmwareDistributionSaltUseCase");
-  }
+  ) {}
 
   execute(salt: string) {
     if (salt.trim() === "") {

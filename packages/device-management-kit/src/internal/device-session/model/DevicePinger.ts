@@ -1,17 +1,14 @@
 import { type Subscription } from "rxjs";
 
 import { DeviceModelId } from "@api/device/DeviceModel";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import {
   GetAppAndVersionCommand,
   type GetAppAndVersionResponse,
   GetOsVersionCommand,
   type TransportConnectedDevice,
 } from "@api/index";
-import {
-  type Command,
-  type CommandResult,
-  type LoggerPublisherService,
-} from "@api/types";
+import { type Command, type CommandResult } from "@api/types";
 import { PINGER_TIMEOUT } from "@internal/device-session/data/ApduResponseConst";
 import { DEVICE_SESSION_REFRESHER_POLLING_INTERVAL } from "@internal/device-session/data/DeviceSessionRefresherConst";
 import {
@@ -28,16 +25,14 @@ type SendCommandFunction = <Response, Args, ErrorStatusCodes>(
 export class DevicePinger {
   private readonly _sendCommandFunction: SendCommandFunction;
   private _subscription: Subscription;
-  private _logger: LoggerPublisherService;
+  private _logger = getLogger("device-pinger");
 
   constructor(
-    loggerModuleFactory: (tag: string) => LoggerPublisherService,
     private connectedDevice: TransportConnectedDevice,
     private _sessionEventDispatcher: DeviceSessionEventDispatcher,
     sendCommandFunction: SendCommandFunction,
   ) {
     this._sendCommandFunction = sendCommandFunction;
-    this._logger = loggerModuleFactory("device-pinger");
     this._subscription = this._sessionEventDispatcher
       .listen()
       .subscribe(async (event) => await this.mapEventAction(event));

@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -18,16 +15,11 @@ import { getEmulatorBaseUrl } from "@root/src/domain/utils/getEmulatorBaseUrl";
 @injectable()
 export class SpeculosScreenReader implements ScreenReader {
   private readonly config: SpeculinhoConfig;
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("screen-reader");
   private readonly http: DmkNetworkClient;
 
-  constructor(
-    @inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
+  constructor(@inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig) {
     this.config = config;
-    this.logger = loggerFactory("screen-reader");
     this.http = new DmkNetworkClient();
   }
 

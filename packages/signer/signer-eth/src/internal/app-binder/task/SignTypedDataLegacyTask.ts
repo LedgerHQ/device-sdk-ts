@@ -1,8 +1,8 @@
 import type {
   CommandResult,
   InternalApi,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import type { TypedDataField } from "ethers";
 import { TypedDataEncoder } from "ethers";
 import { Just } from "purify-ts";
@@ -13,16 +13,13 @@ import { SignEIP712Command } from "@internal/app-binder/command/SignEIP712Comman
 import type { EthErrorCodes } from "@internal/app-binder/command/utils/ethAppErrors";
 
 export class SignTypedDataLegacyTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerEth", "SignTypedDataLegacyTask");
 
   constructor(
     private readonly api: InternalApi,
     private readonly data: TypedData,
     private readonly derivationPath: string,
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this._logger = loggerFactory("SignTypedDataLegacyTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<Signature, EthErrorCodes>> {
     this._logger.debug("[run] Starting SignTypedDataLegacyTask", {

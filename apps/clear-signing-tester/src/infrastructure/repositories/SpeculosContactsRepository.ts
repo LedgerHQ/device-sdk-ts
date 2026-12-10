@@ -2,10 +2,7 @@ import {
   type ContactsManager,
   type RegisterExternalAddressDAReturnType,
 } from "@ledgerhq/device-contacts-kit";
-import {
-  DeviceActionStatus,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DeviceActionStatus, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -43,7 +40,7 @@ const SAVED_MARKER = "saved to your contacts";
  */
 @injectable()
 export class SpeculosContactsRepository implements ContactsRepository {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("contacts-repository");
 
   private contactsManager: ContactsManager | null = null;
 
@@ -58,11 +55,7 @@ export class SpeculosContactsRepository implements ContactsRepository {
     private readonly screenshotSaver: ScreenshotSaver,
     @inject(TYPES.ContactsChain)
     private readonly chain: ContactsChain,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("contacts-repository");
-  }
+  ) {}
 
   /** Hand over the manager that drives REGISTER IDENTITY for this session. */
   setContactsManager(contactsManager: ContactsManager): void {

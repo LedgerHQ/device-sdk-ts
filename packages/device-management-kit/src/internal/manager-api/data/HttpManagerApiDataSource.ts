@@ -2,10 +2,9 @@ import { inject, injectable } from "inversify";
 import { EitherAsync, Just, Maybe, Nothing } from "purify-ts";
 
 import { type DmkConfig } from "@api/DmkConfig";
-import { LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { DmkNetworkClient } from "@api/network/DmkNetworkClient";
 import { DmkNetworkClientError } from "@api/network/DmkNetworkClientError";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 import { managerApiTypes } from "@internal/manager-api/di/managerApiTypes";
 import {
   type Application,
@@ -59,18 +58,15 @@ export class HttpManagerApiDataSource implements ManagerApiDataSource {
   private _firmwareDistributionSalt: string =
     DEFAULT_FIRMWARE_DISTRIBUTION_SALT;
 
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("HttpManagerApiDataSource");
 
   constructor(
     @inject(managerApiTypes.DmkConfig)
     { managerApiUrl, provider, firmwareDistributionSalt }: DmkConfig,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this.http = new DmkNetworkClient({ baseUrl: managerApiUrl });
     this._provider = provider;
     this._firmwareDistributionSalt = firmwareDistributionSalt;
-    this._logger = loggerFactory("HttpManagerApiDataSource");
   }
 
   setProvider(provider: number): void {

@@ -1,11 +1,7 @@
 import type { HexaString } from "@ledgerhq/device-management-kit";
-import {
-  bufferToHexaString,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { bufferToHexaString, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type {
   TypedDataCalldataIndex,
   TypedDataCalldataInfo,
@@ -45,7 +41,7 @@ type ResolvedProxy = {
 
 @injectable()
 export class DefaultTypedDataContextLoader implements TypedDataContextLoader {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "DefaultTypedDataContextLoader");
 
   constructor(
     @inject(typedDataTypes.TypedDataDataSource)
@@ -56,11 +52,7 @@ export class DefaultTypedDataContextLoader implements TypedDataContextLoader {
     private proxyDataSource: ProxyDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("DefaultTypedDataContextLoader");
-  }
+  ) {}
 
   async load(typedData: TypedDataContext): Promise<TypedDataClearSignContext> {
     // Get the typed data filters from the data source

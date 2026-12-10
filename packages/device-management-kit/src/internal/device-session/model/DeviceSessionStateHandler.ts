@@ -1,6 +1,7 @@
 import { type BehaviorSubject, type Subscription } from "rxjs";
 
 import { type DeviceSessionState } from "@api/device-session/DeviceSessionState";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import {
   DeviceSessionStateType,
   DeviceStatus,
@@ -8,7 +9,7 @@ import {
   isSuccessCommandResult,
   type TransportConnectedDevice,
 } from "@api/index";
-import { type CommandResult, type LoggerPublisherService } from "@api/types";
+import { type CommandResult } from "@api/types";
 import {
   type DeviceSessionEventDispatcher,
   type NewEvent,
@@ -28,14 +29,13 @@ type NewDeviceStatus = {
 
 export class DeviceSessionStateHandler {
   private _subscription: Subscription;
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("device-session-state-handler");
   // BUSY is used as the default status when an intent fails, since it is not yet clear
   // whether the device is disconnected or simply unresponsive. The actual disconnection
   // status will be determined and notified asynchronously by the transport layer.
   private _pendingDeviceStatus: DeviceStatus = DeviceStatus.BUSY;
 
   constructor(
-    loggerModuleFactory: (tag: string) => LoggerPublisherService,
     private _sessionEventDispatcher: DeviceSessionEventDispatcher,
     private _connectedDevice: TransportConnectedDevice,
     private _deviceState: BehaviorSubject<DeviceSessionState>,
@@ -44,7 +44,6 @@ export class DeviceSessionStateHandler {
     this._subscription = this._sessionEventDispatcher
       .listen()
       .subscribe((event) => this.mapEventAction(event));
-    this._logger = loggerModuleFactory("device-session-state-handler");
   }
 
   private _updateDeviceState(

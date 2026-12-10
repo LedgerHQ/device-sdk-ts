@@ -1,13 +1,12 @@
 import {
   DeviceModelId,
+  getLogger,
   HexaString,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { MaybeAsync } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { CalldataDescriptorDataSource } from "@/modules/ethereum/calldata/data/CalldataDescriptorDataSource";
 import { calldataTypes } from "@/modules/ethereum/calldata/di/calldataTypes";
 import type { ProxyDataSource } from "@/modules/ethereum/proxy/data/ProxyDataSource";
@@ -46,7 +45,7 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class CalldataContextLoader
   implements ContextLoader<CalldataContextInput>
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "CalldataContextLoader");
 
   constructor(
     @inject(calldataTypes.DappCalldataDescriptorDataSource)
@@ -55,11 +54,7 @@ export class CalldataContextLoader
     private tokenDataSource: CalldataDescriptorDataSource,
     @inject(proxyTypes.ProxyDataSource)
     private proxyDataSource: ProxyDataSource,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("CalldataContextLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

@@ -7,10 +7,10 @@ import {
 import {
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type TransactionResolutionContext } from "@api/model/TransactionResolutionContext";
@@ -22,17 +22,17 @@ export type BuildBasicClearSignContextTaskArgs = {
   readonly contextModule: ContextModule;
   readonly options: TransactionResolutionContext;
   readonly transactionBytes: Uint8Array;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class BuildBasicClearSignContextTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerSolana",
+    "BuildBasicClearSignContextTask",
+  );
   constructor(
     private readonly api: InternalApi,
     private readonly args: BuildBasicClearSignContextTaskArgs,
-  ) {
-    this._logger = args.loggerFactory("BuildBasicClearSignContextTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<SolanaTransactionContextResultSuccess>> {
     this._logger.debug("[run] Starting BuildBasicClearSignContextTask");

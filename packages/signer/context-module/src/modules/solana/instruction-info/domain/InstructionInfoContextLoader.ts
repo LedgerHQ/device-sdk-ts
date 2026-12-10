@@ -1,11 +1,7 @@
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { array, Codec, optional, string } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import { pkiTypes } from "@/modules/multichain/pki/di/pkiTypes";
 import { type PkiCertificateLoader } from "@/modules/multichain/pki/domain/PkiCertificateLoader";
 import { KeyId } from "@/modules/multichain/pki/model/KeyId";
@@ -62,18 +58,17 @@ const solanaInstructionInfoInputCodec = Codec.interface({
 export class InstructionInfoContextLoader
   implements ContextLoader<SolanaInstructionInfoContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "InstructionInfoContextLoader",
+  );
 
   constructor(
     @inject(instructionInfoTypes.InstructionInfoDataSource)
     private readonly dataSource: InstructionInfoDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("InstructionInfoContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

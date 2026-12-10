@@ -1,4 +1,4 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -10,18 +10,14 @@ import { type TestResult } from "@root/src/domain/types/TestStatus";
 /** Verify one Safe address on the device and report what its review showed. */
 @injectable()
 export class TestSafeAddressUseCase {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("test-safe-address");
 
   constructor(
     @inject(TYPES.SafeAddressRepository)
     private readonly safeAddressRepository: SafeAddressRepository,
     @inject(TYPES.ScreenAnalyzerService)
     private readonly screenAnalyzer: ScreenAnalyzerService,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("test-safe-address");
-  }
+  ) {}
 
   async execute(input: SafeAddressInput): Promise<TestResult> {
     this.logger.info(`Verifying Safe address: ${input.description}`);

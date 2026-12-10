@@ -1,11 +1,7 @@
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { array, Codec, string } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import {
   type SolanaGatedDescriptor,
   type SolanaGatedDescriptorDataSource,
@@ -63,18 +59,17 @@ const solanaGatedSigningInputCodec = Codec.interface({
 export class SolanaGatedSigningContextLoader
   implements ContextLoader<SolanaGatedSigningContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "SolanaGatedSigningContextLoader",
+  );
 
   constructor(
     @inject(gatedSigningTypes.SolanaGatedDescriptorDataSource)
     private readonly dataSource: SolanaGatedDescriptorDataSource,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("SolanaGatedSigningContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

@@ -47,11 +47,7 @@ export const SignerXrpProvider: React.FC<PropsWithChildren> = ({
       return;
     }
 
-    const contextModule = new ContextModuleBuilder({
-      originToken,
-      loggerFactory: (tag: string) =>
-        dmk.getLoggerFactory()(["ContextModule", tag]),
-    })
+    const contextModule = new ContextModuleBuilder({ originToken })
       .setCalConfig(calConfig)
       .setChain(ContextModuleChainID.Xrp)
       .build();

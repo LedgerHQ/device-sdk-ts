@@ -1,17 +1,9 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 import { describe, expect, it, vi } from "vitest";
 
 import { type ScreenReader } from "@root/src/domain/adapters/ScreenReader";
 import { type ScreenEvent } from "@root/src/domain/models/ScreenContent";
 
 import { DefaultScreenAnalyzer } from "./DefaultScreenAnalyzer";
-
-const logger = {
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-} as unknown as LoggerPublisherService;
 
 const event = (text: string): ScreenEvent => ({
   text,
@@ -29,7 +21,7 @@ function analyzerShowing(...screens: string[][]): DefaultScreenAnalyzer {
     readRawScreenEvents.mockResolvedValueOnce(screen.map(event));
   }
   const reader: ScreenReader = { readRawScreenEvents };
-  return new DefaultScreenAnalyzer(reader, () => logger);
+  return new DefaultScreenAnalyzer(reader);
 }
 
 // Screens as the Solana app draws them on Stax, from its own test snapshots.
@@ -110,10 +102,7 @@ describe("DefaultScreenAnalyzer", () => {
       };
 
       await expect(
-        new DefaultScreenAnalyzer(
-          reader,
-          () => logger,
-        ).isTransactionCheckOptInShown(),
+        new DefaultScreenAnalyzer(reader).isTransactionCheckOptInShown(),
       ).resolves.toBe(true);
     });
 

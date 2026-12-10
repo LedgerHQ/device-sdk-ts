@@ -7,9 +7,9 @@ import {
 } from "@ledgerhq/context-module";
 import {
   type DmkError,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
   UnknownDAError,
   UnknownDeviceExchangeError,
 } from "@ledgerhq/device-management-kit";
@@ -24,7 +24,6 @@ export type ProvideGatedSigningTaskArgs = {
   /** Message bytes, as streamed to the device for signing. */
   readonly transactionBytes: Uint8Array;
   readonly contextModule: ContextModule;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
   /**
    * A descriptor an earlier run already sent. It is sent again as is, with no
    * new CAL lookup (the re-send after a failed generic clear-sign attempt).
@@ -50,14 +49,15 @@ export type ProvideGatedSigningTaskResult = Either<
  * account keys, as on the device.
  */
 export class ProvideGatedSigningTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "SignerSolana",
+    "ProvideGatedSigningTask",
+  );
 
   constructor(
     private readonly api: InternalApi,
     private readonly args: ProvideGatedSigningTaskArgs,
-  ) {
-    this.logger = args.loggerFactory("ProvideGatedSigningTask");
-  }
+  ) {}
 
   async run(): Promise<ProvideGatedSigningTaskResult> {
     const found = this.args.context

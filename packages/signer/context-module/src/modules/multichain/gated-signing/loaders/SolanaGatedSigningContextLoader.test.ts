@@ -28,13 +28,6 @@ describe("SolanaGatedSigningContextLoader", () => {
   const certificateLoader: PkiCertificateLoader = {
     loadCertificate: vi.fn(),
   };
-  const mockLoggerFactory = () => ({
-    debug: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    subscribers: [],
-  });
   const certificate: PkiCertificate = {
     keyUsageNumber: 13,
     payload: new Uint8Array([0x01, 0x02]),
@@ -43,7 +36,6 @@ describe("SolanaGatedSigningContextLoader", () => {
   const loader = new SolanaGatedSigningContextLoader(
     dataSource,
     certificateLoader,
-    mockLoggerFactory,
   );
 
   const input: SolanaGatedSigningContextInput = {

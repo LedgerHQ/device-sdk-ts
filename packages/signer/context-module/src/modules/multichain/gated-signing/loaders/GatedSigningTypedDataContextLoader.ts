@@ -1,11 +1,10 @@
 import {
   DeviceModelId,
+  getLogger,
   type HexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { TypedDataSchema } from "@/modules/ethereum/model/TypedDataContext";
 import type { ProxyDataSource } from "@/modules/ethereum/proxy/data/ProxyDataSource";
 import { proxyTypes } from "@/modules/ethereum/proxy/di/proxyTypes";
@@ -73,7 +72,10 @@ function hasTypedDataShape(
 export class GatedSigningTypedDataContextLoader
   implements ContextLoader<GatedSigningTypedDataContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "GatedSigningTypedDataContextLoader",
+  );
 
   constructor(
     @inject(gatedSigningTypes.GatedDescriptorDataSource)
@@ -82,11 +84,7 @@ export class GatedSigningTypedDataContextLoader
     private readonly _certificateLoader: PkiCertificateLoader,
     @inject(proxyTypes.ProxyDataSource)
     private readonly _proxyDataSource: ProxyDataSource,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("GatedSigningTypedDataContextLoader");
-  }
+  ) {}
 
   canHandle(
     input: unknown,

@@ -1,7 +1,4 @@
-import {
-  hexaStringToBuffer,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { getLogger, hexaStringToBuffer } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import {
   array,
@@ -13,7 +10,6 @@ import {
   string,
 } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import {
   type InstructionInfoDataSource,
   type InstructionInfoResult,
@@ -68,16 +64,15 @@ type RuleBuilder = Record<MatcherRole, Map<string, Uint8Array[]>>;
 export class SolanaBasicFlowRuleContextLoader
   implements ContextLoader<SolanaBasicFlowRuleContextInput>
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "SolanaBasicFlowRuleContextLoader",
+  );
 
   constructor(
     @inject(instructionInfoTypes.InstructionInfoDataSource)
     private readonly dataSource: InstructionInfoDataSource,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("SolanaBasicFlowRuleContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

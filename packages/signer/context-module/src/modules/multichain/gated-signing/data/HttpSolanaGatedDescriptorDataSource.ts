@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { Either, Left, Right } from "purify-ts";
 
@@ -34,18 +31,17 @@ const WHOLE_BYTES_HEX = /^(0x)?([0-9a-fA-F]{2})*$/;
 export class HttpSolanaGatedDescriptorDataSource
   implements SolanaGatedDescriptorDataSource
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "ContextModule",
+    "HttpSolanaGatedDescriptorDataSource",
+  );
 
   constructor(
     @inject(configTypes.Config)
     private readonly config: ContextModuleServiceConfig,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(networkTypes.NetworkClient)
     private readonly http: DmkNetworkClient,
-  ) {
-    this.logger = loggerFactory("HttpSolanaGatedDescriptorDataSource");
-  }
+  ) {}
 
   async getGatedDescriptors({
     programId,

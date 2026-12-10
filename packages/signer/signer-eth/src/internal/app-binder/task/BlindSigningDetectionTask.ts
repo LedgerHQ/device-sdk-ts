@@ -6,10 +6,7 @@ import {
   mapDeviceModelId,
   SigningMethod,
 } from "@ledgerhq/context-module";
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { generateSignatureId } from "@ledgerhq/signer-utils";
 
 import { type ClearSigningType } from "@api/model/ClearSigningType";
@@ -44,7 +41,6 @@ export type BlindSigningDetectionInput =
 export type BlindSigningDetectionTaskArgs = {
   input: BlindSigningDetectionInput;
   contextModule: ContextModule;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type BlindSigningDetectionTaskResult = {
@@ -105,11 +101,12 @@ function buildSignReportParams(
 }
 
 export class BlindSigningDetectionTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerEth",
+    "BlindSigningDetectionTask",
+  );
 
-  constructor(private readonly _args: BlindSigningDetectionTaskArgs) {
-    this._logger = _args.loggerFactory("BlindSigningDetectionTask");
-  }
+  constructor(private readonly _args: BlindSigningDetectionTaskArgs) {}
 
   async run(): Promise<BlindSigningDetectionTaskResult> {
     const { input, contextModule } = this._args;

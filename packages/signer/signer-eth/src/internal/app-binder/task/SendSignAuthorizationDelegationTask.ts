@@ -2,10 +2,10 @@ import {
   ByteArrayBuilder,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 
@@ -28,18 +28,18 @@ type SendSignAuthorizationDelegationTaskArgs = {
   chainId: number;
   address: string;
   nonce: number;
-  logger: LoggerPublisherService;
 };
 
 export class SendSignAuthorizationDelegationTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerEth",
+    "SendSignAuthorizationDelegationTask",
+  );
 
   constructor(
     private api: InternalApi,
     private args: SendSignAuthorizationDelegationTaskArgs,
-  ) {
-    this._logger = args.logger;
-  }
+  ) {}
 
   async run(): Promise<CommandResult<Signature, EthErrorCodes>> {
     const { derivationPath, chainId, address, nonce } = this.args;

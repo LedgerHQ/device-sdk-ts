@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import * as fs from "fs";
 import { inject, injectable } from "inversify";
 import * as path from "path";
@@ -14,19 +11,14 @@ import { getEmulatorBaseUrl } from "@root/src/domain/utils/getEmulatorBaseUrl";
 @injectable()
 export class SpeculosScreenshotSaver implements ScreenshotSaver {
   private readonly config: SpeculinhoConfig;
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("screenshot-saver");
   private readonly screenshotPath: string | null;
   private readonly http: DmkNetworkClient;
   private counter = 0;
 
-  constructor(
-    @inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
+  constructor(@inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig) {
     this.config = config;
     this.screenshotPath = config.screenshotPath ?? null;
-    this.logger = loggerFactory("screenshot-saver");
     this.http = new DmkNetworkClient();
 
     if (config.screenshotPath && !fs.existsSync(config.screenshotPath)) {

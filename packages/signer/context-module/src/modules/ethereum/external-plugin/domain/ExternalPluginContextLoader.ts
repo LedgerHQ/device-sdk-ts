@@ -1,14 +1,13 @@
 import {
   DeviceModelId,
+  getLogger,
   HexaString,
   isHexaString,
-  LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { ethers, Interface } from "ethers";
 import { inject, injectable } from "inversify";
 import { Either, EitherAsync, Left, Right } from "purify-ts";
 
-import { configTypes } from "@/config/di/configTypes";
 import type { ExternalPluginDataSource } from "@/modules/ethereum/external-plugin/data/ExternalPluginDataSource";
 import { externalPluginTypes } from "@/modules/ethereum/external-plugin/di/externalPluginTypes";
 import type { TokenDataSource } from "@/modules/ethereum/token/data/TokenDataSource";
@@ -53,7 +52,7 @@ export class ExternalPluginContextLoader
     string,
     ContextLoader<ExternalPluginTokensInput>
   >;
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "ExternalPluginContextLoader");
 
   constructor(
     @inject(externalPluginTypes.ExternalPluginDataSource)
@@ -64,13 +63,10 @@ export class ExternalPluginContextLoader
     private _uniswapLoader: UniswapContextLoader,
     @inject(pkiTypes.PkiCertificateLoader)
     private _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._customPluginLoaders = {
       Uniswap: this._uniswapLoader,
     };
-    this.logger = loggerFactory("ExternalPluginContextLoader");
   }
 
   canHandle(

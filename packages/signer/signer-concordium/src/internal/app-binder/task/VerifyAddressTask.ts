@@ -9,12 +9,12 @@ import {
   bufferToHexaString,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   hexaStringToBuffer,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
   LoadCertificateCommand,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type VerifyAddressErrorCodes } from "@api/app-binder/VerifyAddressDeviceActionTypes";
@@ -33,10 +33,11 @@ export type VerifyAddressTaskArgs = {
 };
 
 export class VerifyAddressTask {
+  private readonly logger = getLogger("SignerConcordium", "VerifyAddressTask");
+
   constructor(
     private readonly api: InternalApi,
     private readonly args: VerifyAddressTaskArgs,
-    private readonly logger: LoggerPublisherService,
   ) {}
 
   async run(): Promise<CommandResult<true, VerifyAddressErrorCodes>> {

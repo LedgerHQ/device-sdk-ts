@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { configTypes } from "@/config/di/configTypes";
@@ -34,7 +34,7 @@ const SUPPORTED_TYPES: ClearSignContextType[] = [
 export class TokenContextLoader
   implements ContextLoader<SolanaTransactionContext>
 {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "TokenContextLoader");
 
   constructor(
     @inject(tokenTypes.TokenDataSource)
@@ -45,11 +45,7 @@ export class TokenContextLoader
     private readonly config: ContextModuleServiceConfig,
     @inject(pkiTypes.PkiCertificateLoader)
     private readonly _certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("TokenContextLoader");
-  }
+  ) {}
 
   public canHandle(
     input: unknown,

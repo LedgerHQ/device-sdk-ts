@@ -6,9 +6,9 @@ import {
 } from "@ledgerhq/context-module";
 import {
   type CommandResult,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type GetAddressCommandResponse } from "@api/app-binder/GetAddressCommandTypes";
@@ -23,18 +23,15 @@ export type SendGetAddressTaskArgs = {
   readonly checkOnDevice: boolean;
   readonly returnChainCode: boolean;
   readonly chainId?: number;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class SendGetAddressTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerEth", "SendGetAddressTask");
 
   constructor(
     private readonly _api: InternalApi,
     private readonly _args: SendGetAddressTaskArgs,
-  ) {
-    this._logger = _args.loggerFactory("SendGetAddressTask");
-  }
+  ) {}
 
   async run(): Promise<
     CommandResult<GetAddressCommandResponse, EthErrorCodes>
@@ -73,7 +70,6 @@ export class SendGetAddressTask {
       for (const context of successContexts) {
         const result = await new ProvideContextTask(this._api, {
           context,
-          loggerFactory: this._args.loggerFactory,
         }).run();
 
         if (!isSuccessCommandResult(result)) {

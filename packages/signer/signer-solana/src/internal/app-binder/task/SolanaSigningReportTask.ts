@@ -5,10 +5,7 @@ import {
   SigningMethod,
   type SolSignReportParams,
 } from "@ledgerhq/context-module";
-import {
-  type DeviceModelId,
-  type LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { type DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { generateSignatureId } from "@ledgerhq/signer-utils";
 
 import {
@@ -27,15 +24,15 @@ export type SolanaSigningReportTaskArgs = {
   signerAppVersion: string;
   deviceModelId: DeviceModelId;
   deviceVersion: string | null;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class SolanaSigningReportTask {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger(
+    "SignerSolana",
+    "SolanaSigningReportTask",
+  );
 
-  constructor(private readonly args: SolanaSigningReportTaskArgs) {
-    this.logger = args.loggerFactory("SolanaSigningReportTask");
-  }
+  constructor(private readonly args: SolanaSigningReportTaskArgs) {}
 
   async run(): Promise<void> {
     try {

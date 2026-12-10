@@ -7,9 +7,9 @@ import { sendProvideContactPayload } from "@ledgerhq/device-contacts-kit";
 import {
   ByteArrayBuilder,
   type CommandErrorResult,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 import { type Either, Left, Right } from "purify-ts";
@@ -64,7 +64,6 @@ export type ProvideTransactionContextsTaskArgs = {
   /**
    * Logger factory for creating loggers with custom tags.
    */
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type ProvideTransactionContextsTaskResult = Either<
@@ -77,7 +76,10 @@ export type ProvideTransactionContextsTaskResult = Either<
  * It will send the subcontexts callbacks in order and finish with the context.
  */
 export class ProvideTransactionContextsTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerEth",
+    "ProvideTransactionContextsTask",
+  );
 
   constructor(
     private _api: InternalApi,
@@ -90,9 +92,7 @@ export class ProvideTransactionContextsTask {
       api: InternalApi,
       args: SendCommandInChunksTaskArgs<unknown>,
     ) => new SendCommandInChunksTask(api, args),
-  ) {
-    this._logger = _args.loggerFactory("ProvideTransactionContextsTask");
-  }
+  ) {}
 
   async run(): Promise<ProvideTransactionContextsTaskResult> {
     this._logger.debug("[run] Starting ProvideTransactionContextsTask", {
@@ -150,7 +150,6 @@ export class ProvideTransactionContextsTask {
         // Don't fail immediately on subcontext errors because the main context may still be successful
         await this._provideContextTaskFactory(this._api, {
           context: subcontext,
-          loggerFactory: this._args.loggerFactory,
         }).run();
       }
 
@@ -191,7 +190,6 @@ export class ProvideTransactionContextsTask {
 
       const res = await this._provideContextTaskFactory(this._api, {
         context,
-        loggerFactory: this._args.loggerFactory,
       }).run();
       if (!isSuccessCommandResult(res)) {
         this._logger.error("[run] Failed to provide context", {

@@ -1,7 +1,4 @@
-import {
-  DeviceModelId,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DeviceModelId, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { configTypes } from "@/config/di/configTypes";
@@ -39,7 +36,7 @@ export class DynamicNetworkContextLoader
   private readonly _networkDataSource: DynamicNetworkDataSource;
   private readonly _config: ContextModuleServiceConfig;
   private readonly _certificateLoader: PkiCertificateLoader;
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "DynamicNetworkContextLoader");
 
   constructor(
     @inject(dynamicNetworkTypes.DynamicNetworkDataSource)
@@ -48,13 +45,10 @@ export class DynamicNetworkContextLoader
     config: ContextModuleServiceConfig,
     @inject(pkiTypes.PkiCertificateLoader)
     certificateLoader: PkiCertificateLoader,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._networkDataSource = networkDataSource;
     this._config = config;
     this._certificateLoader = certificateLoader;
-    this.logger = loggerFactory("DynamicNetworkContextLoader");
   }
 
   canHandle(

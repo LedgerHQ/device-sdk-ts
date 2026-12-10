@@ -8,8 +8,8 @@ import {
 } from "@ledgerhq/context-module";
 import {
   type DeviceModelId,
+  getLogger,
   type InternalApi,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type GetConfigCommandResponse } from "@api/app-binder/GetConfigCommandTypes";
@@ -47,7 +47,6 @@ export type BuildFullContextsTaskArgs = {
   readonly subset: TransactionSubset;
   readonly deviceModelId: DeviceModelId;
   readonly transaction?: Uint8Array;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type ContextWithSubContexts = {
@@ -56,7 +55,7 @@ export type ContextWithSubContexts = {
 };
 
 export class BuildFullContextsTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerEth", "BuildFullContextsTask");
 
   constructor(
     private readonly _api: InternalApi,
@@ -72,9 +71,7 @@ export class BuildFullContextsTask {
     private readonly _preBuildNestedCallDataTaskFactory = (
       args: ParseNestedTransactionTaskArgs,
     ) => new ParseNestedTransactionTask(args),
-  ) {
-    this._logger = _args.loggerFactory("BuildFullContextsTask");
-  }
+  ) {}
 
   async run(): Promise<BuildFullContextsTaskResult> {
     this._logger.debug("[run] Starting BuildFullContextsTask");

@@ -1,10 +1,10 @@
 import { finalize, type Observable, Subject, type Subscription } from "rxjs";
 
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import {
   type DeviceSessionEventDispatcher,
   SessionEvents,
 } from "@internal/device-session/model/DeviceSessionEventDispatcher";
-import { type LoggerPublisherService } from "@root/src";
 
 export type IntentType = "device-action" | "send-apdu" | "send-command";
 
@@ -85,19 +85,14 @@ type QueueItem<T> = {
  * ```
  */
 export class IntentQueueService {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("IntentQueueService");
   private readonly _queue: QueueItem<unknown>[] = [];
   private _isProcessing = false;
   private _currentSubscription: Subscription | null = null;
 
   constructor(
-    private readonly loggerModuleFactory: (
-      tag: string,
-    ) => LoggerPublisherService,
     private readonly sessionEventDispatcher: DeviceSessionEventDispatcher,
-  ) {
-    this._logger = this.loggerModuleFactory("IntentQueueService");
-  }
+  ) {}
 
   /**
    * Enqueues an intent and returns an observable that will emit the result

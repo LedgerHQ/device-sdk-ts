@@ -4,7 +4,6 @@ import {
   type ContextModuleChainID,
   type SignReporter,
 } from "@ledgerhq/context-module";
-import { type DeviceManagementKit } from "@ledgerhq/device-management-kit";
 import { Right } from "purify-ts";
 
 // The default reporter posts to production: e2e runs must not.
@@ -13,14 +12,10 @@ const noopSignReporter: SignReporter = {
 };
 
 export const buildContextModule = (
-  dmk: DeviceManagementKit,
   chain: ContextModuleChainID,
   originToken: string | undefined,
 ): ContextModule =>
-  new ContextModuleBuilder({
-    originToken,
-    loggerFactory: tag => dmk.getLoggerFactory()(["ContextModule", tag]),
-  })
+  new ContextModuleBuilder({ originToken })
     .setSignReporter(noopSignReporter)
     .setChain(chain)
     .build();

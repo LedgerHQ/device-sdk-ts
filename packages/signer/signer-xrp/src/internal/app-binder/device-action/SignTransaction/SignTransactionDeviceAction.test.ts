@@ -11,7 +11,6 @@ import {
   DeviceSessionStateType,
   DeviceStatus,
   hexaStringToBuffer,
-  type LoggerPublisherService,
   OpenAppDeviceAction,
   UnknownDAError,
   UserInteractionRequired,
@@ -61,15 +60,6 @@ const xrpSession = (version: string) => ({
   isSecureConnectionAllowed: true,
 });
 
-const loggerFactory = (_tag: string): LoggerPublisherService =>
-  ({
-    debug: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    subscribers: [],
-  }) as unknown as LoggerPublisherService;
-
 const setupOpenAppDAMock = (error?: unknown) => {
   (OpenAppDeviceAction as Mock).mockImplementation(() => ({
     makeStateMachine: vi.fn().mockImplementation(() =>
@@ -118,7 +108,6 @@ describe("SignTransactionDeviceAction", () => {
         skipOpenApp,
         curve: Curve.Secp256k1,
         contextModule,
-        loggerFactory,
       },
     });
     vi.spyOn(deviceAction, "extractDependencies").mockReturnValue({
@@ -454,7 +443,6 @@ describe("SignTransactionDeviceAction", () => {
           skipOpenApp: true,
           curve: Curve.Secp256k1,
           contextModule,
-          loggerFactory,
         },
       });
       const { signTransaction } = deviceAction.extractDependencies(apiMock);

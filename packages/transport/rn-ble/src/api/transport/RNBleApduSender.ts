@@ -17,7 +17,7 @@ import {
   type DmkError,
   formatApduReceivedLog,
   formatApduSentLog,
-  type LoggerPublisherService,
+  getLogger,
   SendApduTimeoutError,
 } from "@ledgerhq/device-management-kit";
 import { Base64 } from "js-base64";
@@ -50,7 +50,7 @@ export class RNBleApduSender
 {
   private _dependencies: RNBleApduSenderDependencies;
   private _isDeviceReady: BehaviorSubject<boolean>;
-  private _logger: LoggerPublisherService;
+  private _logger = getLogger("RNBleApduSender");
   private _apduSender: Maybe<ApduSenderService>;
   private readonly _apduSenderFactory: ApduSenderServiceFactory;
   private readonly _apduReceiver: ApduReceiverService;
@@ -63,17 +63,13 @@ export class RNBleApduSender
     | BleCharacteristicSubscription
     | undefined = undefined;
 
-  constructor(
-    {
-      apduSenderFactory,
-      apduReceiverFactory,
-      dependencies,
-    }: RNBleApduSenderConstructorArgs,
-    loggerServiceFactory: (tag: string) => LoggerPublisherService,
-  ) {
+  constructor({
+    apduSenderFactory,
+    apduReceiverFactory,
+    dependencies,
+  }: RNBleApduSenderConstructorArgs) {
     this._dependencies = dependencies;
     this._isDeviceReady = new BehaviorSubject<boolean>(false);
-    this._logger = loggerServiceFactory("RNBleApduSender");
     this._apduSenderFactory = apduSenderFactory;
     this._apduSender = Nothing;
     this._apduReceiver = apduReceiverFactory();

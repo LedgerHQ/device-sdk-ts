@@ -10,7 +10,7 @@ import {
   type DmkError,
   formatApduReceivedLog,
   formatApduSentLog,
-  type LoggerPublisherService,
+  getLogger,
   SendApduTimeoutError,
 } from "@ledgerhq/device-management-kit";
 import { type Either, Left, Maybe, Right } from "purify-ts";
@@ -31,7 +31,7 @@ export class WebBleApduSender
   private _apduSenderFactory: ApduSenderServiceFactory;
   private _apduReceiverFactory: ApduReceiverServiceFactory;
   private _apduFrameReceiver: ApduReceiverService;
-  private _logger: LoggerPublisherService;
+  private _logger = getLogger("WebBleApduSender");
 
   private _mtuNegotiated$ = new BehaviorSubject<boolean>(false);
   private _notificationsReady = false;
@@ -46,7 +46,6 @@ export class WebBleApduSender
       apduSenderFactory: ApduSenderServiceFactory;
       apduReceiverFactory: ApduReceiverServiceFactory;
     },
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._dependencies = {
       writeCharacteristic: initialDependencies.writeCharacteristic,
@@ -55,7 +54,6 @@ export class WebBleApduSender
     this._apduSenderFactory = initialDependencies.apduSenderFactory;
     this._apduReceiverFactory = initialDependencies.apduReceiverFactory;
     this._apduFrameReceiver = initialDependencies.apduReceiverFactory();
-    this._logger = loggerFactory("WebBleApduSender");
   }
 
   public async sendApdu(

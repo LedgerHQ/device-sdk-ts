@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -25,11 +25,9 @@ const OPT_IN_CLOSE_POLL_DELAY_MS = 1000;
  */
 @injectable()
 export class OptInStateHandler implements StateHandler {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("opt-in-state-handler");
 
   constructor(
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    private readonly loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(TYPES.DeviceController)
     private readonly deviceController: DeviceController,
     @inject(TYPES.ScreenshotSaver)
@@ -40,9 +38,7 @@ export class OptInStateHandler implements StateHandler {
     private readonly retryService: RetryService,
     @inject(TYPES.LogLevel)
     private readonly logLevel: CliLogLevel,
-  ) {
-    this.logger = this.loggerFactory("opt-in-state-handler");
-  }
+  ) {}
 
   async handle(ctx: { input: SignableInput }): Promise<StateHandlerResult> {
     this.logger.debug("Opt in state handler", {

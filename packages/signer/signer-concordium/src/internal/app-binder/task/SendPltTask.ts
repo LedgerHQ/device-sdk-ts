@@ -2,9 +2,9 @@ import {
   APDU_MAX_PAYLOAD,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type Signature } from "@api/model/Signature";
@@ -70,10 +70,11 @@ type SendPltTaskArgs = {
  * whether or not it is sent.
  */
 export class SendPltTask {
+  private readonly logger = getLogger("SignerConcordium", "SendPltTask");
+
   constructor(
     private readonly api: InternalApi,
     private readonly args: SendPltTaskArgs,
-    private readonly logger: LoggerPublisherService,
   ) {}
 
   async run(): Promise<

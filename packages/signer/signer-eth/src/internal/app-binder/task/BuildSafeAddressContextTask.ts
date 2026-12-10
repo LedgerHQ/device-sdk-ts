@@ -6,9 +6,9 @@ import {
 } from "@ledgerhq/context-module";
 import {
   type DeviceModelId,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type SafeAddressOptions } from "@api/model/SafeAddressOptions";
@@ -19,7 +19,6 @@ export type BuildSafeAddressContextTaskArgs = {
   readonly safeContractAddress: string;
   readonly options: SafeAddressOptions;
   readonly deviceModelId: DeviceModelId;
-  readonly loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export type BuildSafeAddressContextTaskResult = {
@@ -27,14 +26,15 @@ export type BuildSafeAddressContextTaskResult = {
 };
 
 export class BuildSafeAddressContextTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger(
+    "SignerEth",
+    "BuildSafeAddressContextTask",
+  );
 
   constructor(
     private readonly _api: InternalApi,
     private readonly _args: BuildSafeAddressContextTaskArgs,
-  ) {
-    this._logger = _args.loggerFactory("BuildSafeAddressContextTask");
-  }
+  ) {}
 
   async run(): Promise<BuildSafeAddressContextTaskResult> {
     this._logger.debug("[run] Starting BuildSafeAddressContextTask", {

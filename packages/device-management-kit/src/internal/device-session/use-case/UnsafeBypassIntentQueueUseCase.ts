@@ -1,10 +1,9 @@
 import { inject, injectable } from "inversify";
 
 import { type DeviceSessionId } from "@api/device-session/types";
-import { type LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { deviceSessionTypes } from "@internal/device-session/di/deviceSessionTypes";
 import { type DeviceSessionService } from "@internal/device-session/service/DeviceSessionService";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 
 export type UnsafeBypassIntentQueueUseCaseArgs = {
   sessionId: DeviceSessionId;
@@ -19,16 +18,13 @@ export type UnsafeBypassIntentQueueUseCaseArgs = {
 @injectable()
 export class UnsafeBypassIntentQueueUseCase {
   private readonly _sessionService: DeviceSessionService;
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("UnsafeBypassIntentQueueUseCase");
 
   constructor(
     @inject(deviceSessionTypes.DeviceSessionService)
     sessionService: DeviceSessionService,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._sessionService = sessionService;
-    this._logger = loggerFactory("UnsafeBypassIntentQueueUseCase");
   }
 
   execute({ sessionId, bypass }: UnsafeBypassIntentQueueUseCaseArgs): void {

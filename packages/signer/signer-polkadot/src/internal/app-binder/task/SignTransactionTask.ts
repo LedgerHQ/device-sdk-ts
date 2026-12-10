@@ -2,11 +2,11 @@ import {
   APDU_MAX_PAYLOAD,
   type CommandResult,
   DmkResultFactory,
+  getLogger,
   type InternalApi,
   InvalidArgumentError,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import {
@@ -23,10 +23,11 @@ type SignTransactionTaskArgs = {
 };
 
 export class SignTransactionTask {
+  private readonly logger = getLogger("SignerPolkadot", "SignTransactionTask");
+
   constructor(
     private api: InternalApi,
     private args: SignTransactionTaskArgs,
-    private logger: LoggerPublisherService,
   ) {}
 
   async run(): Promise<

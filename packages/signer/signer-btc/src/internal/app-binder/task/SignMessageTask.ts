@@ -1,8 +1,8 @@
 import {
   type CommandResult,
+  getLogger,
   type InternalApi,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 
 import { type Signature } from "@api/model/Signature";
@@ -17,11 +17,10 @@ import { BtcCommandUtils } from "@internal/utils/BtcCommandUtils";
 export type SendSignMessageTaskArgs = {
   derivationPath: string;
   message: string;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class SendSignMessageTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerBtc", "SendSignMessageTask");
 
   constructor(
     private readonly _api: InternalApi,
@@ -31,9 +30,7 @@ export class SendSignMessageTask {
       api: InternalApi,
       dataStore: DataStore,
     ) => new ContinueTask(api, dataStore),
-  ) {
-    this._logger = this._args.loggerFactory("SendSignMessageTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<Signature, BtcErrorCodes>> {
     const { derivationPath, message } = this._args;

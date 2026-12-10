@@ -1,4 +1,3 @@
-import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type DeviceController } from "@root/src/domain/adapters/DeviceController";
@@ -10,13 +9,6 @@ import { type ScreenAnalyzerService } from "@root/src/domain/services/ScreenAnal
 
 import { OptInStateHandler } from "./OptInStateHandler";
 import { type StateHandlerResult } from "./StateHandler";
-
-const logger = {
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-} as unknown as LoggerPublisherService;
 
 const INPUT: TransactionInput = {
   kind: SignableInputKind.Transaction,
@@ -49,7 +41,6 @@ function handlerWith(screens: { modalShows: boolean; optInShown: boolean[] }) {
   } as unknown as DeviceController;
 
   const handler = new OptInStateHandler(
-    () => logger,
     deviceController,
     { save: vi.fn() } as unknown as ScreenshotSaver,
     screenAnalyzer,

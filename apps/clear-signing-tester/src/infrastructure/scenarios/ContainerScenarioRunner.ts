@@ -51,6 +51,7 @@ import {
   readAddressBookFile,
   readTronAddressBookFile,
 } from "@root/src/infrastructure/repositories/readAddressBookFile";
+import { CalInterceptorService } from "@root/src/infrastructure/services/CalInterceptorService";
 
 /** Settings that belong to the run as a whole, not to any one scenario. */
 export type ScenarioRuntime = {
@@ -80,8 +81,8 @@ export type ScenarioRuntime = {
    */
   readonly calMode: CalMode;
   /**
-   * CAL branch every request carrying a `ref` reads. Run-wide, since the
-   * interceptor patches fetch for the whole process.
+   * CAL branch every request carrying a `ref` reads. Run-wide: every
+   * scenario's interceptor and CAL client read the same branch.
    */
   readonly calBranch: CalBranch;
   /**
@@ -92,6 +93,8 @@ export type ScenarioRuntime = {
   readonly ethAppVersion?: string;
   readonly solanaAppVersion?: string;
   readonly tronAppVersion?: string;
+  /** ERC7730 descriptors to serve instead of the CAL ones. */
+  readonly erc7730Files?: readonly string[];
 };
 
 const NO_COUNTS = {
@@ -243,8 +246,12 @@ export class ContainerScenarioRunner implements ScenarioRunner {
       TYPES.MainServiceController,
     );
     this.active.add(services);
+    // It patches this thread's fetch, so each run sets up its own.
+    const interceptor =
+      this.runtime.calMode === "test" ? new CalInterceptorService() : undefined;
 
     try {
+      await interceptor?.start(this.runtime.erc7730Files ?? []);
       await services.start();
       const result = await this.dispatch(container, run);
       return {
@@ -268,6 +275,7 @@ export class ContainerScenarioRunner implements ScenarioRunner {
     } finally {
       this.active.delete(services);
       await services.stop().catch(() => undefined);
+      interceptor?.stop();
     }
   }
 

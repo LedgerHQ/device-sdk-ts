@@ -3,10 +3,10 @@ import {
   ByteArrayBuilder,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidArgumentError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { Nothing } from "purify-ts";
 
@@ -26,7 +26,6 @@ type SendSignTransactionTaskArgs = {
   serializedTransaction: Uint8Array;
   /** Curve to sign with, sent on every chunk. */
   curve: Curve;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 /**
@@ -35,14 +34,12 @@ type SendSignTransactionTaskArgs = {
  * returns the signature the app answers with on the last one.
  */
 export class SendSignTransactionTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerXrp", "SendSignTransactionTask");
 
   constructor(
     private api: InternalApi,
     private args: SendSignTransactionTaskArgs,
-  ) {
-    this._logger = args.loggerFactory("SendSignTransactionTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<Signature, XrpErrorCodes>> {
     const { derivationPath, serializedTransaction, curve } = this.args;

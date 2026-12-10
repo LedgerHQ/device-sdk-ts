@@ -3,11 +3,11 @@ import {
   ByteArrayBuilder,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   hexaStringToBuffer,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { DerivationPathUtils } from "@ledgerhq/signer-utils";
 import { decodeRlp, encodeRlp } from "ethers";
@@ -31,18 +31,15 @@ type SendSignTransactionTaskArgs = {
   chainId: number;
   transactionType: TransactionType;
   clearSigningType: ClearSigningType;
-  loggerFactory: (tag: string) => LoggerPublisherService;
 };
 
 export class SendSignTransactionTask {
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("SignerEth", "SendSignTransactionTask");
 
   constructor(
     private api: InternalApi,
     private args: SendSignTransactionTaskArgs,
-  ) {
-    this._logger = args.loggerFactory("SendSignTransactionTask");
-  }
+  ) {}
 
   async run(): Promise<CommandResult<Signature, EthErrorCodes>> {
     this._logger.debug("[run] Starting SendSignTransactionTask", {

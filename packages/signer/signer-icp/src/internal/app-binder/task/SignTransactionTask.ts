@@ -2,10 +2,10 @@ import {
   APDU_MAX_PAYLOAD,
   type CommandResult,
   CommandResultFactory,
+  getLogger,
   type InternalApi,
   InvalidStatusWordError,
   isSuccessCommandResult,
-  type LoggerPublisherService,
 } from "@ledgerhq/device-management-kit";
 import { type Maybe, Nothing } from "purify-ts";
 
@@ -21,10 +21,11 @@ type SignTransactionTaskArgs = {
 };
 
 export class SignTransactionTask {
+  private readonly logger = getLogger("SignerIcp", "SignTransactionTask");
+
   constructor(
     private api: InternalApi,
     private args: SignTransactionTaskArgs,
-    private logger: LoggerPublisherService,
   ) {}
 
   async run(): Promise<CommandResult<Signature, IcpErrorCodes>> {

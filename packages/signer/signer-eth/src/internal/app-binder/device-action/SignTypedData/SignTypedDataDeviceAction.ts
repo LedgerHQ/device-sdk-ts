@@ -743,7 +743,6 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
                     context._internalState.typedDataV2ContextErrorCount,
                 },
                 contextModule: context.input.contextModule,
-                loggerFactory: this.getLoggerFactory(internalApi),
               };
             },
             onDone: [
@@ -819,7 +818,6 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
         arg0.input.derivationPath,
         arg0.input.appConfig,
         arg0.input.from,
-        this.getLoggerFactory(internalApi),
       ).run();
 
     const provideContext = async (arg0: {
@@ -856,7 +854,6 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
         internalApi,
         arg0.input.data,
         arg0.input.derivationPath,
-        this.getLoggerFactory(internalApi),
       ).run();
 
     const buildTypedDataV2Context = async (arg0: {
@@ -871,7 +868,6 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
         parser: arg0.input.parser,
         data: arg0.input.data,
         deviceModelId: internalApi.getDeviceModel().id,
-        loggerFactory: this.getLoggerFactory(internalApi),
       }).run();
 
     const signTypedDataV2 = async (arg0: {
@@ -887,7 +883,6 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
         data: arg0.input.data,
         parser: arg0.input.parser,
         contexts: arg0.input.contexts,
-        loggerFactory: this.getLoggerFactory(internalApi),
       }).run();
 
     const detectBlindSigning = async (arg0: {

@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -10,16 +10,12 @@ import { type SolanaTransactionProgramRepository } from "@root/src/domain/reposi
 export class DefaultSolanaTransactionProgramRepository
   implements SolanaTransactionProgramRepository
 {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("solana-program-tx-repository");
 
   constructor(
     @inject(TYPES.SolanaRpcAdapter)
     private readonly rpcAdapter: SolanaRpcAdapter,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
-    this.logger = loggerFactory("solana-program-tx-repository");
-  }
+  ) {}
 
   async getTransactions(
     programId: string,

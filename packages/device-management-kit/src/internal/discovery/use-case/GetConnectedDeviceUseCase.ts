@@ -1,11 +1,10 @@
 import { inject, injectable } from "inversify";
 
 import { DeviceSessionId } from "@api/device-session/types";
-import { LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import { ConnectedDevice } from "@api/transport/model/ConnectedDevice";
 import { deviceSessionTypes } from "@internal/device-session/di/deviceSessionTypes";
 import type { DeviceSessionService } from "@internal/device-session/service/DeviceSessionService";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 
 export type GetConnectedDeviceUseCaseArgs = {
   sessionId: DeviceSessionId;
@@ -17,16 +16,13 @@ export type GetConnectedDeviceUseCaseArgs = {
 @injectable()
 export class GetConnectedDeviceUseCase {
   private readonly _sessionService: DeviceSessionService;
-  private readonly _logger: LoggerPublisherService;
+  private readonly _logger = getLogger("GetConnectedDeviceUseCase");
 
   constructor(
     @inject(deviceSessionTypes.DeviceSessionService)
     sessionService: DeviceSessionService,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._sessionService = sessionService;
-    this._logger = loggerFactory("GetConnectedDeviceUseCase");
   }
 
   execute({ sessionId }: GetConnectedDeviceUseCaseArgs): ConnectedDevice {

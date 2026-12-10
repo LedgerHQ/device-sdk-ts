@@ -22,6 +22,12 @@ import { ProvideGatedSigningCommand } from "@internal/app-binder/command/Provide
 
 import { ProvideGatedSigningTask } from "./ProvideGatedSigningTask";
 
+const { getLoggerMock } = vi.hoisted(() => ({ getLoggerMock: vi.fn() }));
+vi.mock("@ledgerhq/device-management-kit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ledgerhq/device-management-kit")>()),
+  getLogger: getLoggerMock,
+}));
+
 const BLOCKHASH = "a3PD566oU2nE9JHwuC897aaT7ispdqaQ63Si6jzyKAg";
 const payer = new PublicKey("2cHm11EeTGQixAkyaqNRFczpi1XB1n6rK7bSwNiZbCdB");
 const recipient = new PublicKey("7Np41oeYqPefeNQEHSv1UDhYrehxin3NStELsSKCT4K2");
@@ -73,11 +79,15 @@ function makeTask(
     getDeviceSessionState: vi.fn(() => ({ deviceModelId: DeviceModelId.FLEX })),
   };
   const warn = vi.fn();
+  getLoggerMock.mockReturnValue({
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn,
+    error: vi.fn(),
+  });
   const task = new ProvideGatedSigningTask(api as any, {
     transactionBytes,
     contextModule: { getContexts } as any,
-    loggerFactory: () =>
-      ({ debug: vi.fn(), info: vi.fn(), warn, error: vi.fn() }) as any,
     context,
   });
   return { task, api, getContexts, warn };

@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 import { Either, Left, Right } from "purify-ts";
 
@@ -17,18 +14,14 @@ import {
 
 @injectable()
 export class HttpLifiDataSource implements LifiDataSource {
-  private logger: LoggerPublisherService;
+  private logger = getLogger("ContextModule", "HttpLifiDataSource");
 
   constructor(
     @inject(configTypes.Config)
     private readonly config: ContextModuleServiceConfig,
-    @inject(configTypes.ContextModuleLoggerFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(networkTypes.NetworkClient)
     private readonly http: DmkNetworkClient,
-  ) {
-    this.logger = loggerFactory("HttpLifiDataSource");
-  }
+  ) {}
 
   public async getTransactionDescriptorsPayload({
     templateId,

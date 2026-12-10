@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -11,20 +11,16 @@ import { type StateHandler, type StateHandlerResult } from "./StateHandler";
 
 @injectable()
 export class ErrorStateHandler implements StateHandler {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("error-state-handler");
 
   constructor(
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    private readonly loggerFactory: (tag: string) => LoggerPublisherService,
     @inject(TYPES.ScreenAnalyzerService)
     private readonly screenAnalyzer: ScreenAnalyzerService,
     @inject(TYPES.DeviceController)
     private readonly deviceController: DeviceController,
     @inject(TYPES.ScreenshotSaver)
     private readonly screenshotSaver: ScreenshotSaver,
-  ) {
-    this.logger = this.loggerFactory("error-state-handler");
-  }
+  ) {}
 
   async handle(ctx: { input: SignableInput }): Promise<StateHandlerResult> {
     this.logger.debug("Error state handler", {

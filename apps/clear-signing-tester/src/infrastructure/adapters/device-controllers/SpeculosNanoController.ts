@@ -1,4 +1,4 @@
-import { LoggerPublisherService } from "@ledgerhq/device-management-kit";
+import { getLogger } from "@ledgerhq/device-management-kit";
 import {
   type DeviceControllerClient,
   deviceControllerClientFactory,
@@ -18,7 +18,7 @@ import { getEmulatorBaseUrl } from "@root/src/domain/utils/getEmulatorBaseUrl";
  */
 @injectable()
 export class SpeculosNanoController implements DeviceController {
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("nano-controller");
   private readonly config: SpeculinhoConfig;
   private _buttons: ReturnType<DeviceControllerClient["buttonFactory"]> | null =
     null;
@@ -35,13 +35,8 @@ export class SpeculosNanoController implements DeviceController {
     return this._buttons;
   }
 
-  constructor(
-    @inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
-  ) {
+  constructor(@inject(TYPES.SpeculinhoConfig) config: SpeculinhoConfig) {
     this.config = config;
-    this.logger = loggerFactory("nano-controller");
     this.logger.info("Initialized nano button controller");
   }
 

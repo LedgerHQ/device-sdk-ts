@@ -1,6 +1,6 @@
 import { inject, injectable } from "inversify";
 
-import type { LoggerPublisherService } from "@api/logger-publisher/service/LoggerPublisherService";
+import { getLogger } from "@api/global/services/logger/utils/getLogger";
 import type {
   LocalConfigDataSource,
   RemoteConfigDataSource,
@@ -11,7 +11,6 @@ import {
   LocalConfigFailure,
   RemoteConfigFailure,
 } from "@internal/config/model/Errors";
-import { loggerTypes } from "@internal/logger-publisher/di/loggerTypes";
 
 import { ConfigService } from "./ConfigService";
 
@@ -19,16 +18,13 @@ import { ConfigService } from "./ConfigService";
 export class DefaultConfigService implements ConfigService {
   private _local: LocalConfigDataSource;
   private _remote: RemoteConfigDataSource;
-  private _logger: LoggerPublisherService;
+  private _logger = getLogger("config");
   constructor(
     @inject(configTypes.LocalConfigDataSource) local: LocalConfigDataSource,
     @inject(configTypes.RemoteConfigDataSource) remote: RemoteConfigDataSource,
-    @inject(loggerTypes.LoggerPublisherServiceFactory)
-    loggerServiceFactory: (tag: string) => LoggerPublisherService,
   ) {
     this._local = local;
     this._remote = remote;
-    this._logger = loggerServiceFactory("config");
   }
 
   async getDmkConfig(): Promise<Config> {

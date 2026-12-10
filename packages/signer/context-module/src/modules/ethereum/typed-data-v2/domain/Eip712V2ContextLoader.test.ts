@@ -9,19 +9,10 @@ import {
   Eip712V2ContextLoader,
 } from "./Eip712V2ContextLoader";
 
-const mockLoggerFactory = () => ({
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-  subscribers: [],
-});
-
 describe("Eip712V2ContextLoader", () => {
   const dataSource = { getDescriptors: vi.fn() };
   const loader = new Eip712V2ContextLoader(
     dataSource as unknown as Eip712V2DescriptorDataSource,
-    mockLoggerFactory,
   );
 
   const input: Eip712V2ContextInput = {

@@ -1,7 +1,4 @@
-import {
-  DmkNetworkClient,
-  LoggerPublisherService,
-} from "@ledgerhq/device-management-kit";
+import { DmkNetworkClient, getLogger } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "@root/src/di/types";
@@ -243,16 +240,13 @@ type RpcTransactionResult = {
 export class HttpSolanaRpcAdapter implements SolanaRpcAdapter {
   private static readonly METADATA_TIMEOUT_MS = 5000;
 
-  private readonly logger: LoggerPublisherService;
+  private readonly logger = getLogger("solana-rpc-adapter");
   private readonly http: DmkNetworkClient;
 
   constructor(
     @inject(TYPES.SolanaRpcConfig)
     private readonly rpcConfig: SolanaRpcConfig,
-    @inject(TYPES.LoggerPublisherServiceFactory)
-    loggerFactory: (tag: string) => LoggerPublisherService,
   ) {
-    this.logger = loggerFactory("solana-rpc-adapter");
     this.http = new DmkNetworkClient();
   }
 
