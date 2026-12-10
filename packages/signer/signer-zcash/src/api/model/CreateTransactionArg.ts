@@ -19,6 +19,11 @@ export type LegacyTransaction = {
   nVersionGroupId?: Uint8Array;
   nExpiryHeight?: Uint8Array;
   extraData?: Uint8Array;
+  /**
+   * The branch id this transaction was signed under, as its v5 or v6 header
+   * carries it. Used only when its input gives no height: a height selects the
+   * branch id from the activation table instead.
+   */
   consensusBranchId?: Uint8Array;
   /**
    * When set, trusted-input APDUs use these bytes (full Zcash v5 wire form)
@@ -50,4 +55,13 @@ export type LegacyCreateTransactionArg = {
   additionals: string[];
   expiryHeight?: Uint8Array;
   network?: ZcashNetwork;
+  /**
+   * NU8 activation height on `network`, for as long as no release of this
+   * package carries it. From that height, the target transaction and each
+   * previous transaction are signed under the NU8 branch id. It applies only
+   * when the transaction's height is known: `blockHeight` for the target, the
+   * fifth element of its input for a previous transaction. It must be an
+   * integer above the network's latest built-in activation height.
+   */
+  nu8ActivationHeight?: number;
 };

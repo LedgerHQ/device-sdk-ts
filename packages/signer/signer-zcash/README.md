@@ -160,7 +160,7 @@ const transactionArg: LegacyCreateTransactionArg = {
       1, // output index in previousTransaction.outputs
       null, // optional input script override (hex string)
       0xffffffff, // optional sequence (default 0xffffffff)
-      3290695, // optional branch height for previous tx consensusBranchId
+      3290695, // optional height that mined previousTransaction; selects its consensusBranchId
     ],
   ],
   associatedKeysets: ["44'/133'/0'/1/2"],
@@ -202,6 +202,7 @@ type LegacyCreateTransactionArg = {
   additionals: string[]; // must include "zcash"; include "sapling" for Sapling txs
   expiryHeight?: Uint8Array; // 4 bytes; default zero for v5
   network?: ZcashNetwork; // "mainnet" (default) | "testnet"; selects the activation heights behind the branch id (no blockHeight: latest upgrade, NU7 on both networks)
+  nu8ActivationHeight?: number; // NU8 activation height on `network`, an integer above its NU7 height; from it, the target and previous txs use the NU8 branch id (needs blockHeight for the target, the input's height for a previous tx)
 };
 
 type LegacyTransaction = {
@@ -225,16 +226,19 @@ type LegacyTransaction = {
 
 #### Requirements and behavior
 
-| Field / flag                            | Notes                                                                                                                                                            |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `additionals`                           | Must include `"zcash"` (case-insensitive). Transparent signing only.                                                                                             |
-| `"sapling"` in `additionals`            | Enables Sapling output commit step and v5 `extraData` on the target transaction.                                                                                 |
-| `inputs` / `associatedKeysets`          | Same length; one keyset per input to sign.                                                                                                                       |
-| `outputScriptHex`                       | Concatenated varint count + `(amount \|\| scriptPubKey)` for each payment output.                                                                                |
-| `changePath`                            | When set and the payment blob includes a change output matching that path’s P2PKH script, the signer sends `ProvideOutputFullChangePath` before hashing outputs. |
-| `blockHeight`                           | Drives consensus branch id on the **target** transaction.                                                                                                        |
-| Input tuple `[4]`                       | Optional branch height for the **previous** transaction’s consensus branch id.                                                                                   |
-| `serializedPreviousTransactionOverride` | Use when transparent `outputs` are not enough to build trusted input (shielded/joined prev txs).                                                                 |
+| Field / flag                            | Notes                                                                                                                                                             |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `additionals`                           | Must include `"zcash"` (case-insensitive). Transparent signing only.                                                                                              |
+| `"sapling"` in `additionals`            | Enables Sapling output commit step and v5 `extraData` on the target transaction.                                                                                  |
+| `inputs` / `associatedKeysets`          | Same length; one keyset per input to sign.                                                                                                                        |
+| `outputScriptHex`                       | Concatenated varint count + `(amount \|\| scriptPubKey)` for each payment output.                                                                                 |
+| `changePath`                            | When set and the payment blob includes a change output matching that path’s P2PKH script, the signer sends `ProvideOutputFullChangePath` before hashing outputs.  |
+| `blockHeight`                           | Drives consensus branch id on the **target** transaction.                                                                                                         |
+| Input tuple `[4]`                       | Optional height that mined the **previous** transaction; selects its consensus branch id. Without it: its `consensusBranchId`, else the network's latest upgrade. |
+| `consensusBranchId` (previous tx)       | The branch id from the previous transaction's v5 or v6 header. Used when its input carries no height; otherwise the height selects it.                            |
+| `serializedPreviousTransactionOverride` | Use when transparent `outputs` are not enough to build trusted input (shielded/joined prev txs).                                                                  |
+
+A previous transaction whose version is 7 (ZIP 248) is refused with `UnsupportedV7TransactionError` (`errorCode: "unsupported_v7_transaction"`) before any APDU: the Zcash app cannot build a trusted input from it, so a UTXO it funded cannot be spent on this path.
 
 #### Internal flow (`SignTransactionTask`)
 
