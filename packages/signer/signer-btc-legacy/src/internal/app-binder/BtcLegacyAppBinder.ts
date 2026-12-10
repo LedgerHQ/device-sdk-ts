@@ -15,29 +15,36 @@ import { of } from "rxjs";
 
 import { type GetAddressDAReturnType } from "@api/app-binder/GetAddressDeviceActionTypes";
 import { type GetExtendedPublicKeyDAReturnType } from "@api/app-binder/GetExtendedPublicKeyDeviceActionTypes";
+import { type SignMessageDAReturnType } from "@api/app-binder/SignMessageDeviceActionTypes";
 import { type SignTransactionDAReturnType } from "@api/app-binder/SignTransactionDeviceActionTypes";
 import { type AddressFormat } from "@api/model/AddressOptions";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { appBinderTypes } from "@internal/app-binder/di/appBinderTypes";
 import {
   GetExtendedPublicKeyTask,
   validateExtendedPublicKeyPath,
 } from "@internal/app-binder/task/GetExtendedPublicKeyTask";
+import {
+  SignMessageTask,
+  validateSignMessageArgs,
+} from "@internal/app-binder/task/SignMessageTask";
 import { type SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { externalTypes } from "@internal/externalTypes";
 
 @injectable()
-export class BtcLegacyAppBinder<ErrorCodes extends string> {
+export class BtcLegacyAppBinder {
   constructor(
-    @inject(btcLegacyTypes.Dmk) private readonly dmk: DeviceManagementKit,
-    @inject(btcLegacyTypes.SessionId)
+    @inject(externalTypes.Dmk) private readonly dmk: DeviceManagementKit,
+    @inject(externalTypes.SessionId)
     private readonly sessionId: DeviceSessionId,
-    @inject(btcLegacyTypes.Profile)
-    private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.SignTransactionTask)
-    private readonly signTransactionTask: SignTransactionTask<ErrorCodes>,
-    @inject(btcLegacyTypes.DmkLoggerFactory)
+    @inject(externalTypes.Profile)
+    private readonly profile: LegacyCoinProfile,
+    @inject(appBinderTypes.SignTransactionTask)
+    private readonly signTransactionTask: SignTransactionTask,
+    @inject(externalTypes.DmkLoggerFactory)
     private readonly dmkLoggerFactory: (tag: string) => LoggerPublisherService,
   ) {}
 
@@ -46,19 +53,19 @@ export class BtcLegacyAppBinder<ErrorCodes extends string> {
     checkOnDevice: boolean;
     skipOpenApp: boolean;
     addressFormat?: AddressFormat;
-  }): GetAddressDAReturnType<ErrorCodes> {
+  }): GetAddressDAReturnType {
     return this.dmk.executeDeviceAction({
       sessionId: this.sessionId,
       deviceAction: new SendCommandInAppDeviceAction({
         input: {
-          command: new LegacyGetAddressCommand(args, this.profile.errors),
+          command: new GetAddressCommand(args),
           appName: this.profile.appName,
           requiredUserInteraction: args.checkOnDevice
             ? UserInteractionRequired.VerifyAddress
             : UserInteractionRequired.None,
           skipOpenApp: args.skipOpenApp,
         },
-        logger: this.dmkLoggerFactory("LegacyGetAddressCommand"),
+        logger: this.dmkLoggerFactory("GetAddressCommand"),
       }),
     });
   }
@@ -66,7 +73,7 @@ export class BtcLegacyAppBinder<ErrorCodes extends string> {
   getExtendedPublicKey(args: {
     derivationPath: string;
     skipOpenApp: boolean;
-  }): GetExtendedPublicKeyDAReturnType<ErrorCodes> {
+  }): GetExtendedPublicKeyDAReturnType {
     const pathError = validateExtendedPublicKeyPath(args.derivationPath);
     if (pathError !== undefined) {
       return this.reject(pathError);
@@ -93,7 +100,7 @@ export class BtcLegacyAppBinder<ErrorCodes extends string> {
   signTransaction(args: {
     transaction: LegacyCreateTransactionArg;
     skipOpenApp: boolean;
-  }): SignTransactionDAReturnType<ErrorCodes> {
+  }): SignTransactionDAReturnType {
     const error = this.signTransactionTask.validate(args.transaction);
     if (error !== undefined) {
       return this.reject(error);
@@ -114,13 +121,44 @@ export class BtcLegacyAppBinder<ErrorCodes extends string> {
     });
   }
 
+  signMessage(args: {
+    derivationPath: string;
+    message: string | Uint8Array;
+    skipOpenApp: boolean;
+  }): SignMessageDAReturnType {
+    const argsError = validateSignMessageArgs(
+      args.derivationPath,
+      args.message,
+    );
+    if (argsError !== undefined) {
+      return this.reject(argsError);
+    }
+
+    return this.dmk.executeDeviceAction({
+      sessionId: this.sessionId,
+      deviceAction: new CallTaskInAppDeviceAction({
+        input: {
+          task: async (internalApi: InternalApi) =>
+            new SignMessageTask(internalApi, {
+              derivationPath: args.derivationPath,
+              message: args.message,
+            }).run(),
+          appName: this.profile.appName,
+          requiredUserInteraction: UserInteractionRequired.SignPersonalMessage,
+          skipOpenApp: args.skipOpenApp,
+        },
+        logger: this.dmkLoggerFactory("SignMessageTask"),
+      }),
+    });
+  }
+
   // Fails without running a device action, so that invalid arguments are
   // rejected before the app is opened and the user is prompted.
   private reject<Output, IntermediateValue>(
-    error: CommandErrorResult<ErrorCodes>["error"],
+    error: CommandErrorResult<BtcLegacyErrorCodes>["error"],
   ): ExecuteDeviceActionReturnType<
     Output,
-    CommandErrorResult<ErrorCodes>["error"],
+    CommandErrorResult<BtcLegacyErrorCodes>["error"],
     IntermediateValue
   > {
     return {

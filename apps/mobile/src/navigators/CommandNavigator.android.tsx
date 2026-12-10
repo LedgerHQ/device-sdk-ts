@@ -3,6 +3,7 @@ import { DeviceActionTesterScreen } from "_components/DeviceActionTesterScreen.t
 import { DeviceScreenTabScreen } from "_components/DeviceScreenTabScreen";
 import { ListenToAvailableDevicesScreen } from "_components/ListenToAvailableDevicesScreen";
 import { SendApduScreen } from "_components/SendApduScreen.tsx";
+import { SignersScreen } from "_components/SignersScreen";
 import { CommandsScreens } from "_navigators/CommandNavigator.constants.ts";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 
@@ -12,6 +13,13 @@ export const CommandNavigator = createMaterialTopTabNavigator({
       screen: DeviceActionTesterScreen,
       options: {
         tabBarLabel: "Device actions",
+      },
+    },
+    [CommandsScreens.Signers]: {
+      screen: SignersScreen,
+      options: {
+        tabBarLabel: "Signers",
+        tabBarButtonTestID: "CTA_route-to-/signers",
       },
     },
     [CommandsScreens.CommandTester]: {

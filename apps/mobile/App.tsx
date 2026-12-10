@@ -16,6 +16,7 @@ import {
   MockServerProvider,
   useMockServer,
 } from "_providers/mockServerProvider";
+import { setOriginToken } from "_services/originToken";
 import { StyleProvider } from "@ledgerhq/native-ui";
 import styled, { useTheme } from "styled-components/native";
 
@@ -45,8 +46,9 @@ function StyledApp(): React.JSX.Element {
   );
 }
 
-function App(): React.JSX.Element {
+function App({ originToken }: { originToken?: string }): React.JSX.Element {
   const isDarkMode = useColorScheme() === "dark";
+  setOriginToken(originToken);
 
   return (
     <Container>

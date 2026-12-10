@@ -28,14 +28,9 @@ jobs:
 
       - uses: ./.github/actions/setup-composite
 
-      - name: Set Up JDK
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: ./.github/actions/setup-android-composite
         with:
-          distribution: "zulu" # See 'Supported distributions' for available options
           java-version: "20"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4
 
       - name: Build libs
         run: pnpm build:libs
@@ -45,7 +40,7 @@ jobs:
         working-directory: ./apps/mobile/android
 
       - name: Upload APK to github
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dmk-sample.apk
           path: ./apps/mobile/android/app/build/outputs/apk/release/app-release.apk

@@ -5,9 +5,8 @@ export type SignedTransactionInput = {
 };
 
 /**
- * The transaction format's steps of the signing task, behind
- * `btcLegacyTypes.TransactionSerializer`: a kit on another format, such as
- * Zcash's v5/v6, rebinds it.
+ * The transaction format's steps of the signing task, picked from the
+ * profile's transaction format.
  */
 export interface TransactionSerializer {
   // The fields before the inputs, then their count: the start of each 0x44

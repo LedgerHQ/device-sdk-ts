@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import {
   type AddressFormat,
-  type BtcLegacyErrorCodes,
   type GetAddressDAError,
   type GetAddressDAIntermediateValue,
   type GetAddressDAOutput,
@@ -10,6 +9,9 @@ import {
   type GetExtendedPublicKeyDAOutput,
   LITECOIN_PROFILE,
   SignerBtcLegacyBuilder,
+  type SignMessageDAError,
+  type SignMessageDAIntermediateValue,
+  type SignMessageDAOutput,
   type SignTransactionDAError,
   type SignTransactionDAIntermediateValue,
   type SignTransactionDAOutput,
@@ -93,7 +95,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
           checkOnDevice: boolean;
           skipOpenApp: boolean;
         },
-        GetAddressDAError<BtcLegacyErrorCodes>,
+        GetAddressDAError,
         GetAddressDAIntermediateValue
       >,
       {
@@ -116,7 +118,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
           derivationPath: string;
           skipOpenApp: boolean;
         },
-        GetExtendedPublicKeyDAError<BtcLegacyErrorCodes>,
+        GetExtendedPublicKeyDAError,
         GetExtendedPublicKeyDAIntermediateValue
       >,
       {
@@ -156,8 +158,34 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
       } satisfies DeviceActionProps<
         SignTransactionDAOutput,
         SignTransactionInput,
-        SignTransactionDAError<BtcLegacyErrorCodes>,
+        SignTransactionDAError,
         SignTransactionDAIntermediateValue
+      >,
+      {
+        title: "Sign message",
+        description: "Sign a message with a Litecoin key",
+        executeDeviceAction: ({ derivationPath, message, skipOpenApp }) =>
+          signer.signMessage(derivationPath, message, { skipOpenApp }),
+        initialValues: {
+          derivationPath: "44'/2'/0'/0/0",
+          message: "Hello World",
+          skipOpenApp: false,
+        },
+        labelSelector: {
+          derivationPath: "Derivation path",
+          message: "Message",
+          skipOpenApp: "Skip open app",
+        },
+        deviceModelId,
+      } satisfies DeviceActionProps<
+        SignMessageDAOutput,
+        {
+          derivationPath: string;
+          message: string;
+          skipOpenApp: boolean;
+        },
+        SignMessageDAError,
+        SignMessageDAIntermediateValue
       >,
     ],
     [deviceModelId, signer],

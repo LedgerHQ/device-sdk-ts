@@ -1,12 +1,13 @@
 import {
-  BTC_LEGACY_ERRORS,
+  BTC_LEGACY_APP_ERRORS,
   BtcLegacyAppCommandError,
+  BtcLegacyAppCommandErrorFactory,
 } from "./btcLegacyApplicationErrors";
 
-describe("BTC_LEGACY_ERRORS", () => {
+describe("BtcLegacyAppCommandErrorFactory", () => {
   it("should create a BtcLegacyAppCommandError from a status word", () => {
-    const error = BTC_LEGACY_ERRORS.factory({
-      ...BTC_LEGACY_ERRORS.errors["6985"],
+    const error = BtcLegacyAppCommandErrorFactory({
+      ...BTC_LEGACY_APP_ERRORS["6985"],
       errorCode: "6985",
     });
 

@@ -10,12 +10,16 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const HASH_INPUT_FINALIZE_FULL_INS = 0x4a;
 
@@ -26,29 +30,25 @@ export type HashOutputFullCommandArgs = {
 
 export type HashOutputFullCommandResponse = ApduResponse;
 
-export class LegacyHashOutputFullCommand<ErrorCodes extends string>
+export class HashOutputFullCommand
   implements
     Command<
       HashOutputFullCommandResponse,
       HashOutputFullCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "HashOutputFull";
 
   private readonly args: HashOutputFullCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     HashOutputFullCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: HashOutputFullCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: HashOutputFullCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -68,7 +68,7 @@ export class LegacyHashOutputFullCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<HashOutputFullCommandResponse, ErrorCodes> {
+  ): CommandResult<HashOutputFullCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefault(CommandResultFactory({ data: apduResponse }));

@@ -19,11 +19,12 @@ pnpm build:libs
 
 ## Environment variables
 
-| Variable         | Required                       | Default                             | Description                                                         |
-| ---------------- | ------------------------------ | ----------------------------------- | ------------------------------------------------------------------- |
-| `GATING_TOKEN`   | For CAL origin-gated features  | —                                   | Origin token                                                        |
-| `SPECULINHO_URL` | No                             | `https://speculinho.ledgerlabs.net` | Speculinho operator URL                                             |
-| `SPECULOS_SEED`  | For `solana-transaction-check` | Speculos' default test mnemonic     | Seed that group's emulators boot with: a funded wallet's, see below |
+| Variable          | Required                       | Default                                 | Description                                                                  |
+| ----------------- | ------------------------------ | --------------------------------------- | ---------------------------------------------------------------------------- |
+| `GATING_TOKEN`    | For CAL origin-gated features  | —                                       | Origin token                                                                 |
+| `ERC7730_API_URL` | For CAL test mode              | `https://app.devicesdk.ledger-test.com` | The sample app's signer API, see [CAL branch and mode](#cal-branch-and-mode) |
+| `SPECULINHO_URL`  | No                             | `https://speculinho.ledgerlabs.net`     | Speculinho operator URL                                                      |
+| `SPECULOS_SEED`   | For `solana-transaction-check` | Speculos' default test mnemonic         | Seed that group's emulators boot with: a funded wallet's, see below          |
 
 ## Running scenarios
 
@@ -76,6 +77,7 @@ requested `--device` is skipped rather than failed.
 | `safe`                      | stax, flex        | Safe account address verification                 |
 | `erc7730`                   | stax, nanox, flex | Per-dapp calldata descriptors                     |
 | `erc7730-typed-data`        | stax, nanox, flex | Per-dapp typed-data descriptors                   |
+| `erc7730-typed-data-v2`     | flex              | EIP-712 V2 descriptors                            |
 | `solana`                    | stax, nanox, flex | Solana transaction fixtures                       |
 | `solana-general-clear-sign` | stax, nanox, flex | Solana general (IDL-based) clear-signing fixtures |
 | `solana-transaction-check`  | stax, flex        | Transaction Check on the live backend, CI only    |
@@ -83,6 +85,12 @@ requested `--device` is skipped rather than failed.
 | `solana-v1`                 | —                 | Solana v1 fixtures — disabled, see below          |
 | `tron`                      | stax, nanox, flex | TRC10/TRC20 transfers, and Address Book on flex   |
 | `btc-legacy`                | stax, nanox, flex | Coin apps on the legacy Bitcoin protocol          |
+
+The `erc7730-typed-data-v2` cases assert the title EIP-712 V2 gives a described
+message, `Review typed message to <intent>`, and the formatted values, and forbid
+V1's `Contract <intent>` field, so a message signed through V1 or signed raw fails
+them. The one case that CAL does not describe asserts V2's raw display: a `From`
+field and no `Review struct`.
 
 The `solana-programs` group is **disabled**. Its cases pull transactions from an
 RPC rather than a fixture, so they carry no `expectedTexts` — and a case with
@@ -154,26 +162,27 @@ wallet's seed.
 
 ### Options
 
-| Option                         | Default           | Description                                        |
-| ------------------------------ | ----------------- | -------------------------------------------------- |
-| `--device <device>`            | every supported   | Run only scenarios supporting this device          |
-| `--concurrency <n>`            | `4`               | How many cases may hold an emulator at once        |
-| `--no-split`                   | split             | Run a whole fixture on one emulator, in order      |
-| `--log-level <level>`          | `info`            | Console log level                                  |
-| `--log-dir <path>`             | —                 | One log file per case                              |
-| `--file-log-level <level>`     | `--log-level`     | File log level                                     |
-| `--screenshot-folder-path`     | —                 | Save signing screenshots                           |
-| `--speculinho-url <url>`       | `SPECULINHO_URL`  | Speculinho operator URL                            |
-| `--speculos-http-timeout <ms>` | `0` (none)        | Timeout for Speculos pod requests                  |
-| `--rpc-url <url>`              | Ledger endpoint   | Solana RPC, unused while `solana-programs` is off  |
-| `--derivation-path <path>`     | `44'/60'/0'/0/0`  | Ethereum derivation path                           |
-| `--solana-derivation-path`     | `44'/501'/0'`     | Solana derivation path                             |
-| `--tron-derivation-path`       | `44'/195'/0'/0/0` | Tron derivation path                               |
-| `--os-version <version>`       | defaults file     | Override the default OS version for a one-off run  |
-| `--app-eth-version <version>`  | defaults file     | Override the default Ethereum app version          |
-| `--app-sol-version <version>`  | defaults file     | Override the default Solana app version            |
-| `--app-trx-version <version>`  | defaults file     | Override the default Tron app version              |
-| `--erc7730-files <files...>`   | —                 | Inject descriptors; also switches CAL to test mode |
+| Option                         | Default           | Description                                           |
+| ------------------------------ | ----------------- | ----------------------------------------------------- |
+| `--device <device>`            | every supported   | Run only scenarios supporting this device             |
+| `--concurrency <n>`            | `4`               | How many cases may hold an emulator at once           |
+| `--no-split`                   | split             | Run a whole fixture on one emulator, in order         |
+| `--log-level <level>`          | `info`            | Console log level                                     |
+| `--log-dir <path>`             | —                 | One log file per case                                 |
+| `--file-log-level <level>`     | `--log-level`     | File log level                                        |
+| `--screenshot-folder-path`     | —                 | Save signing screenshots                              |
+| `--speculinho-url <url>`       | `SPECULINHO_URL`  | Speculinho operator URL                               |
+| `--speculos-http-timeout <ms>` | `0` (none)        | Timeout for Speculos pod requests                     |
+| `--rpc-url <url>`              | Ledger endpoint   | Solana RPC, unused while `solana-programs` is off     |
+| `--derivation-path <path>`     | `44'/60'/0'/0/0`  | Ethereum derivation path                              |
+| `--solana-derivation-path`     | `44'/501'/0'`     | Solana derivation path                                |
+| `--tron-derivation-path`       | `44'/195'/0'/0/0` | Tron derivation path                                  |
+| `--os-version <version>`       | defaults file     | Override the default OS version for a one-off run     |
+| `--app-eth-version <version>`  | defaults file     | Override the default Ethereum app version             |
+| `--app-sol-version <version>`  | defaults file     | Override the default Solana app version               |
+| `--app-trx-version <version>`  | defaults file     | Override the default Tron app version                 |
+| `--cal-branch <branch>`        | `main`            | CAL branch to read: `main`, `next` or `demo`          |
+| `--erc7730-files <files...>`   | —                 | Inject descriptors; they also switch CAL to test mode |
 
 ### Scenario files
 
@@ -203,7 +212,7 @@ sits in is free — `erc7730/uniswap/` holds one scenario of each group.
 | `coinApp`                 | yes      | `Ethereum`, `Solana`, `Tron` or a legacy Bitcoin app (see below)                                        |
 | `cases`                   | yes\*    | The inputs; `solanaProgram` takes none, its input comes from the RPC                                    |
 | `mode`                    | no       | `parallel` (default) or `sequential`                                                                    |
-| `osVersion`, `appVersion` | no       | Override the device's pin, together                                                                     |
+| `osVersion`, `appVersion` | no       | Override the device's pin, together; `osVersion` may map each device to its own OS                      |
 | `options`                 | no       | `blindSigningEnabled`, `skipOriginToken`, `addressBook`, `useRpc`, `distill`, `transactionCheckEnabled` |
 
 A case may carry keys prefixed with `_`, which the tester never reads. They are
@@ -307,6 +316,23 @@ cases. A unit test fails if a contacts scenario stops pinning its own version,
 and another resolves `default_versions.json` for every scenario and device so a
 bad edit fails in CI rather than while acquiring a pod.
 
+The EIP-712 V1 typed-data scenarios (`erc7730-typed-data`, and the typed-data
+files of `gating` and `core`) pin Ethereum 1.23.0, the last app the signer drives
+through V1: from 1.24.0 it signs typed data through V2. Each device carries 1.23.0
+under its own OS, so `osVersion` maps each device to its own:
+
+```json
+{
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0"
+}
+```
+
+Bumps never move these pins, so V1 keeps running on the last builds that have
+it. Every V1 case forbids V2's `Review typed message to` title, and every case
+that CAL describes also expects V1's `Contract <intent>` field. A unit test fails
+if a V1 typed-data scenario follows `default_versions.json`.
+
 Resolution order is the scenario's own pin first, then `--os-version` /
 `--app-eth-version` / `--app-sol-version` for a one-off, then
 `default_versions.json`. A scenario pins itself because the feature exists in no
@@ -324,9 +350,63 @@ ready; merging stays manual. Dev and RC builds are ignored, and the OS only move
 when the current one does not carry the new version. The same bump runs locally
 with `pnpm bump-versions <family>`.
 
+## CAL branch and mode
+
+A run reads one CAL branch, `main` unless `--cal-branch` names another, and
+verifies one of CAL's two signature sets:
+
+| Mode   | The device verifies                        | Speculos                    | CAL interceptor |
+| ------ | ------------------------------------------ | --------------------------- | --------------- |
+| `prod` | CAL's production signatures                | production PKI root (`-p`)  | off             |
+| `test` | CAL's staging-key signatures (`test` slot) | its own test root (no `-p`) | on              |
+
+Only `main` carries valid production signatures throughout. On `next`, an entry
+has none until the quorum signs it (once or twice a week), or the stale one of
+its previous payload, while its `test` signature is re-made on every push. So
+any other branch runs in `test` mode, and so does `--erc7730-files`, whose
+descriptors the test key signs; `main` without them runs in `prod` mode. Without
+either option a run is unchanged: `main`, prod mode, no interceptor.
+
+Test mode starts the CAL interceptor from `@ledgerhq/cal-interceptor` for the
+whole process. It relies on the sample app's signer API, at `ERC7730_API_URL`:
+
+- `/api/certificates` serves CAL's certificates for the staging key, re-signed
+  with Speculos's test root. They load once at startup, and the run fails there
+  if they cannot be loaded;
+- metadata-service descriptors, which only carry a prod signature, are fetched
+  through its re-signing proxy, `/api/dynamic-descriptor-proxy/…`;
+- `--erc7730-files` go through `/api/process-erc7730-descriptor`.
+
+`pnpm sample flask-dev` serves the signer locally on port 5328. The run first
+checks `/api/signer-info` and stops if the signer's re-signing proxy is older
+than the tester needs, as the deployed sample app can be until its next deploy:
+run the signer locally then.
+
+```bash
+# CAL next
+pnpm cs-tester cli test erc7730 solana --cal-branch next
+
+# Against a local signer
+ERC7730_API_URL=http://127.0.0.1:5328 pnpm cs-tester cli test erc7730:uniswap --cal-branch next
+```
+
+The run header and the summary name the branch and the mode. On another branch
+than `main`, they also name the crypto-assets commit CAL served, from the
+`X-Ledger-Commit` header of one request made at startup: `next` moves several
+times a day. If it cannot be read, the run warns and carries on.
+
+A branch other than `main` changes nothing for Tron, whose TRC10 descriptors
+carry the same prod payload in both signature slots, checked by a key built
+into the app, nor for the legacy Bitcoin apps, which use no CAL. The tester
+warns when such a run selects them.
+
+Local runs need `GATING_TOKEN`: CAL's `/dapps` answers 403 without an origin
+token and 401 with an invalid one, so no calldata descriptor would load.
+
 ## ERC7730 Clear Signing Support
 
-Inject custom ERC7730 descriptors to test contracts not yet in the production CAL:
+Inject custom ERC7730 descriptors to test contracts not yet in the production
+CAL. The run is in test mode, see [CAL branch and mode](#cal-branch-and-mode):
 
 ```bash
 # One descriptor, against a single scenario

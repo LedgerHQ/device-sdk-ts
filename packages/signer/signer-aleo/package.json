@@ -1,7 +1,7 @@
 {
   "name": "@ledgerhq/device-signer-kit-aleo",
   "version": "0.4.1",
-  "private": false,
+  "private": true,
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -43,7 +43,7 @@
     "purify-ts": "catalog:",
     "reflect-metadata": "catalog:",
     "xstate": "catalog:",
-    "@ledgerhq/context-module": "^2.11.0"
+    "@ledgerhq/context-module": "workspace:^"
   },
   "devDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
@@ -58,6 +58,6 @@
   },
   "peerDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
-    "@ledgerhq/context-module": "^2.11.0"
+    "@ledgerhq/context-module": "workspace:^"
   }
 }

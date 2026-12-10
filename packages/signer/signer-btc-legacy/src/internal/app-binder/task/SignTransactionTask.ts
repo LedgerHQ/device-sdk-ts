@@ -13,23 +13,27 @@ import {
 } from "@ledgerhq/device-management-kit";
 import { inject, injectable } from "inversify";
 
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import { type LegacyCreateTransactionArg } from "@api/model/CreateTransactionArg";
 import { type LegacyCoinProfile } from "@api/model/LegacyCoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
-import { LegacyHashOutputFullCommand } from "@internal/app-binder/command/HashOutputFullCommand";
-import { LegacyProvideOutputFullChangePathCommand } from "@internal/app-binder/command/ProvideOutputFullChangePathCommand";
-import { LegacySaplingOutputCommitCommand } from "@internal/app-binder/command/SaplingOutputCommitCommand";
-import { LegacySignTransactionCommand } from "@internal/app-binder/command/SignTransactionCommand";
-import { LegacyStartUntrustedHashTransactionInputCommand } from "@internal/app-binder/command/StartUntrustedHashTransactionInputCommand";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
+import { HashOutputFullCommand } from "@internal/app-binder/command/HashOutputFullCommand";
+import { ProvideOutputFullChangePathCommand } from "@internal/app-binder/command/ProvideOutputFullChangePathCommand";
+import { SaplingOutputCommitCommand } from "@internal/app-binder/command/SaplingOutputCommitCommand";
+import { SignTransactionCommand } from "@internal/app-binder/command/SignTransactionCommand";
+import { StartUntrustedHashTransactionInputCommand } from "@internal/app-binder/command/StartUntrustedHashTransactionInputCommand";
 import {
   TRANSACTION_TYPE,
   type TransactionType,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import { SaplingTransactionSerializer } from "@internal/app-binder/task/format/SaplingTransactionSerializer";
+import { StandardTransactionSerializer } from "@internal/app-binder/task/format/StandardTransactionSerializer";
+import { StandardTrustedInputSerializer } from "@internal/app-binder/task/format/StandardTrustedInputSerializer";
 import {
   type SignedTransactionInput,
   type TransactionSerializer,
 } from "@internal/app-binder/task/format/TransactionSerializer";
-import { type GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
+import { GetTrustedInputTask } from "@internal/app-binder/task/GetTrustedInputTask";
 import {
   compressPublicKey,
   createVarint,
@@ -43,7 +47,7 @@ import {
   splitOutputBlocks,
   splitScriptBlocks,
 } from "@internal/app-binder/task/utils/legacyTransactionUtils";
-import { btcLegacyTypes } from "@internal/btcLegacyTypes";
+import { externalTypes } from "@internal/externalTypes";
 
 // A trusted input starts with a 4-byte magic and nonce, then the prevout.
 const TRUSTED_INPUT_PREVOUT_OFFSET = 4;
@@ -53,12 +57,12 @@ const WITNESS_ITEM_COUNT = 0x02;
 // Ledger Wallet sends no expiry height for Komodo.
 const EMPTY_EXPIRY_HEIGHT = new Uint8Array(4);
 
-type SignTransactionTaskError<ErrorCodes extends string> =
-  CommandErrorResult<ErrorCodes>["error"];
+type SignTransactionTaskError =
+  CommandErrorResult<BtcLegacyErrorCodes>["error"];
 
-export type SignTransactionTaskResult<ErrorCodes extends string> = DmkResult<
+export type SignTransactionTaskResult = DmkResult<
   HexaString,
-  SignTransactionTaskError<ErrorCodes>
+  SignTransactionTaskError
 >;
 
 type SignedInput = {
@@ -85,15 +89,22 @@ type InputKind = "legacy" | "native" | "wrapped";
  *   its signature.
  */
 @injectable()
-export class SignTransactionTask<ErrorCodes extends string> {
+export class SignTransactionTask {
+  private readonly getTrustedInputTask = new GetTrustedInputTask(
+    new StandardTrustedInputSerializer(),
+  );
+
+  private readonly serializer: TransactionSerializer;
+
   constructor(
-    @inject(btcLegacyTypes.Profile)
-    private readonly profile: LegacyCoinProfile<ErrorCodes>,
-    @inject(btcLegacyTypes.GetTrustedInputTask)
-    private readonly getTrustedInputTask: GetTrustedInputTask<ErrorCodes>,
-    @inject(btcLegacyTypes.TransactionSerializer)
-    private readonly serializer: TransactionSerializer,
-  ) {}
+    @inject(externalTypes.Profile)
+    private readonly profile: LegacyCoinProfile,
+  ) {
+    this.serializer =
+      profile.transactionFormat === "sapling"
+        ? new SaplingTransactionSerializer()
+        : new StandardTransactionSerializer();
+  }
 
   /**
    * Checks the arguments without the device. The app binder calls it before
@@ -170,7 +181,7 @@ export class SignTransactionTask<ErrorCodes extends string> {
   async run(
     api: InternalApi,
     transaction: LegacyCreateTransactionArg,
-  ): Promise<SignTransactionTaskResult<ErrorCodes>> {
+  ): Promise<SignTransactionTaskResult> {
     const error = this.validate(transaction);
     if (error !== undefined) {
       return DmkResultFactory({ error });
@@ -219,7 +230,7 @@ export class SignTransactionTask<ErrorCodes extends string> {
     const publicKeys: Uint8Array[] = [];
     for (const derivationPath of associatedKeysets) {
       const result = await api.sendCommand(
-        new LegacyGetAddressCommand({ derivationPath }, this.profile.errors),
+        new GetAddressCommand({ derivationPath }),
       );
       if (!isSuccessCommandResult(result)) {
         return DmkResultFactory({ error: result.error });
@@ -278,10 +289,12 @@ export class SignTransactionTask<ErrorCodes extends string> {
       }
 
       const signature = await api.sendCommand(
-        new LegacySignTransactionCommand(
-          { derivationPath, lockTime, sigHashType, expiryHeight },
-          this.profile.errors,
-        ),
+        new SignTransactionCommand({
+          derivationPath,
+          lockTime,
+          sigHashType,
+          expiryHeight,
+        }),
       );
       if (!isSuccessCommandResult(signature)) {
         return DmkResultFactory({ error: signature.error });
@@ -353,7 +366,7 @@ export class SignTransactionTask<ErrorCodes extends string> {
     api: InternalApi,
     signedInputs: SignedInput[],
     transactionType?: TransactionType,
-  ): Promise<SignTransactionTaskError<ErrorCodes> | undefined> {
+  ): Promise<SignTransactionTaskError | undefined> {
     const newTransaction = transactionType !== undefined;
     const chunks: Uint8Array[] = [];
 
@@ -369,15 +382,12 @@ export class SignTransactionTask<ErrorCodes extends string> {
     });
 
     const header = await api.sendCommand(
-      new LegacyStartUntrustedHashTransactionInputCommand(
-        {
-          newTransaction,
-          firstRound: true,
-          transactionData: this.serializer.serializeHeader(signedInputs.length),
-          transactionType,
-        },
-        this.profile.errors,
-      ),
+      new StartUntrustedHashTransactionInputCommand({
+        newTransaction,
+        firstRound: true,
+        transactionData: this.serializer.serializeHeader(signedInputs.length),
+        transactionType,
+      }),
     );
     if (!isSuccessCommandResult(header)) {
       return header.error;
@@ -385,15 +395,12 @@ export class SignTransactionTask<ErrorCodes extends string> {
 
     for (const transactionData of chunks) {
       const result = await api.sendCommand(
-        new LegacyStartUntrustedHashTransactionInputCommand(
-          {
-            newTransaction,
-            firstRound: false,
-            transactionData,
-            transactionType,
-          },
-          this.profile.errors,
-        ),
+        new StartUntrustedHashTransactionInputCommand({
+          newTransaction,
+          firstRound: false,
+          transactionData,
+          transactionType,
+        }),
       );
       if (!isSuccessCommandResult(result)) {
         return result.error;
@@ -407,12 +414,13 @@ export class SignTransactionTask<ErrorCodes extends string> {
     api: InternalApi,
     lockTime: number,
     expiryHeight: Uint8Array,
-  ): Promise<SignTransactionTaskError<ErrorCodes> | undefined> {
+  ): Promise<SignTransactionTaskError | undefined> {
     const result = await api.sendCommand(
-      new LegacySaplingOutputCommitCommand(
-        { lockTime, sigHashType: SIGHASH_ALL, expiryHeight },
-        this.profile.errors,
-      ),
+      new SaplingOutputCommitCommand({
+        lockTime,
+        sigHashType: SIGHASH_ALL,
+        expiryHeight,
+      }),
     );
     return isSuccessCommandResult(result) ? undefined : result.error;
   }
@@ -421,13 +429,10 @@ export class SignTransactionTask<ErrorCodes extends string> {
     api: InternalApi,
     outputScript: Uint8Array,
     changePath: string | undefined,
-  ): Promise<SignTransactionTaskError<ErrorCodes> | undefined> {
+  ): Promise<SignTransactionTaskError | undefined> {
     if (changePath) {
       const result = await api.sendCommand(
-        new LegacyProvideOutputFullChangePathCommand(
-          { derivationPath: changePath },
-          this.profile.errors,
-        ),
+        new ProvideOutputFullChangePathCommand({ derivationPath: changePath }),
       );
       if (!isSuccessCommandResult(result)) {
         return result.error;
@@ -437,10 +442,10 @@ export class SignTransactionTask<ErrorCodes extends string> {
     const blocks = splitOutputBlocks(outputScript);
     for (const [index, outputChunk] of blocks.entries()) {
       const result = await api.sendCommand(
-        new LegacyHashOutputFullCommand(
-          { outputChunk, isLastChunk: index === blocks.length - 1 },
-          this.profile.errors,
-        ),
+        new HashOutputFullCommand({
+          outputChunk,
+          isLastChunk: index === blocks.length - 1,
+        }),
       );
       if (!isSuccessCommandResult(result)) {
         return result.error;

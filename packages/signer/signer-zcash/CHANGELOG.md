@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- [#2314](https://github.com/LedgerHQ/device-sdk-ts/pull/2314) [`c8a8365`](https://github.com/LedgerHQ/device-sdk-ts/commit/c8a836513e247bfd106917733dadec716902d53a) Thanks [@cted-ledger](https://github.com/cted-ledger)! - Accept an NU8 activation height with a transparent Zcash transaction, and sign under the NU8 branch id from that height. Keep the `consensusBranchId` of a previous transaction whose input carries no height. Refuse a V7 (ZIP 248) previous transaction with `UnsupportedV7TransactionError` before any APDU.
+
 ## 0.11.0
 
 ### Minor Changes

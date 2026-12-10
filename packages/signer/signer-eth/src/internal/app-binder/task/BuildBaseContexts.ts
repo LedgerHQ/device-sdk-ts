@@ -216,6 +216,8 @@ export class BuildBaseContexts {
       case ClearSignContextType.ETHEREUM_MAP_ENTRY:
       case ClearSignContextType.ETHEREUM_SAFE:
       case ClearSignContextType.ETHEREUM_SIGNER:
+      case ClearSignContextType.ETHEREUM_EIP712_MESSAGE_INFO:
+      case ClearSignContextType.ETHEREUM_EIP712_FIELD_DESCRIPTION:
         return false;
       default: {
         const uncoveredType: never = type;
@@ -245,6 +247,8 @@ export class BuildBaseContexts {
       case ClearSignContextType.ETHEREUM_EXTERNAL_PLUGIN:
       case ClearSignContextType.ETHEREUM_SAFE:
       case ClearSignContextType.ETHEREUM_SIGNER:
+      case ClearSignContextType.ETHEREUM_EIP712_MESSAGE_INFO:
+      case ClearSignContextType.ETHEREUM_EIP712_FIELD_DESCRIPTION:
         return false;
       default: {
         const uncoveredType: never = type;
@@ -291,7 +295,7 @@ export class BuildBaseContexts {
         appConfig,
         new EthereumApplicationResolver(),
       )
-        // 1.23.0 release candidates and dev builds already carry maps
+        // release candidates and dev builds already carry the maps format
         .withMinVersionInclusiveAcceptingPrerelease(
           MIN_ETH_APP_VERSION_FOR_MAPS,
         )
@@ -350,6 +354,8 @@ export class BuildBaseContexts {
       /* not used here */
       case ClearSignContextType.ETHEREUM_SAFE:
       case ClearSignContextType.ETHEREUM_SIGNER:
+      case ClearSignContextType.ETHEREUM_EIP712_MESSAGE_INFO:
+      case ClearSignContextType.ETHEREUM_EIP712_FIELD_DESCRIPTION:
         return 90;
 
       default: {

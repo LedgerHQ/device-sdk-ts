@@ -1,6 +1,5 @@
 import { hexaStringToBuffer } from "@ledgerhq/device-management-kit";
 import {
-  type BtcLegacyErrorCodes,
   type LegacyCreateTransactionArg,
   type LegacyTransaction,
   type SignerBtcLegacy,
@@ -79,9 +78,9 @@ const toCreateTransactionArg = (
  */
 @injectable()
 export class BtcLegacySigningService implements SigningService {
-  private signer: SignerBtcLegacy<BtcLegacyErrorCodes> | null = null;
+  private signer: SignerBtcLegacy | null = null;
 
-  setSigner(signer: SignerBtcLegacy<BtcLegacyErrorCodes>): void {
+  setSigner(signer: SignerBtcLegacy): void {
     this.signer = signer;
   }
 

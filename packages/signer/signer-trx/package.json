@@ -1,7 +1,7 @@
 {
   "name": "@ledgerhq/device-signer-kit-tron",
   "version": "0.3.1",
-  "private": false,
+  "private": true,
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -59,7 +59,7 @@
     "ts-node": "catalog:"
   },
   "peerDependencies": {
-    "@ledgerhq/context-module": "^2.11.0",
+    "@ledgerhq/context-module": "workspace:^",
     "@ledgerhq/device-management-kit": "workspace:^"
   }
 }

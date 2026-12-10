@@ -8,6 +8,7 @@ import {
 import { type Either, Left, Right } from "purify-ts";
 import { assign, createMachine } from "xstate";
 
+import { isAppStorageSupported } from "@api/command/OsUpdate/Backup/BackupAppStorageCommand";
 import { makeDeviceActionInternalApiMock } from "@api/device-action/__test-utils__/makeInternalApi";
 import { testDeviceActionStates } from "@api/device-action/__test-utils__/testDeviceActionStates";
 import { CreateBackupDeviceAction } from "@api/device-action/OsUpdate/Backup/CreateBackupDeviceAction";
@@ -29,6 +30,15 @@ import { goToDashboard } from "@api/device-action/OsUpdate/Shared/Substeps/GoToD
 import { listInstalledApps } from "@api/device-action/OsUpdate/Shared/Substeps/ListInstalledApps";
 import { waitForAppAndVersion } from "@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion";
 
+vi.mock(
+  "@api/command/OsUpdate/Backup/BackupAppStorageCommand",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@api/command/OsUpdate/Backup/BackupAppStorageCommand")
+    >()),
+    isAppStorageSupported: vi.fn(),
+  }),
+);
 vi.mock("@api/device-action/OsUpdate/Backup/Substeps/GetLanguageId");
 vi.mock("@api/device-action/OsUpdate/Backup/Substeps/GetIsOnboarded");
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard");
@@ -100,6 +110,8 @@ describe("BackupDeviceAction", () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    // App storage is bypassed in production; enabled here to cover the flow
+    vi.mocked(isAppStorageSupported).mockReturnValue(true);
   });
 
   // ─── Setup helpers ──────────────────────────────────────────────────────────
@@ -226,6 +238,49 @@ describe("BackupDeviceAction", () => {
           expectedStates,
           makeDeviceActionInternalApiMock(),
           { onDone: resolve, onError: reject },
+        );
+      }));
+
+    it("should skip BackupAppsStorage and back up apps without data when app storage is not supported", () =>
+      new Promise<void>((resolve, reject) => {
+        vi.mocked(isAppStorageSupported).mockReturnValue(false);
+        setupWaitForAppAndVersion();
+        setupGoToDashboard();
+        setupGetIsOnboarded();
+        setupGetLanguageId();
+        setupListInstalledApps();
+        const backupAppsStorageRun = vi.fn();
+        vi.mocked(backupAppsStorage).mockReturnValue(backupAppsStorageRun);
+        setupDownloadCls();
+        setupStaxModel();
+
+        const expectedStates: CreateBackupDAState[] = [
+          pendingState(CreateBackupSteps.WaitForAppAndVersion),
+          pendingState(CreateBackupSteps.WaitForAppAndVersion),
+          pendingState(CreateBackupSteps.GetIsOnboarded),
+          pendingState(CreateBackupSteps.GetLanguage),
+          pendingState(CreateBackupSteps.ListInstalledApps),
+          pendingState(CreateBackupSteps.ListInstalledApps),
+          pendingState(CreateBackupSteps.DownloadCustomLockScreen),
+          pendingState(CreateBackupSteps.DownloadCustomLockScreen),
+          completedState({
+            languageId: 1,
+            installedApps: [{ appName: "TestApp", data: undefined }],
+            clsHexImage: "0x0102",
+          }),
+        ];
+
+        testDeviceActionStates(
+          makeDeviceAction(),
+          expectedStates,
+          makeDeviceActionInternalApiMock(),
+          {
+            onDone: () => {
+              expect(backupAppsStorageRun).not.toHaveBeenCalled();
+              resolve();
+            },
+            onError: reject,
+          },
         );
       }));
 
@@ -404,6 +459,7 @@ describe("BackupDeviceAction", () => {
         setupGetIsOnboarded();
         setupGetLanguageId();
         setupListInstalledApps();
+        setupStaxModel(); // needed by the app storage support guard
         setupDownloadCls(); // registered in actors but never invoked (always hasError guard fires first)
         const error = new BackupAppsStorageError(new Error("storage failed"));
         vi.mocked(backupAppsStorage).mockReturnValue(() =>

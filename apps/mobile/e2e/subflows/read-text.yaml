@@ -1,0 +1,10 @@
+# Posts the text of the element ID to RESULT_URL.
+appId: com.ledger.dmk.samplern
+---
+- extendedWaitUntil:
+    visible:
+      id: ${ID}
+    timeout: 30000
+- copyTextFrom:
+    id: ${ID}
+- evalScript: "${http.post(RESULT_URL, { body: maestro.copiedText })}"

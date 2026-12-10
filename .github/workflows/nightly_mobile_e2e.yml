@@ -1,0 +1,182 @@
+name: "[Tests] Mobile e2e Nightly"
+on:
+  schedule:
+    # Run every day at 1:00 AM UTC
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: "Only run the cases whose name matches"
+        required: false
+        default: ""
+      details:
+        description: "Extra line for the Slack notification"
+        required: false
+        default: ""
+      runner:
+        description: "Runner label, for one run (default: vars.MOBILE_E2E_RUNNER, else ubuntu-22.04)"
+        required: false
+        default: ""
+      speculos:
+        description: "Also run the cases on a live Speculos, for one run (the runner must reach Speculinho)"
+        type: boolean
+        required: false
+        default: false
+
+env:
+  FORCE_COLOR: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  # The Speculos cases need a runner with KVM that reaches Speculinho and its
+  # Speculos instances. Once there is one, set the repository variables
+  # MOBILE_E2E_RUNNER to its label and MOBILE_E2E_SPECULOS to 1.
+  SPECULOS: ${{ (inputs.speculos || vars.MOBILE_E2E_SPECULOS == '1') && '1' || '' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mobile-e2e:
+    name: Mobile e2e (Android, release app)
+    # The emulator needs KVM, which our self-hosted runners lack today.
+    runs-on: ${{ inputs.runner || vars.MOBILE_E2E_RUNNER || 'ubuntu-22.04' }}
+    # About 3–4 minutes per Speculos case, plus the APK build.
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/setup-composite
+
+      - uses: ./.github/actions/setup-android-composite
+        with:
+          java-version: "17"
+          packages: "platform-tools"
+
+      # Only where the runner user can't use KVM yet: a self-hosted runner may
+      # already allow it, and not allow sudo.
+      - name: Enable KVM
+        run: |
+          if [ -w /dev/kvm ]; then
+            echo "KVM is already usable."
+            exit 0
+          fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Maestro
+        env:
+          MAESTRO_VERSION: "2.12.1"
+          MAESTRO_SHA256: "54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Build the app libs and the mock server
+        run: pnpm turbo run build --filter=@ledgerhq/device-management-kit-mobile-sample^... --filter=@ledgerhq/device-mock-server
+
+      # With SPECULOS, the mock server proxies the app commands to Speculinho.
+      # Without it, it answers from the cases' mocks and its own simulation.
+      - name: Start the mock server
+        run: |
+          mkdir -p apps/mobile/e2e/out
+          if [ "$SPECULOS" = "1" ]; then
+            nohup pnpm --filter @ledgerhq/device-mock-server start > apps/mobile/e2e/out/mock-server.log 2>&1 &
+          else
+            SPECULINHO_URL= nohup pnpm --filter @ledgerhq/device-mock-server start > apps/mobile/e2e/out/mock-server.log 2>&1 &
+          fi
+          timeout 60 sh -c 'until curl -sf http://127.0.0.1:9752/health; do sleep 1; done'
+
+      # Built before the emulator starts: building beside it starves it and its
+      # launcher stops responding. The release app embeds its bundle: no Metro.
+      - name: Build the release APK
+        working-directory: apps/mobile/android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
+        run: ./gradlew assembleRelease
+
+      - name: Check the app doesn't contain the gating token
+        env:
+          GATING_TOKEN: ${{ secrets.GATING_TOKEN }}
+        run: |
+          unzip -p apps/mobile/android/app/build/outputs/apk/release/app-release.apk assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle"
+          if [ -n "$GATING_TOKEN" ] && grep -qaFf <(printf '%s' "$GATING_TOKEN") "$RUNNER_TEMP/index.android.bundle"; then
+            echo "::error::The app's JS bundle contains GATING_TOKEN"
+            exit 1
+          fi
+
+      - name: Run the e2e cases on an emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          GREP: ${{ inputs.grep }}
+          # Passed to the app as a launch argument: never built into it.
+          GATING_TOKEN: ${{ secrets.GATING_TOKEN }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          # The default profile's screen is too short for the flows.
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          working-directory: apps/mobile
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb reverse tcp:9752 tcp:9752
+            pnpm e2e:nightly ${GREP:+-t "$GREP"}
+
+      - name: Collect the logs without the gating token
+        id: scrub
+        if: ${{ !cancelled() }}
+        env:
+          GATING_TOKEN: ${{ secrets.GATING_TOKEN }}
+        run: |
+          mkdir -p apps/mobile/e2e/out/maestro
+          cp -r ~/.maestro/tests/. apps/mobile/e2e/out/maestro/ 2>/dev/null || true
+          if [ -n "$GATING_TOKEN" ]; then
+            find apps/mobile/e2e/out -type f -exec perl -pi -e 's/\Q$ENV{GATING_TOKEN}\E/***/g' {} +
+            if grep -rlaFf <(printf '%s' "$GATING_TOKEN") apps/mobile/e2e/out; then
+              echo "::error::The logs still contain GATING_TOKEN"
+              exit 1
+            fi
+          fi
+
+      # Only scrubbed logs are published: the repository is public.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && steps.scrub.outcome == 'success' }}
+        with:
+          name: mobile-e2e-logs
+          path: apps/mobile/e2e/out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # A case that failed on a runtime error and passed on a retry is green.
+      - name: Fail on runtime errors seen in any attempt
+        if: ${{ !cancelled() && steps.scrub.outcome == 'success' }}
+        run: |
+          if grep -l E2E_RUNTIME_ERROR apps/mobile/e2e/out/*.logcat.txt 2>/dev/null; then
+            echo "::error::The app reported runtime errors, in the logcat files listed above"
+            exit 1
+          fi
+
+  notify:
+    name: Notify Slack
+    needs: [mobile-e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/slack-notify-composite
+        with:
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          slack-channel-id: ${{ vars.SLACK_CHANNEL_ID }}
+          results: ${{ join(needs.*.result, ',') }}
+          details: ${{ inputs.details }}

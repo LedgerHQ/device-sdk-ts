@@ -12,6 +12,7 @@ import {
 
 import { GetTrustedInputCommand } from "@internal/app-binder/command/GetTrustedInputCommand";
 import { UnsupportedV6TransactionError } from "@internal/app-binder/command/utils/UnsupportedV6TransactionError";
+import { UnsupportedV7TransactionError } from "@internal/app-binder/command/utils/UnsupportedV7TransactionError";
 import {
   ironwoodV6OnChainTxHex,
   ironwoodV6ShieldedChunksHex,
@@ -727,19 +728,46 @@ describe("GetTrustedInputTask", () => {
   });
 
   it("rejects a transaction version the device app does not handle in this flow", async () => {
-    const v7Header = "070000800a27a726f04dec4d00000000a6233300";
+    const v8Header = "080000800a27a726f04dec4d00000000a6233300";
 
     await expect(
       new GetTrustedInputTask(apiMock, {
-        transaction: hexToBytes(v7Header),
+        transaction: hexToBytes(v8Header),
         indexLookup: 0,
       }).run(),
     ).rejects.toThrow(
-      "Unsupported transaction version 7 while splitting trusted input chunks",
+      "Unsupported transaction version 8 while splitting trusted input chunks",
     );
 
     expect(apiMock.sendCommand).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["an overwintered v7 header", "07000080"],
+    ["a v7 version word without the overwintered bit", "07000000"],
+  ])(
+    "reports %s as an unsupported v7 previous transaction before any APDU",
+    async (_label, versionWord) => {
+      // ZIP 248 version group id 0x8787a320, then the NU8 branch id 0x42e13092.
+      const v7Header = `${versionWord}20a387879230e14200000000`;
+
+      const result = await new GetTrustedInputTask(apiMock, {
+        transaction: hexToBytes(v7Header),
+        indexLookup: 0,
+      }).run();
+
+      expect(apiMock.sendCommand).not.toHaveBeenCalled();
+      expect(result).toEqual(
+        DmkResultFactory({ error: new UnsupportedV7TransactionError() }),
+      );
+      if (!isSuccessDmkResult(result)) {
+        const error = result.error as UnsupportedV7TransactionError;
+        expect(error).toBeInstanceOf(UnsupportedV7TransactionError);
+        expect(error.errorCode).toBe("unsupported_v7_transaction");
+        expect(error.message).toContain("V7 (ZIP 248)");
+      }
+    },
+  );
 
   it("throws for malformed transaction input before sending any command", async () => {
     await expect(

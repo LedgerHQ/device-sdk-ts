@@ -12,8 +12,7 @@ import {
 import { lastValueFrom } from "rxjs";
 
 import { LITECOIN_PROFILE } from "@api/profiles/litecoinProfile";
-import { LegacyGetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
-import { type BtcLegacyErrorCodes } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { GetAddressCommand } from "@internal/app-binder/command/GetAddressCommand";
 import { type SignTransactionTask } from "@internal/app-binder/task/SignTransactionTask";
 
 import { BtcLegacyAppBinder } from "./BtcLegacyAppBinder";
@@ -27,7 +26,7 @@ describe("BtcLegacyAppBinder", () => {
   const signTransactionTask = {
     run,
     validate,
-  } as unknown as SignTransactionTask<BtcLegacyErrorCodes>;
+  } as unknown as SignTransactionTask;
   const logger = {} as LoggerPublisherService;
   const loggerFactory = vi.fn().mockReturnValue(logger);
 
@@ -60,7 +59,7 @@ describe("BtcLegacyAppBinder", () => {
         sessionId,
         deviceAction: new SendCommandInAppDeviceAction({
           input: {
-            command: new LegacyGetAddressCommand(args, LITECOIN_PROFILE.errors),
+            command: new GetAddressCommand(args),
             appName: "Litecoin",
             requiredUserInteraction: UserInteractionRequired.None,
             skipOpenApp: false,
@@ -68,7 +67,7 @@ describe("BtcLegacyAppBinder", () => {
           logger,
         }),
       });
-      expect(loggerFactory).toHaveBeenCalledWith("LegacyGetAddressCommand");
+      expect(loggerFactory).toHaveBeenCalledWith("GetAddressCommand");
     });
 
     it("should require the address verification when checking on device", () => {
@@ -154,6 +153,67 @@ describe("BtcLegacyAppBinder", () => {
       });
       expect(executeDeviceAction).not.toHaveBeenCalled();
     });
+  });
+
+  describe("signMessage", () => {
+    it("should run the sign message task in the profile's app", () => {
+      const binder = new BtcLegacyAppBinder(
+        dmk,
+        sessionId,
+        LITECOIN_PROFILE,
+        signTransactionTask,
+        loggerFactory,
+      );
+
+      binder.signMessage({
+        derivationPath: "44'/2'/0'/0/0",
+        message: "Hello",
+        skipOpenApp: true,
+      });
+
+      const { deviceAction } = executeDeviceAction.mock.calls[0]![0] as {
+        deviceAction: CallTaskInAppDeviceAction<
+          unknown,
+          never,
+          UserInteractionRequired
+        >;
+      };
+      expect(deviceAction).toBeInstanceOf(CallTaskInAppDeviceAction);
+      expect(deviceAction.input).toMatchObject({
+        appName: "Litecoin",
+        requiredUserInteraction: UserInteractionRequired.SignPersonalMessage,
+        skipOpenApp: true,
+      });
+      expect(loggerFactory).toHaveBeenCalledWith("SignMessageTask");
+    });
+
+    it.each([
+      ["an invalid derivation path", "", "Hello", "Invalid derivation path"],
+      ["an empty message", "44'/2'/0'/0/0", "", "The message is empty"],
+    ])(
+      "should reject %s before opening the app",
+      async (_, derivationPath, message, error) => {
+        const binder = new BtcLegacyAppBinder(
+          dmk,
+          sessionId,
+          LITECOIN_PROFILE,
+          signTransactionTask,
+          loggerFactory,
+        );
+
+        const { observable } = binder.signMessage({
+          derivationPath,
+          message,
+          skipOpenApp: false,
+        });
+
+        await expect(lastValueFrom(observable)).resolves.toStrictEqual({
+          status: DeviceActionStatus.Error,
+          error: new InvalidStatusWordError(error),
+        });
+        expect(executeDeviceAction).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("signTransaction", () => {

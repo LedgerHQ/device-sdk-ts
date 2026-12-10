@@ -10,6 +10,7 @@ import {
 import { type Either, Left, Right } from "purify-ts";
 import { assign, createMachine } from "xstate";
 
+import { isMasterConsentSupported } from "@api/command/OsUpdate/Restore/RequestMasterConsentCommand";
 import { makeDeviceActionInternalApiMock } from "@api/device-action/__test-utils__/makeInternalApi";
 import { testDeviceActionStates } from "@api/device-action/__test-utils__/testDeviceActionStates";
 import { type Backup } from "@api/device-action/OsUpdate/Backup/types";
@@ -36,6 +37,15 @@ import {
 import { goToDashboard } from "@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard";
 import { waitForAppAndVersion } from "@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion";
 
+vi.mock(
+  "@api/command/OsUpdate/Restore/RequestMasterConsentCommand",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@api/command/OsUpdate/Restore/RequestMasterConsentCommand")
+    >()),
+    isMasterConsentSupported: vi.fn(),
+  }),
+);
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion");
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard");
 vi.mock(
@@ -290,8 +300,14 @@ describe("RestoreBackupDeviceAction", () => {
         ) as unknown as ReturnType<typeof uploadCustomLockScreenDevice>,
       );
 
-  const setupDeviceModel = (id: DeviceModelId) =>
+  // Master consent is currently bypassed in production (empty supported list):
+  // the consent flow is exercised here by treating touchscreen models as supported.
+  const setupDeviceModel = (id: DeviceModelId) => {
+    vi.mocked(isMasterConsentSupported).mockReturnValue(
+      [DeviceModelId.STAX, DeviceModelId.FLEX, DeviceModelId.APEX].includes(id),
+    );
     getDeviceModelMock.mockReturnValue({ id } as TransportDeviceModel);
+  };
 
   const makeDeviceAction = (backup: Backup = makeBackup()) =>
     new RestoreBackupDeviceAction({

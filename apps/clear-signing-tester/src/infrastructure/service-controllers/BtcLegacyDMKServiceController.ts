@@ -6,7 +6,6 @@ import {
   type LoggerSubscriberService,
 } from "@ledgerhq/device-management-kit";
 import {
-  type BtcLegacyErrorCodes,
   type LegacyCoinProfile,
   SignerBtcLegacyBuilder,
 } from "@ledgerhq/device-signer-kit-bitcoin-legacy";
@@ -37,7 +36,7 @@ export class BtcLegacyDMKServiceController implements ServiceController {
     @inject(TYPES.SigningService)
     private readonly signingService: BtcLegacySigningService,
     @inject(TYPES.BtcLegacyProfile)
-    private readonly profile: LegacyCoinProfile<BtcLegacyErrorCodes>,
+    private readonly profile: LegacyCoinProfile,
     @inject(TYPES.RetryService)
     private readonly retryService: RetryService,
     @inject(TYPES.SpeculinhoConfig)

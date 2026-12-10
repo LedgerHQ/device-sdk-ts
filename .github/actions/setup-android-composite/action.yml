@@ -1,0 +1,25 @@
+name: "Setup JDK and Android SDK"
+description: "Setup a Zulu JDK and the Android SDK command-line tools"
+
+inputs:
+  java-version:
+    description: "Zulu JDK version"
+    required: true
+  packages:
+    description: "Android SDK packages to install. The default also installs the legacy `tools` package, which current command-line tools no longer provide, so sdkmanager fails: pass `platform-tools`. Gradle downloads the SDK platform and build tools that it needs."
+    required: false
+    default: "tools platform-tools"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set Up JDK
+      uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      with:
+        distribution: "zulu"
+        java-version: ${{ inputs.java-version }}
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4
+      with:
+        packages: ${{ inputs.packages }}

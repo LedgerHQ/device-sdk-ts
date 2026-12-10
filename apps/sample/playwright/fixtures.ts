@@ -137,7 +137,7 @@ export const test = base.extend<Fixtures>({
     });
     // Always attach each emulator's final screen, then stop the screen log poll.
     for (const driver of drivers) {
-      await driver.attachScreenshot("final");
+      await driver.captureScreenshot("final");
       driver.dispose();
     }
   },

@@ -4,20 +4,18 @@ import {
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
 
-import {
-  BTC_LEGACY_ERRORS,
-  BtcLegacyAppCommandError,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
-import { LegacySignTransactionCommand } from "./SignTransactionCommand";
+import { SignTransactionCommand } from "./SignTransactionCommand";
 
 const toHex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
-describe("LegacySignTransactionCommand", () => {
-  const command = new LegacySignTransactionCommand(
-    { derivationPath: "44'/2'/0'/0/1", lockTime: 2_800_000, sigHashType: 1 },
-    BTC_LEGACY_ERRORS,
-  );
+describe("SignTransactionCommand", () => {
+  const command = new SignTransactionCommand({
+    derivationPath: "44'/2'/0'/0/1",
+    lockTime: 2_800_000,
+    sigHashType: 1,
+  });
 
   it("should send the path, the lock time and the sighash type", () => {
     expect(toHex(command.getApdu().getRawApdu())).toBe(
@@ -26,15 +24,12 @@ describe("LegacySignTransactionCommand", () => {
   });
 
   it("should send the expiry height of a sapling transaction", () => {
-    const sapling = new LegacySignTransactionCommand(
-      {
-        derivationPath: "44'/141'/0'/0/0",
-        lockTime: 1_700_000_000,
-        sigHashType: 1,
-        expiryHeight: Uint8Array.of(0x01, 0x02, 0x03, 0x04),
-      },
-      BTC_LEGACY_ERRORS,
-    );
+    const sapling = new SignTransactionCommand({
+      derivationPath: "44'/141'/0'/0/0",
+      lockTime: 1_700_000_000,
+      sigHashType: 1,
+      expiryHeight: Uint8Array.of(0x01, 0x02, 0x03, 0x04),
+    });
     expect(toHex(sapling.getApdu().getRawApdu())).toBe(
       "e04800001f058000002c8000008d800000000000000000000000006553f1000101020304",
     );

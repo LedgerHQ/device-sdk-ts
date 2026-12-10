@@ -14,6 +14,7 @@ export interface CalldataDescriptorV1 {
   transaction_info: CalldataTransactionInfoV1;
   enums: CalldataEnumV1;
   maps?: CalldataMapV1;
+  oracles?: CalldataOracleV1[];
   fields: CalldataFieldV1[];
 }
 
@@ -165,6 +166,29 @@ export interface CalldataDescriptorValueMapRefV1 {
 export interface CalldataDescriptorMapRefV1 {
   id: number;
   key: CalldataDescriptorValueBinaryPathV1;
+  source: CalldataDescriptorMapSourceV1; // signer of the MAP_ENTRY to look up
+}
+
+export type CalldataDescriptorMapSourceV1 = "CAL" | "TRUST_SERVICE";
+
+/**
+ * ERC-7730 `oracle` field format (Ledger extension): the field is a MAP_REF of source TRUST_SERVICE,
+ * looking up a MAP_ENTRY that the Trust Service builds and signs when the operation is signed, for
+ * the key read from the operation.
+ */
+export interface CalldataOracleV1 {
+  version?: number; // version of the MAP_ENTRY struct to build
+  id: number; // map id of the MAP_ENTRY, as referenced by the MAP_REF of the field
+  ref: string; // path of the oracle in the ERC-7730 descriptor
+  oracle: CalldataOracleDefinitionV1;
+  key: CalldataDescriptorValueBinaryPathV1; // value of the operation the key is read from
+  source: "TRUST_SERVICE";
+}
+
+export interface CalldataOracleDefinitionV1 {
+  type: string; // e.g. "predictions"
+  provider: string; // e.g. "polymarket"
+  query: string; // e.g. "tokenId"
 }
 
 export type CalldataDescriptorValueV1 =

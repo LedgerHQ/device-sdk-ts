@@ -1,7 +1,6 @@
 import {
   BITCOIN_CASH_PROFILE,
   BITCOIN_GOLD_PROFILE,
-  type BtcLegacyErrorCodes,
   DASH_PROFILE,
   DIGIBYTE_PROFILE,
   DOGECOIN_PROFILE,
@@ -24,6 +23,11 @@ import { type ClearSigningTesterConfig } from "@root/src/di/modules/configModule
 import { makeSolanaContainer } from "@root/src/di/solanaContainer";
 import { makeTronContainer } from "@root/src/di/tronContainer";
 import { TYPES } from "@root/src/di/types";
+import {
+  CAL_URL,
+  type CalBranch,
+  type CalMode,
+} from "@root/src/domain/models/config/CalConfig";
 import {
   type CliLogLevel,
   type LoggerConfig,
@@ -69,10 +73,16 @@ export type ScenarioRuntime = {
    */
   readonly speculosSeed?: string;
   /**
-   * CAL mode. Injected ERC7730 descriptors are served with test certificates,
-   * so a run using them must not verify against the production PKI root.
+   * CAL mode. In test mode the interceptor serves certificates signed by
+   * Speculos's test root, so the run must not verify against the production
+   * PKI root.
    */
-  readonly calMode: "prod" | "test";
+  readonly calMode: CalMode;
+  /**
+   * CAL branch every request carrying a `ref` reads. Run-wide, since the
+   * interceptor patches fetch for the whole process.
+   */
+  readonly calBranch: CalBranch;
   /**
    * Overrides the default_versions.json pin for a one-off run. A scenario
    * carrying its own pin keeps it.
@@ -115,19 +125,14 @@ type CoinAppSlice = {
  * Each case names its inputs' paths, so there is no run-wide derivation path,
  * and no `--app-*-version` flag: a one-off version goes in the scenario file.
  */
-const btcLegacySlice = (
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>,
-): CoinAppSlice => ({
+const btcLegacySlice = (profile: LegacyCoinProfile): CoinAppSlice => ({
   makeContainer: (args) => makeBtcLegacyContainer({ ...args, profile }),
   transactionUseCase: TYPES.TestBatchBtcLegacyTransactionFromFileUseCase,
   derivationPath: () => "",
   appVersionOverride: () => undefined,
 });
 
-const BTC_LEGACY_PROFILES: Record<
-  BtcLegacyCoinApp,
-  LegacyCoinProfile<BtcLegacyErrorCodes>
-> = {
+const BTC_LEGACY_PROFILES: Record<BtcLegacyCoinApp, LegacyCoinProfile> = {
   Litecoin: LITECOIN_PROFILE,
   Dogecoin: DOGECOIN_PROFILE,
   "Bitcoin Cash": BITCOIN_CASH_PROFILE,
@@ -276,7 +281,11 @@ export class ContainerScenarioRunner implements ScenarioRunner {
         // default. Otherwise a mixed run would drag it onto a build that
         // answers 6e00 to the very APDU it tests.
         osVersion:
-          scenario.osVersion ?? this.runtime.osVersion ?? pins.osVersion,
+          (typeof scenario.osVersion === "string"
+            ? scenario.osVersion
+            : scenario.osVersion?.[device]) ??
+          this.runtime.osVersion ??
+          pins.osVersion,
         appVersion:
           scenario.appVersion ??
           coinApp.appVersionOverride(this.runtime) ??
@@ -302,9 +311,9 @@ export class ContainerScenarioRunner implements ScenarioRunner {
           : {}),
       },
       cal: {
-        url: "https://global.api.prd.ledger.com/cal/v1",
+        url: CAL_URL,
         mode: this.runtime.calMode,
-        branch: "main",
+        branch: this.runtime.calBranch,
       },
       ...(this.runtime.solanaRpcUrl
         ? { solanaRpc: { url: this.runtime.solanaRpcUrl } }

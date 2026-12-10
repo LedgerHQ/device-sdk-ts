@@ -4,6 +4,7 @@ export enum CommandsScreens {
   SendApdu = "SEND_APDU_SCREEN",
   ListenToAvailableDevices = "LISTEN_TO_AVAILABLE_DEVICES_SCREEN",
   DeviceScreen = "DEVICE_SCREEN_SCREEN",
+  Signers = "SIGNERS_SCREEN",
 }
 
 export type CommandTabNavigatorParamList = {
@@ -12,4 +13,5 @@ export type CommandTabNavigatorParamList = {
   [CommandsScreens.SendApdu]: undefined;
   [CommandsScreens.ListenToAvailableDevices]: undefined;
   [CommandsScreens.DeviceScreen]: undefined;
+  [CommandsScreens.Signers]: undefined;
 };

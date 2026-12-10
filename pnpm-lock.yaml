@@ -16,8 +16,8 @@ catalogs:
       specifier: ^7.28.3
       version: 7.29.10
     '@changesets/changelog-github':
-      specifier: 1.0.1
-      version: 1.0.1
+      specifier: 2.0.0
+      version: 2.0.0
     '@changesets/cli':
       specifier: 3.0.3
       version: 3.0.3
@@ -271,8 +271,8 @@ catalogs:
       specifier: ^1.3.0
       version: 1.5.2
     postcss:
-      specifier: ^8.5.32
-      version: 8.5.32
+      specifier: ^8.5.33
+      version: 8.5.34
     prettier:
       specifier: 3.5.3
       version: 3.5.3
@@ -339,6 +339,9 @@ catalogs:
     styled-components:
       specifier: ^5.3.11
       version: 5.3.11
+    text-encoding-polyfill:
+      specifier: ^0.6.7
+      version: 0.6.7
     ts-node:
       specifier: 10.9.2
       version: 10.9.2
@@ -376,8 +379,8 @@ catalogs:
       specifier: ^0.1.5
       version: 0.1.5
     ws:
-      specifier: ^8.22.0
-      version: 8.22.0
+      specifier: ^8.23.0
+      version: 8.23.1
     xstate:
       specifier: 5.19.2
       version: 5.19.2
@@ -394,7 +397,7 @@ importers:
     devDependencies:
       '@changesets/changelog-github':
         specifier: 'catalog:'
-        version: 1.0.1
+        version: 2.0.0
       '@changesets/cli':
         specifier: 'catalog:'
         version: 3.0.3
@@ -557,7 +560,7 @@ importers:
         version: 0.2.2
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     devDependencies:
       '@ledgerhq/device-mock-server-ui':
         specifier: workspace:^
@@ -813,7 +816,7 @@ importers:
         version: 18.3.12
       autoprefixer:
         specifier: 'catalog:'
-        version: 10.4.20(postcss@8.5.32)
+        version: 10.4.20(postcss@8.5.34)
       globals:
         specifier: 'catalog:'
         version: 16.0.0
@@ -884,6 +887,12 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@ledgerhq/context-module':
+        specifier: workspace:^
+        version: link:../../packages/signer/context-module
+      '@ledgerhq/device-contacts-kit':
+        specifier: workspace:^
+        version: link:../../packages/device-contacts-kit
       '@ledgerhq/device-management-kit':
         specifier: workspace:^
         version: link:../../packages/device-management-kit
@@ -899,9 +908,21 @@ importers:
       '@ledgerhq/device-mockserver-react-native':
         specifier: workspace:^
         version: link:../../packages/mockserver-device-react-native
+      '@ledgerhq/device-signer-kit-bitcoin':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-btc
+      '@ledgerhq/device-signer-kit-bitcoin-legacy':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-btc-legacy
       '@ledgerhq/device-signer-kit-ethereum':
         specifier: workspace:^
         version: link:../../packages/signer/signer-eth
+      '@ledgerhq/device-signer-kit-solana':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-solana
+      '@ledgerhq/device-signer-kit-xrp':
+        specifier: workspace:^
+        version: link:../../packages/signer/signer-xrp
       '@ledgerhq/device-transport-kit-mockserver':
         specifier: workspace:^
         version: link:../../packages/transport/mockserver
@@ -911,6 +932,12 @@ importers:
       '@ledgerhq/device-transport-kit-react-native-hid':
         specifier: workspace:^
         version: link:../../packages/transport/rn-hid
+      '@ledgerhq/device-trusted-app-kit-ledger-keyring-protocol':
+        specifier: workspace:^
+        version: link:../../packages/trusted-apps/ledger-keyring-protocol
+      '@ledgerhq/dmk-ledger-wallet':
+        specifier: workspace:^
+        version: link:../../packages/ledger-wallet
       '@ledgerhq/native-ui':
         specifier: 'catalog:'
         version: 0.27.1(0f25fa110287d607c959c389d661db72)
@@ -929,6 +956,18 @@ importers:
       '@react-navigation/stack':
         specifier: 'catalog:'
         version: 7.1.1(64fbad3d697cdd6f635c5acf1f26e642)
+      bitcoinjs-lib:
+        specifier: 'catalog:'
+        version: 6.1.6
+      bs58:
+        specifier: 'catalog:'
+        version: 6.0.0
+      buffer:
+        specifier: 'catalog:'
+        version: 6.0.3
+      purify-ts:
+        specifier: 'catalog:'
+        version: 2.1.0
       react:
         specifier: 'catalog:'
         version: 18.3.1
@@ -962,6 +1001,9 @@ importers:
       styled-components:
         specifier: 'catalog:'
         version: 5.3.11(@babel/core@7.28.3)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)
+      text-encoding-polyfill:
+        specifier: 'catalog:'
+        version: 0.6.7
       util:
         specifier: 'catalog:'
         version: 0.12.5
@@ -978,6 +1020,9 @@ importers:
       '@ledgerhq/eslint-config-dsdk':
         specifier: workspace:^
         version: link:../../packages/config/eslint
+      '@ledgerhq/speculos-device-controller':
+        specifier: workspace:^
+        version: link:../../packages/speculos-device-controller
       '@react-native-community/cli':
         specifier: 'catalog:'
         version: 15.0.1(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)
@@ -1151,7 +1196,7 @@ importers:
         version: 2.11.2(react-redux@9.2.0(@types/react@18.3.12)(react@18.3.1)(redux@5.0.1))(react@18.3.1)
       '@sentry/nextjs':
         specifier: 'catalog:'
-        version: 9.33.0(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.0))(encoding@0.1.13)(next@14.2.35(@babel/core@7.28.3)(@opentelemetry/api@1.9.0)(@playwright/test@1.49.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))
+        version: 9.33.0(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.0))(encoding@0.1.13)(next@14.2.35(@babel/core@7.28.3)(@opentelemetry/api@1.9.0)(@playwright/test@1.49.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))
       bs58:
         specifier: 'catalog:'
         version: 6.0.0
@@ -1209,13 +1254,13 @@ importers:
         version: 5.1.25
       autoprefixer:
         specifier: 'catalog:'
-        version: 10.4.20(postcss@8.5.32)
+        version: 10.4.20(postcss@8.5.34)
       globals:
         specifier: 'catalog:'
         version: 16.0.0
       postcss:
         specifier: 'catalog:'
-        version: 8.5.32
+        version: 8.5.34
       tailwindcss:
         specifier: ^4.1.17
         version: 4.3.3
@@ -1329,7 +1374,7 @@ importers:
         version: 7.5.1(reflect-metadata@0.2.2)
       isomorphic-ws:
         specifier: 'catalog:'
-        version: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+        version: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       purify-ts:
         specifier: 'catalog:'
         version: 2.1.0
@@ -1344,7 +1389,7 @@ importers:
         version: 11.0.3
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       xstate:
         specifier: 'catalog:'
         version: 5.19.2
@@ -1366,7 +1411,7 @@ importers:
         version: link:../config/vitest
       '@statelyai/inspect':
         specifier: 'catalog:'
-        version: 0.4.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)
+        version: 0.4.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)
       '@types/semver':
         specifier: 'catalog:'
         version: 7.7.0
@@ -1554,7 +1599,7 @@ importers:
         version: link:../websocket-common
       isomorphic-ws:
         specifier: 'catalog:'
-        version: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+        version: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
@@ -1591,7 +1636,7 @@ importers:
         version: 7.8.2
       ws:
         specifier: 'catalog:'
-        version: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        version: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     devDependencies:
       '@ledgerhq/device-management-kit':
         specifier: workspace:^
@@ -1864,8 +1909,8 @@ importers:
   packages/signer/signer-aleo:
     dependencies:
       '@ledgerhq/context-module':
-        specifier: ^2.11.0
-        version: 2.11.0(@ledgerhq/device-management-kit@packages+device-management-kit)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        specifier: workspace:^
+        version: link:../context-module
       '@ledgerhq/signer-utils':
         specifier: workspace:^
         version: link:../signer-utils
@@ -2094,11 +2139,11 @@ importers:
   packages/signer/signer-eth:
     dependencies:
       '@ledgerhq/device-contacts-kit':
-        specifier: workspace:^
-        version: link:../../device-contacts-kit
+        specifier: ^0.6.0
+        version: 0.6.0(@ledgerhq/device-management-kit@packages+device-management-kit)
       '@ledgerhq/signer-utils':
-        specifier: workspace:^
-        version: link:../signer-utils
+        specifier: ^1.3.1
+        version: 1.3.1(@ledgerhq/device-management-kit@packages+device-management-kit)
       ethers:
         specifier: 'catalog:'
         version: 6.14.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
@@ -2152,8 +2197,8 @@ importers:
   packages/signer/signer-hyperliquid:
     dependencies:
       '@ledgerhq/context-module':
-        specifier: ^2.11.0
-        version: 2.11.0(@ledgerhq/device-management-kit@packages+device-management-kit)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        specifier: workspace:^
+        version: link:../context-module
       '@ledgerhq/signer-utils':
         specifier: workspace:^
         version: link:../signer-utils
@@ -2284,8 +2329,8 @@ importers:
   packages/signer/signer-solana:
     dependencies:
       '@ledgerhq/context-module':
-        specifier: ^2.11.0
-        version: 2.11.0(@ledgerhq/device-management-kit@packages+device-management-kit)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+        specifier: workspace:^
+        version: link:../context-module
       '@ledgerhq/device-contacts-kit':
         specifier: workspace:^
         version: link:../../device-contacts-kit
@@ -2486,8 +2531,8 @@ importers:
   packages/signer/signer-zcash:
     dependencies:
       '@ledgerhq/signer-utils':
-        specifier: workspace:^
-        version: link:../signer-utils
+        specifier: ^1.3.1
+        version: 1.3.1(@ledgerhq/device-management-kit@packages+device-management-kit)
       '@noble/hashes':
         specifier: ^1.8.0
         version: 1.8.0
@@ -2568,6 +2613,9 @@ importers:
       '@ledgerhq/tsconfig-dsdk':
         specifier: workspace:*
         version: link:../../config/typescript
+      '@ledgerhq/vitest-config-dmk':
+        specifier: workspace:*
+        version: link:../../config/vitest
 
   packages/tools/ldmk-tool:
     dependencies:
@@ -3825,8 +3873,8 @@ packages:
     resolution: {integrity: sha512-3Dst2Ime2Op5nd4XmWJLPIgp11ZFqJqSkVug9izK6TDcIV4YlhPS4ECbEVR+eGI0bk0r1ItogD4j2Oli87bJrA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/changelog-github@1.0.1':
-    resolution: {integrity: sha512-QUcrV7878yHlWPXXPA6gqSxNKwtVHCd1K22L7ZAoJw2yGy8K4QvjwOStD75+1Q9KD9ZSUgGS94HuYdd7HOVtpA==}
+  '@changesets/changelog-github@2.0.0':
+    resolution: {integrity: sha512-i2c9rub+cYmgzYZ+xc6cFP/mOXRkd0pgcINOdsjC2rVGBWw95Kds7Nfpl9PHIB7QSmTfQdvkThVaUeYsW9tI8w==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/cli@3.0.3':
@@ -3876,6 +3924,10 @@ packages:
 
   '@changesets/types@7.0.0':
     resolution: {integrity: sha512-c5GoiQyt3pxiXjrWSNoP8/GRf4kG+VnKzovx1OQM8dYYALlSwgedmkPmJ+ZqGxqwg9D3Bkj85Uo4KLd5BN3A0w==}
+    engines: {node: ^22.11 || ^24 || >=26}
+
+  '@changesets/types@7.1.0':
+    resolution: {integrity: sha512-UmpOTft7EIMCJRpLy5oy8rLNXdyhTBMMOaNi5t4B/2zEiluyys3pKc1jBXDE22SXmmwMgKtJ/m2qxgD/w1iJJA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/write@1.0.1':
@@ -5159,11 +5211,6 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@ledgerhq/context-module@2.11.0':
-    resolution: {integrity: sha512-R+bgNtql5P+wwT97XVX8nR9upeJYNGUKU6xXaewrTkY3bKeZye64eRlQOmqDDmw6OD0lRG6LzKs9IadlHs7Mbw==}
-    peerDependencies:
-      '@ledgerhq/device-management-kit': ^1.13.0
-
   '@ledgerhq/crypto-icons-ui@1.8.0':
     resolution: {integrity: sha512-lWU9SmXtOnv9Q2GCpczTfLfOU9wl/V3+Dwwkwe/W9YqbdwRG91eRWSlJSWcVmFYsOKbaE+QszmZ/Ld5ydhTmUA==}
     deprecated: This package is no longer maintained. Use @ledgerhq/crypto-icons instead.
@@ -5191,6 +5238,11 @@ packages:
         optional: true
       styled-components:
         optional: true
+
+  '@ledgerhq/device-contacts-kit@0.6.0':
+    resolution: {integrity: sha512-O/X8cG3F6h3toQPu0CXprcqcg3mxq+YbHWJ7i4ZY0IFAx0SfUCabPic29TUAspB5b0LSa11dooGV5DQjR4zUKw==}
+    peerDependencies:
+      '@ledgerhq/device-management-kit': ^1.14.0
 
   '@ledgerhq/icons-ui@0.19.0':
     resolution: {integrity: sha512-eS7FVT11bOJpPJQZDz34t8lX1ijYmsZiANhCfz84UkyaCZGzyxPEwjkza/Q/4erOKuqU1wb4lPMSTHRseq7uCA==}
@@ -5260,6 +5312,11 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  '@ledgerhq/signer-utils@1.3.1':
+    resolution: {integrity: sha512-38xTHAO8fzWi8GzGzEHx2Paj5y3WGYOaTKUDgHYkSmhv3CGjkOuHSEwTOPE/AyeIcquLs/BfW52zKZJFztnJJg==}
+    peerDependencies:
+      '@ledgerhq/device-management-kit': ^1.14.0
 
   '@ledgerhq/ui-shared@0.2.2':
     resolution: {integrity: sha512-3ASYnyqnZFMRnySADZziM3IIJ2SRQ7lKrRPwpihhf+SsyP7TIo6o4UXMY8eYOupdTARlElS4Qpk4nRL/Ln62Ng==}
@@ -6769,6 +6826,7 @@ packages:
   '@sentry/cli@2.42.2':
     resolution: {integrity: sha512-spb7S/RUumCGyiSTg8DlrCX4bivCNmU/A1hcfkwuciTFGu8l5CDc2I6jJWWZw8/0enDGxuj5XujgXvU5tr4bxg==}
     engines: {node: '>= 10'}
+    deprecated: Use the sentry package instead.
     hasBin: true
 
   '@sentry/core@9.33.0':
@@ -12440,6 +12498,10 @@ packages:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
     engines: {node: ^10 || ^12 || >=14}
 
+  postcss@8.5.34:
+    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+    engines: {node: ^10 || ^12 || >=14}
+
   postgres-array@2.0.0:
     resolution: {integrity: sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA==}
     engines: {node: '>=4'}
@@ -13358,6 +13420,10 @@ packages:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
 
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
+
   source-map-support@0.5.21:
     resolution: {integrity: sha512-uBHU3L3czsIyYXKX88fdrGovxdSCoTGDRZ6SYXtSRxLZUzHg5P/66Ht6uoUlHu9EZod+inXhKo3qQgwXUT/y1w==}
 
@@ -13702,6 +13768,9 @@ packages:
   test-exclude@7.0.1:
     resolution: {integrity: sha512-pFYqmTw68LXVjeWJMST4+borgQP2AyMNbg1BpZh9LbyhUeNkeaPF9gzfPGUAnSMV3qPYdWUwDIjjCLiSDOl7vg==}
     engines: {node: '>=18'}
+
+  text-encoding-polyfill@0.6.7:
+    resolution: {integrity: sha512-/DZ1XJqhbqRkCop6s9ZFu8JrFRwmVuHg4quIRm+ziFkR3N3ec6ck6yBvJ1GYeEQZhLVwRW0rZE+C3SSJpy0RTg==}
 
   text-encoding-utf-8@1.0.2:
     resolution: {integrity: sha512-8bw4MY9WjdsD2aMtO0OzOCY3pXGYNx2d2FfHRVUKkiCPDWjKuOlhLVASS+pD7VkLTVjW268LYJHwsnPFlBpbAg==}
@@ -14508,6 +14577,18 @@ packages:
 
   ws@8.22.0:
     resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -15628,10 +15709,10 @@ snapshots:
     dependencies:
       '@changesets/types': 7.0.0
 
-  '@changesets/changelog-github@1.0.1':
+  '@changesets/changelog-github@2.0.0':
     dependencies:
       '@changesets/get-github-info': 1.0.1
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/cli@3.0.3':
     dependencies:
@@ -15711,6 +15792,8 @@ snapshots:
       '@changesets/types': 7.0.0
 
   '@changesets/types@7.0.0': {}
+
+  '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
@@ -16870,19 +16953,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@ledgerhq/context-module@2.11.0(@ledgerhq/device-management-kit@packages+device-management-kit)(bufferutil@4.0.9)(utf-8-validate@5.0.10)':
-    dependencies:
-      '@ledgerhq/device-management-kit': link:packages/device-management-kit
-      '@noble/hashes': 1.8.0
-      bs58: 6.0.0
-      ethers: 6.14.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      inversify: 7.5.1(reflect-metadata@0.2.2)
-      purify-ts: 2.1.0
-      reflect-metadata: 0.2.2
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
   '@ledgerhq/crypto-icons-ui@1.8.0(@types/react@18.3.12)(react-native-svg@15.11.1(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1))(react@18.3.1)(styled-components@5.3.11(@babel/core@7.28.3)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1))(styled-system@5.1.5)':
     dependencies:
       react: 18.3.1
@@ -16900,6 +16970,16 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       react-native: 0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10)
       styled-components: 5.3.11(@babel/core@7.28.3)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)
+
+  '@ledgerhq/device-contacts-kit@0.6.0(@ledgerhq/device-management-kit@packages+device-management-kit)':
+    dependencies:
+      '@ledgerhq/device-management-kit': link:packages/device-management-kit
+      '@ledgerhq/signer-utils': 1.3.1(@ledgerhq/device-management-kit@packages+device-management-kit)
+      inversify: 7.5.1(reflect-metadata@0.2.2)
+      purify-ts: 2.1.0
+      reflect-metadata: 0.2.2
+      semver: 7.7.2
+      xstate: 5.19.2
 
   '@ledgerhq/icons-ui@0.19.0(@types/react@18.3.12)(react-native-svg@15.11.1(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1))(react@18.3.1)(styled-components@5.3.11(@babel/core@7.28.3)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1))(styled-system@5.1.5)':
     dependencies:
@@ -16992,6 +17072,11 @@ snapshots:
       - react-native
       - react-native-svg
       - supports-color
+
+  '@ledgerhq/signer-utils@1.3.1(@ledgerhq/device-management-kit@packages+device-management-kit)':
+    dependencies:
+      '@ledgerhq/device-management-kit': link:packages/device-management-kit
+      semver: 7.7.2
 
   '@ledgerhq/ui-shared@0.2.2': {}
 
@@ -18773,7 +18858,7 @@ snapshots:
       '@sentry/types': 6.19.7
       tslib: 1.14.1
 
-  '@sentry/nextjs@9.33.0(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.0))(encoding@0.1.13)(next@14.2.35(@babel/core@7.28.3)(@opentelemetry/api@1.9.0)(@playwright/test@1.49.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))':
+  '@sentry/nextjs@9.33.0(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.0))(encoding@0.1.13)(next@14.2.35(@babel/core@7.28.3)(@opentelemetry/api@1.9.0)(@playwright/test@1.49.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/semantic-conventions': 1.34.0
@@ -18784,7 +18869,7 @@ snapshots:
       '@sentry/opentelemetry': 9.33.0(@opentelemetry/api@1.9.0)(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.0))(@opentelemetry/semantic-conventions@1.34.0)
       '@sentry/react': 9.33.0(react@18.3.1)
       '@sentry/vercel-edge': 9.33.0
-      '@sentry/webpack-plugin': 3.5.0(encoding@0.1.13)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))
+      '@sentry/webpack-plugin': 3.5.0(encoding@0.1.13)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))
       chalk: 3.0.0
       next: 14.2.35(@babel/core@7.28.3)(@opentelemetry/api@1.9.0)(@playwright/test@1.49.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       resolve: 1.22.8
@@ -18868,12 +18953,12 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       '@sentry/core': 9.33.0
 
-  '@sentry/webpack-plugin@3.5.0(encoding@0.1.13)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))':
+  '@sentry/webpack-plugin@3.5.0(encoding@0.1.13)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))':
     dependencies:
       '@sentry/bundler-plugin-core': 3.5.0(encoding@0.1.13)
       unplugin: 1.0.1
       uuid: 9.0.1
-      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)
+      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -19482,10 +19567,10 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@statelyai/inspect@0.4.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)':
+  '@statelyai/inspect@0.4.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(xstate@5.19.2)':
     dependencies:
       fast-safe-stringify: 2.1.1
-      isomorphic-ws: 5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      isomorphic-ws: 5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       partysocket: 0.0.25
       safe-stable-stringify: 2.4.3
       superjson: 1.13.3
@@ -19626,7 +19711,7 @@ snapshots:
       '@alloc/quick-lru': 5.3.0
       '@tailwindcss/node': 4.3.3
       '@tailwindcss/oxide': 4.3.3
-      postcss: 8.5.32
+      postcss: 8.5.34
       tailwindcss: 4.3.3
 
   '@tailwindcss/vite@4.3.3(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))':
@@ -20747,14 +20832,14 @@ snapshots:
       stubborn-fs: 1.2.5
       when-exit: 2.1.2
 
-  autoprefixer@10.4.20(postcss@8.5.32):
+  autoprefixer@10.4.20(postcss@8.5.34):
     dependencies:
       browserslist: 4.29.5
       caniuse-lite: 1.0.30001819
       fraction.js: 4.3.7
       normalize-range: 0.1.2
       picocolors: 1.1.1
-      postcss: 8.5.32
+      postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
   available-typed-arrays@1.0.7:
@@ -23937,9 +24022,9 @@ snapshots:
     dependencies:
       ws: 7.5.10(bufferutil@4.0.9)(utf-8-validate@5.0.10)
 
-  isomorphic-ws@5.0.0(ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)):
+  isomorphic-ws@5.0.0(ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)):
     dependencies:
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
 
   istanbul-lib-coverage@3.2.2: {}
 
@@ -26136,6 +26221,12 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
+  postcss@8.5.34:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.3.0
+
   postgres-array@2.0.0: {}
 
   postgres-bytea@1.0.0: {}
@@ -27133,14 +27224,14 @@ snapshots:
       ajv: 6.15.0
       ajv-keywords: 3.5.2(ajv@6.15.0)
 
-  schema-utils@4.8.1(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)):
+  schema-utils@4.8.1(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)
+      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)
 
   scroll-into-view-if-needed@3.1.0:
     dependencies:
@@ -27363,6 +27454,8 @@ snapshots:
       smart-buffer: 4.2.0
 
   source-map-js@1.2.2: {}
+
+  source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
     dependencies:
@@ -27675,17 +27768,17 @@ snapshots:
       mkdirp: 0.5.6
       rimraf: 2.6.3
 
-  terser-webpack-plugin@5.6.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)):
+  terser-webpack-plugin@5.6.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.1(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))
+      schema-utils: 4.8.1(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))
       terser: 5.51.2
-      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)
+      webpack: 5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)
     optionalDependencies:
       esbuild: 0.25.4
       lightningcss: 1.32.0
-      postcss: 8.5.32
+      postcss: 8.5.34
 
   terser@5.51.2:
     dependencies:
@@ -27705,6 +27798,8 @@ snapshots:
       '@istanbuljs/schema': 0.1.3
       glob: 10.4.1
       minimatch: 9.0.5
+
+  text-encoding-polyfill@0.6.7: {}
 
   text-encoding-utf-8@1.0.2: {}
 
@@ -28545,7 +28640,7 @@ snapshots:
 
   webpack-virtual-modules@0.5.0: {}
 
-  webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32):
+  webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34):
     dependencies:
       '@types/eslint-scope': 3.7.7
       '@types/estree': 1.0.9
@@ -28568,7 +28663,7 @@ snapshots:
       neo-async: 2.6.2
       schema-utils: 3.3.0
       tapable: 2.3.3
-      terser-webpack-plugin: 5.6.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.32))
+      terser-webpack-plugin: 5.6.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34)(webpack@5.92.1(esbuild@0.25.4)(lightningcss@1.32.0)(postcss@8.5.34))
       watchpack: 2.6.3
       webpack-sources: 3.6.0
     transitivePeerDependencies:
@@ -28727,6 +28822,11 @@ snapshots:
       utf-8-validate: 5.0.10
 
   ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10):
+    optionalDependencies:
+      bufferutil: 4.0.9
+      utf-8-validate: 5.0.10
+
+  ws@8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.0.9
       utf-8-validate: 5.0.10

@@ -610,6 +610,167 @@ describe("ProvideTransactionContextsTask", () => {
       });
     });
 
+    describe("map entries", () => {
+      const mapEntry = (payload: string, key: string) => ({
+        type: ClearSignContextType.ETHEREUM_MAP_ENTRY as const,
+        payload,
+        id: 0,
+        key,
+        value: "0x01",
+      });
+      const fieldDescription = (
+        payload: string,
+        mapEntries: ReturnType<typeof mapEntry>[],
+      ): ContextWithSubContexts => ({
+        context: {
+          type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
+          payload,
+        },
+        subcontextCallbacks: mapEntries.map(
+          (entry) => () => Promise.resolve(entry),
+        ),
+      });
+      const providedPayloads = () =>
+        provideContextTaskRunMock.mock.calls.map(
+          ([, args]) => (args as ProvideContextTaskArgs).context.payload,
+        );
+
+      it("should provide a map entry looked up by several fields only once", async () => {
+        // GIVEN
+        const args: ProvideTransactionContextsTaskArgs = {
+          contexts: [
+            fieldDescription("field1", [mapEntry("entryA", "0xaa")]),
+            fieldDescription("field2", [mapEntry("entryA", "0xaa")]),
+          ],
+          derivationPath: "44'/60'/0'/0/0",
+          loggerFactory: mockLoggerFactory,
+        };
+        provideContextTaskRunMock.mockResolvedValue(successResult);
+
+        // WHEN
+        const result = await new ProvideTransactionContextsTask(
+          api,
+          args,
+          provideContextTaskMockFactory,
+          sendCommandInChunksTaskMockFactory,
+        ).run();
+
+        // THEN
+        expect(result).toEqual(Right(void 0));
+        expect(providedPayloads()).toEqual(["entryA", "field1", "field2"]);
+      });
+
+      it("should provide a map entry matched by several keys of a field only once", async () => {
+        // GIVEN
+        const args: ProvideTransactionContextsTaskArgs = {
+          contexts: [
+            fieldDescription("field", [
+              mapEntry("entryA", "0xaa"),
+              mapEntry("entryA", "0xaa"),
+            ]),
+          ],
+          derivationPath: "44'/60'/0'/0/0",
+          loggerFactory: mockLoggerFactory,
+        };
+        provideContextTaskRunMock.mockResolvedValue(successResult);
+
+        // WHEN
+        const result = await new ProvideTransactionContextsTask(
+          api,
+          args,
+          provideContextTaskMockFactory,
+          sendCommandInChunksTaskMockFactory,
+        ).run();
+
+        // THEN
+        expect(result).toEqual(Right(void 0));
+        expect(providedPayloads()).toEqual(["entryA", "field"]);
+      });
+
+      it("should provide every distinct map entry", async () => {
+        // GIVEN
+        const args: ProvideTransactionContextsTaskArgs = {
+          contexts: [
+            fieldDescription("field1", [
+              mapEntry("entryA", "0xaa"),
+              mapEntry("entryB", "0xbb"),
+            ]),
+            fieldDescription("field2", [
+              mapEntry("entryB", "0xbb"),
+              mapEntry("entryC", "0xcc"),
+            ]),
+          ],
+          derivationPath: "44'/60'/0'/0/0",
+          loggerFactory: mockLoggerFactory,
+        };
+        provideContextTaskRunMock.mockResolvedValue(successResult);
+
+        // WHEN
+        const result = await new ProvideTransactionContextsTask(
+          api,
+          args,
+          provideContextTaskMockFactory,
+          sendCommandInChunksTaskMockFactory,
+        ).run();
+
+        // THEN
+        expect(result).toEqual(Right(void 0));
+        expect(providedPayloads()).toEqual([
+          "entryA",
+          "entryB",
+          "field1",
+          "entryC",
+          "field2",
+        ]);
+      });
+
+      it("should not deduplicate other subcontexts with the same payload", async () => {
+        // GIVEN
+        const token = {
+          type: ClearSignContextType.ETHEREUM_TOKEN,
+          payload: "token",
+        } as const;
+        const args: ProvideTransactionContextsTaskArgs = {
+          contexts: [
+            {
+              context: {
+                type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
+                payload: "field1",
+              },
+              subcontextCallbacks: [() => Promise.resolve(token)],
+            },
+            {
+              context: {
+                type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
+                payload: "field2",
+              },
+              subcontextCallbacks: [() => Promise.resolve(token)],
+            },
+          ],
+          derivationPath: "44'/60'/0'/0/0",
+          loggerFactory: mockLoggerFactory,
+        };
+        provideContextTaskRunMock.mockResolvedValue(successResult);
+
+        // WHEN
+        const result = await new ProvideTransactionContextsTask(
+          api,
+          args,
+          provideContextTaskMockFactory,
+          sendCommandInChunksTaskMockFactory,
+        ).run();
+
+        // THEN
+        expect(result).toEqual(Right(void 0));
+        expect(providedPayloads()).toEqual([
+          "token",
+          "field1",
+          "token",
+          "field2",
+        ]);
+      });
+    });
+
     describe("error handling", () => {
       it("should return error if main context fails", async () => {
         // GIVEN
