@@ -17,8 +17,10 @@ import {
   isCommandErrorCode,
 } from "@ledgerhq/device-management-kit";
 
+// TODO: master consent is temporarily bypassed for every device (empty list)
+// until the final list of compatible devices / OS versions is defined.
 export const MASTER_CONSENT_SUPPORTED_DEVICE_MODEL_IDS: Set<DeviceModelId> =
-  new Set([DeviceModelId.STAX, DeviceModelId.FLEX, DeviceModelId.APEX]);
+  new Set();
 
 export function isMasterConsentSupported(
   deviceModelId: DeviceModelId,
