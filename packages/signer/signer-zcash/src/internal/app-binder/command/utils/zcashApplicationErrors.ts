@@ -42,6 +42,7 @@ export type ZcashErrorCodes =
   | "b007"
   // Not a status word: raised by the kit itself, before any APDU is sent.
   | "unsupported_v6_transaction"
+  | "unsupported_v7_transaction"
   | "user_address_refused"
   | "unsupported_output_account"
   | "output_account_refused";
@@ -87,6 +88,7 @@ export const ZCASH_APP_ERRORS: CommandErrors<ZcashErrorCodes> = {
   "9850": { message: "MaxValueReachedError" },
   b007: { message: "BadStateError" },
   unsupported_v6_transaction: { message: "UnsupportedV6TransactionError" },
+  unsupported_v7_transaction: { message: "UnsupportedV7TransactionError" },
   user_address_refused: { message: "UserAddressRefusedError" },
   unsupported_output_account: {
     message: "UnsupportedOutputAccountDeclarationError",

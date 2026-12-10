@@ -324,9 +324,34 @@ describe("SignTransactionTask", () => {
       blockHeight: 3543405,
       expectedBranchIdHex: "d90a1977",
     },
+    // Just below a supplied NU8 activation: still NU7.
+    {
+      network: "mainnet" as const,
+      blockHeight: 3699999,
+      nu8ActivationHeight: 3700000,
+      expectedBranchIdHex: "d90a1977",
+    },
+    // At a supplied NU8 activation.
+    {
+      network: "mainnet" as const,
+      blockHeight: 3700000,
+      nu8ActivationHeight: 3700000,
+      expectedBranchIdHex: "9230e142",
+    },
+    {
+      network: "testnet" as const,
+      blockHeight: 4726000,
+      nu8ActivationHeight: 4726000,
+      expectedBranchIdHex: "9230e142",
+    },
   ])(
-    "sends the $network branch id for height $blockHeight to the device",
-    async ({ network, blockHeight, expectedBranchIdHex }) => {
+    "sends the $network branch id for height $blockHeight (NU8 at $nu8ActivationHeight) to the device",
+    async ({
+      network,
+      blockHeight,
+      nu8ActivationHeight,
+      expectedBranchIdHex,
+    }) => {
       vi.spyOn(GetTrustedInputTask.prototype, "run").mockResolvedValue(
         DmkResultFactory({
           data: {
@@ -385,6 +410,7 @@ describe("SignTransactionTask", () => {
           expiryHeight: new Uint8Array([0x00, 0x00, 0x00, 0x00]),
           blockHeight,
           network,
+          nu8ActivationHeight,
         },
       }).run();
 
@@ -400,6 +426,96 @@ describe("SignTransactionTask", () => {
       );
     },
   );
+
+  it.each([
+    // The latest built-in activation height (NU7) is not above itself.
+    { network: "mainnet" as const, nu8ActivationHeight: 3543405 },
+    { network: "testnet" as const, nu8ActivationHeight: 4465026 },
+    { network: "mainnet" as const, nu8ActivationHeight: 3700000.5 },
+    { network: "mainnet" as const, nu8ActivationHeight: Number.NaN },
+  ])(
+    "refuses nu8ActivationHeight $nu8ActivationHeight on $network before any APDU",
+    async ({ network, nu8ActivationHeight }) => {
+      const result = await new SignTransactionTask(apiMock, {
+        transactionArg: {
+          inputs: [[PREVIOUS_TRANSACTION, 0, undefined, undefined, 3000000]],
+          associatedKeysets: ["44'/133'/0'/0/0"],
+          outputScriptHex:
+            "018b515300000000001976a914b650b82e9e136db22e3643e5a52380d2ac0e360888ac",
+          additionals: ["zcash"],
+          blockHeight: 3700000,
+          network,
+          nu8ActivationHeight,
+        },
+      }).run();
+
+      expect(isSuccessDmkResult(result)).toBe(false);
+      expect(apiMock.sendCommand).not.toHaveBeenCalled();
+    },
+  );
+
+  it("resolves each previous transaction's branch id with the NU8 activation height", async () => {
+    const branchIdSpy = vi.spyOn(legacyTransactionUtils, "getZcashBranchId");
+    vi.spyOn(GetTrustedInputTask.prototype, "run").mockResolvedValue(
+      DmkResultFactory({
+        error: new InvalidStatusWordError("stop after the trusted input"),
+      }) as never,
+    );
+
+    await new SignTransactionTask(apiMock, {
+      transactionArg: {
+        inputs: [[PREVIOUS_TRANSACTION, 0, undefined, undefined, 3700001]],
+        associatedKeysets: ["44'/133'/0'/0/0"],
+        outputScriptHex:
+          "018b515300000000001976a914b650b82e9e136db22e3643e5a52380d2ac0e360888ac",
+        additionals: ["zcash"],
+        blockHeight: 3700002,
+        nu8ActivationHeight: 3700000,
+      },
+    }).run();
+
+    expect(branchIdSpy).toHaveBeenCalledWith(3700001, undefined, 3700000);
+  });
+
+  it.each([
+    {
+      label: "keeps the caller's branch id when the input gives no height",
+      height: undefined,
+      expected: [0xf0, 0x4d, 0xec, 0x4d],
+    },
+    {
+      label: "derives the branch id from the input's height when it has one",
+      height: 3700001,
+      expected: [0x92, 0x30, 0xe1, 0x42],
+    },
+  ])("$label for a previous transaction", async ({ height, expected }) => {
+    let streamed: Uint8Array | undefined;
+    vi.spyOn(GetTrustedInputTask.prototype, "run").mockImplementation(function (
+      this: GetTrustedInputTask,
+    ) {
+      streamed = (this as unknown as { args: { transaction: Uint8Array } }).args
+        .transaction;
+      return Promise.resolve(
+        DmkResultFactory({
+          error: new InvalidStatusWordError("stop after the trusted input"),
+        }) as never,
+      );
+    });
+
+    await new SignTransactionTask(apiMock, {
+      transactionArg: {
+        inputs: [[PREVIOUS_TRANSACTION, 0, undefined, undefined, height]],
+        associatedKeysets: ["44'/133'/0'/0/0"],
+        outputScriptHex:
+          "018b515300000000001976a914b650b82e9e136db22e3643e5a52380d2ac0e360888ac",
+        additionals: ["zcash"],
+        blockHeight: 3700002,
+        nu8ActivationHeight: 3700000,
+      },
+    }).run();
+
+    expect(Array.from(streamed!.slice(8, 12))).toEqual(expected);
+  });
 
   it("skips change-path APDU for single-output payment (avoids SW 6986)", async () => {
     const buildSpy = vi
