@@ -2,4 +2,4 @@
 "@ledgerhq/dmk-ledger-wallet": minor
 ---
 
-Return the apps deprecated on the last OS version when resolving the OS update path
+Add the GetDeprecatedApps device action returning the installed apps deprecated on the target OS version

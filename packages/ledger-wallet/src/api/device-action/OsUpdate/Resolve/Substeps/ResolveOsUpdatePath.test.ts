@@ -131,7 +131,6 @@ describe("ResolveOsUpdatePath", () => {
     getOsuFirmwareVersion: vi.fn(),
     getLatestFirmwareVersion: vi.fn(),
     getNextFirmwareVersion: vi.fn(),
-    getAppList: vi.fn(),
     getProvider: vi.fn(),
   };
 
@@ -162,10 +161,10 @@ describe("ResolveOsUpdatePath", () => {
       );
 
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse },
       });
 
-      expect(result.map(({ osUpdates }) => osUpdates).extract()).toEqual([]);
+      expect(result.extract()).toEqual([]);
       expect(managerApiMock.getDeviceVersion).toHaveBeenCalledWith(
         getOsVersionResponse,
       );
@@ -186,10 +185,10 @@ describe("ResolveOsUpdatePath", () => {
         .mockReturnValueOnce(rightAsync(Nothing));
 
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse },
       });
 
-      expect(result.map(({ osUpdates }) => osUpdates).extract()).toEqual([
+      expect(result.extract()).toEqual([
         {
           osuFirmware: firstOsuFirmware,
           finalFirmware: firstFinalFirmware,
@@ -208,10 +207,10 @@ describe("ResolveOsUpdatePath", () => {
         isOsu: true,
       } satisfies GetOsVersionResponse;
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse: osVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse: osVersionResponse },
       });
 
-      expect(result.map(({ osUpdates }) => osUpdates).extract()).toEqual([
+      expect(result.extract()).toEqual([
         {
           osuFirmware: firstOsuFirmware,
           finalFirmware: firstFinalFirmware,
@@ -235,10 +234,10 @@ describe("ResolveOsUpdatePath", () => {
         .mockReturnValueOnce(rightAsync(secondFinalFirmware));
 
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse },
       });
 
-      expect(result.map(({ osUpdates }) => osUpdates).extract()).toEqual([
+      expect(result.extract()).toEqual([
         {
           osuFirmware: firstOsuFirmware,
           finalFirmware: firstFinalFirmware,
@@ -299,7 +298,6 @@ describe("ResolveOsUpdatePath", () => {
 
       const result = await resolveOsUpdatePath(apiMock)({
         input: {
-          installedApps: [],
           getOsVersionResponse: {
             ...getOsVersionResponse,
             mcuSephVersion: "1.0",
@@ -307,7 +305,7 @@ describe("ResolveOsUpdatePath", () => {
         },
       });
 
-      expect(result.map(({ osUpdates }) => osUpdates).extract()).toEqual([
+      expect(result.extract()).toEqual([
         {
           osuFirmware: firstOsuFirmware,
           finalFirmware: finalFirmwareRequiringMcuFlash,
@@ -320,83 +318,6 @@ describe("ResolveOsUpdatePath", () => {
         },
       ]);
     });
-    describe("Deprecated apps", () => {
-      const bitcoin = "Bitcoin";
-      const ethereum = "Ethereum";
-
-      beforeEach(() => {
-        managerApiMock.getLatestFirmwareVersion
-          .mockReturnValueOnce(rightAsync(Just(firstOsuFirmware)))
-          .mockReturnValueOnce(rightAsync(Nothing));
-      });
-
-      it("Should not call the catalog endpoint when there is no installed app", async () => {
-        const result = await resolveOsUpdatePath(apiMock)({
-          input: { getOsVersionResponse, installedApps: [] },
-        });
-
-        expect(result.extract()).toMatchObject({ deprecatedApps: [] });
-        expect(managerApiMock.getAppList).not.toHaveBeenCalled();
-      });
-
-      it("Should not call the catalog endpoint when the update path is empty", async () => {
-        managerApiMock.getLatestFirmwareVersion.mockReset();
-        managerApiMock.getLatestFirmwareVersion.mockReturnValueOnce(
-          rightAsync(Nothing),
-        );
-
-        const result = await resolveOsUpdatePath(apiMock)({
-          input: { getOsVersionResponse, installedApps: [bitcoin] },
-        });
-
-        expect(result.extract()).toEqual({
-          osUpdates: [],
-          deprecatedApps: [],
-        });
-        expect(managerApiMock.getAppList).not.toHaveBeenCalled();
-      });
-
-      it("Should return the installed apps missing from the catalog of the last OS version", async () => {
-        managerApiMock.getAppList.mockReturnValue(
-          rightAsync([{ versionName: bitcoin }]),
-        );
-
-        const result = await resolveOsUpdatePath(apiMock)({
-          input: { getOsVersionResponse, installedApps: [bitcoin, ethereum] },
-        });
-
-        expect(result.extract()).toMatchObject({
-          deprecatedApps: [ethereum],
-        });
-        expect(managerApiMock.getAppList).toHaveBeenCalledWith({
-          ...getOsVersionResponse,
-          seVersion: firstFinalFirmware.version,
-        });
-      });
-
-      it("Should return undefined when all installed apps are in the catalog", async () => {
-        managerApiMock.getAppList.mockReturnValue(
-          rightAsync([{ versionName: bitcoin }, { versionName: ethereum }]),
-        );
-
-        const result = await resolveOsUpdatePath(apiMock)({
-          input: { getOsVersionResponse, installedApps: [bitcoin, ethereum] },
-        });
-
-        expect(result.extract()).toMatchObject({ deprecatedApps: [] });
-      });
-
-      it("Should fail when the catalog request fails", async () => {
-        const error = new Error("catalog failed");
-        managerApiMock.getAppList.mockReturnValue(leftAsync(error));
-
-        const result = await resolveOsUpdatePath(apiMock)({
-          input: { getOsVersionResponse, installedApps: [bitcoin] },
-        });
-
-        expect(result.extract()).toEqual(new ResolveOsUpdatePathError(error));
-      });
-    });
   });
 
   describe("Error", () => {
@@ -405,7 +326,7 @@ describe("ResolveOsUpdatePath", () => {
       managerApiMock.getMcuList.mockReturnValueOnce(leftAsync(error));
 
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse },
       });
 
       expect(result.isLeft()).toBe(true);
@@ -418,7 +339,6 @@ describe("ResolveOsUpdatePath", () => {
     it("Should return ResolveOsUpdatePathError when the current MCU version is unknown", async () => {
       const result = await resolveOsUpdatePath(apiMock)({
         input: {
-          installedApps: [],
           getOsVersionResponse: {
             ...getOsVersionResponse,
             mcuSephVersion: "9.9.9",
@@ -442,7 +362,7 @@ describe("ResolveOsUpdatePath", () => {
       );
 
       const result = await resolveOsUpdatePath(apiMock)({
-        input: { getOsVersionResponse, installedApps: [] },
+        input: { getOsVersionResponse },
       });
 
       expect(result.isLeft()).toBe(true);

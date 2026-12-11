@@ -32,11 +32,12 @@ test.describe("device action: install OS update", () => {
       devId = (await device.addAndConnect(NANO_X)).id;
       await deviceActions.goto();
       await deviceActions.execute("Resolve OS update path");
-      const resolved = await deviceActions.lastResult<{
-        osUpdates: { finalFirmware: { version: string } }[];
-      }>();
+      const resolved =
+        await deviceActions.lastResult<
+          { finalFirmware: { version: string } }[]
+        >();
       expect(resolved.status).toBe("completed");
-      osUpdate = resolved.output?.osUpdates[0];
+      osUpdate = resolved.output?.[0];
     });
 
     await test.step("When the Install OS Update device action is executed for the first update", async () => {

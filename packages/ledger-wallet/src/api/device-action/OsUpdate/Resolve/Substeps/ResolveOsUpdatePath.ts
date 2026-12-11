@@ -15,17 +15,10 @@ import {
 
 type ResolveOsUpdatePathHandlerInput = {
   getOsVersionResponse: GetOsVersionResponse;
-  /** Catalog names of the installed apps, empty to skip the deprecated apps check */
-  installedApps: string[];
-};
-
-type ResolveOsUpdatePathResult = {
-  osUpdates: OsUpdate[];
-  deprecatedApps: string[];
 };
 
 type ResolveOsUpdatePathHandlerResponse = Promise<
-  Either<ResolveOsUpdatePathError, ResolveOsUpdatePathResult>
+  Either<ResolveOsUpdatePathError, OsUpdate[]>
 >;
 
 type ResolveOsUpdatePathHandler = ({
@@ -46,10 +39,8 @@ const MAX_OS_UPDATES_LIMIT = 5;
 
 export const resolveOsUpdatePath =
   (internalApi: InternalApi): ResolveOsUpdatePathHandler =>
-  ({
-    input: { getOsVersionResponse, installedApps },
-  }): ResolveOsUpdatePathHandlerResponse =>
-    EitherAsync<ResolveOsUpdatePathError, ResolveOsUpdatePathResult>(
+  ({ input: { getOsVersionResponse } }): ResolveOsUpdatePathHandlerResponse =>
+    EitherAsync<ResolveOsUpdatePathError, OsUpdate[]>(
       async ({ liftEither, fromPromise }) => {
         const mcuList = await fromPromise(getMcuList(internalApi));
         let mcuId = await liftEither(
@@ -92,51 +83,12 @@ export const resolveOsUpdatePath =
           ).extractNullable();
         }
 
-        const lastOsUpdate = osUpdates.at(-1);
-        const deprecatedApps =
-          lastOsUpdate && installedApps.length > 0
-            ? await fromPromise(
-                getDeprecatedApps(
-                  internalApi,
-                  getOsVersionResponse,
-                  lastOsUpdate.finalFirmware,
-                  installedApps,
-                ),
-              )
-            : [];
-
-        return { osUpdates, deprecatedApps };
+        return osUpdates;
       },
     ).run();
 
 const toResolveOsUpdatePathError = (error: unknown): ResolveOsUpdatePathError =>
   new ResolveOsUpdatePathError(error);
-
-/**
- * Installed apps absent from the app catalog of the last OS version are
- * deprecated. Returns an empty array when there is none.
- */
-const getDeprecatedApps = (
-  internalApi: InternalApi,
-  getOsVersionResponse: GetOsVersionResponse,
-  lastFinalFirmware: FinalFirmware,
-  installedApps: string[],
-): EitherAsync<ResolveOsUpdatePathError, string[]> =>
-  internalApi
-    .getManagerApiService()
-    .getAppList({
-      ...getOsVersionResponse,
-      seVersion: lastFinalFirmware.version,
-    })
-    .map((catalog) => {
-      const catalogVersionNames = new Set(
-        catalog.map((application) => application.versionName),
-      );
-      return installedApps.filter(
-        (appName) => !catalogVersionNames.has(appName),
-      );
-    })
-    .mapLeft(toResolveOsUpdatePathError);
 
 const getMcuList = (
   internalApi: InternalApi,
