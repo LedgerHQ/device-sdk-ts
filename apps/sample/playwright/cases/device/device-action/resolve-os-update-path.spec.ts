@@ -17,9 +17,8 @@ const NANO_X: DeviceConfig = {
   masks: [0x33000000],
 };
 
-interface ResolveOsUpdatePathOutput {
-  osUpdates: { finalFirmware: { version: string } }[];
-  deprecatedApps: string[];
+interface OsUpdate {
+  finalFirmware: { version: string };
 }
 
 test.describe("device action: resolve OS update path", () => {
@@ -38,10 +37,9 @@ test.describe("device action: resolve OS update path", () => {
 
     // Only the first hop is asserted: the last one follows each new release.
     await test.step("Then the path goes through firmware 2.6.0 first", async () => {
-      const result =
-        await deviceActions.lastResult<ResolveOsUpdatePathOutput>();
+      const result = await deviceActions.lastResult<OsUpdate[]>();
       expect(result.status).toBe("completed");
-      expect(result.output?.osUpdates[0]?.finalFirmware.version).toBe("2.6.0");
+      expect(result.output?.[0]?.finalFirmware.version).toBe("2.6.0");
     });
   });
 });
