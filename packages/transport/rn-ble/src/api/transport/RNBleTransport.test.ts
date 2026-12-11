@@ -896,6 +896,127 @@ describe("RNBleTransport", () => {
         },
       ]);
     });
+
+    describe("throttling of scan results", () => {
+      // Uses the default 1000ms throttle delay (no withScanThrottleDelayMs).
+      function buildTransport({
+        startDeviceScan,
+        connectedDevices,
+      }: {
+        startDeviceScan: ReturnType<typeof vi.fn>;
+        connectedDevices: ReturnType<typeof vi.fn>;
+      }) {
+        return new TestTransportBuilder()
+          .withBleManager(
+            createMockBleManager({
+              connectedDevices,
+              startDeviceScan,
+              stopDeviceScan: vi.fn(),
+              onDeviceDisconnected: vi.fn(),
+              isDeviceConnected: vi.fn(),
+              onStateChange: (listener: (state: State) => void) => {
+                listener(State.PoweredOn);
+                return { remove: vi.fn() };
+              },
+            }),
+          )
+          .withPlatform(IOS_PLATFORM)
+          .withDeviceModelDataSource(
+            createFakeDataSource() as unknown as DeviceModelDataSource,
+          )
+          .build();
+      }
+
+      it("should emit the first scanned device without waiting for the throttle window", async () => {
+        vi.useFakeTimers();
+        // react-native-ble-plx calls the listener from a native event, after
+        // startDeviceScan has returned. A listener called synchronously would
+        // not reproduce the delay.
+        const startDeviceScan = vi
+          .fn()
+          .mockImplementation(
+            (
+              _uuids: string[],
+              _options: unknown,
+              listener: (error: null, device: Partial<Device>) => void,
+            ) => {
+              setTimeout(() => {
+                listener(null, {
+                  id: "aScannedDeviceId",
+                  localName: "aScannedDeviceName",
+                  serviceUUIDs: ["ledgerId"],
+                  rssi: 1,
+                });
+              }, 50);
+              return Promise.resolve();
+            },
+          );
+        const transport = buildTransport({
+          startDeviceScan,
+          connectedDevices: vi.fn().mockResolvedValue([]),
+        });
+        const emissions: TransportDiscoveredDevice[][] = [];
+
+        subscription = transport
+          .listenToAvailableDevices()
+          .subscribe((devices) => emissions.push(devices));
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(emissions.at(-1)).toEqual([
+          {
+            id: "aScannedDeviceId",
+            name: "aScannedDeviceName",
+            deviceModel: FAKE_DEVICE_MODEL,
+            transport: "RN_BLE",
+            rssi: 1,
+          },
+        ]);
+      });
+
+      it("should emit connected devices immediately when no device is scanned", async () => {
+        vi.useFakeTimers();
+        const transport = buildTransport({
+          startDeviceScan: vi.fn().mockResolvedValue(undefined),
+          connectedDevices: vi.fn().mockResolvedValue([
+            createMockDevice({
+              id: "aConnectedDeviceId",
+              localName: "aConnectedDeviceName",
+            }),
+          ]),
+        });
+        const emissions: TransportDiscoveredDevice[][] = [];
+
+        subscription = transport
+          .listenToAvailableDevices()
+          .subscribe((devices) => emissions.push(devices));
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(emissions.at(-1)).toEqual([
+          expect.objectContaining({
+            id: "aConnectedDeviceId",
+            name: "aConnectedDeviceName",
+            deviceModel: FAKE_DEVICE_MODEL,
+            transport: "RN_BLE",
+          }),
+        ]);
+      });
+
+      it("should keep polling connected devices when no device is scanned", async () => {
+        vi.useFakeTimers();
+        const connectedDevices = vi.fn().mockResolvedValue([]);
+        const transport = buildTransport({
+          startDeviceScan: vi.fn().mockResolvedValue(undefined),
+          connectedDevices,
+        });
+
+        subscription = transport.listenToAvailableDevices().subscribe();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(connectedDevices).toHaveBeenCalledTimes(1);
+
+        await vi.advanceTimersByTimeAsync(2500);
+        expect(connectedDevices.mock.calls.length).toBeGreaterThan(1);
+      });
+    });
   });
 
   describe("connect", () => {
