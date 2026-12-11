@@ -27,7 +27,7 @@ export type LKRPV2Mode =
   | {
       mode: typeof lkrpV2Modes.KEYPAIR;
       keyPair: MemberKeyPair;
-      rootId: string;
+      rootId?: string;
     };
 
 export class LedgerKeyringProtocolV2Builder {

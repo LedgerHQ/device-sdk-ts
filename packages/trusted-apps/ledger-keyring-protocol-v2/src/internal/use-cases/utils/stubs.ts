@@ -5,18 +5,28 @@ import {
 } from "@ledgerhq/device-management-kit";
 import { of } from "rxjs";
 
-import { type LKRPV2DAReturnType } from "@api/app-binder/LKRPV2DeviceActionTypes";
+import {
+  type LKRPV2DAReturnType,
+  type LKRPV2DAState,
+} from "@api/app-binder/LKRPV2DeviceActionTypes";
 import { type LKRPV2Error, LKRPV2NotImplementedError } from "@api/model/Errors";
 
-export const errorDeviceAction = <Output, Step>(
+export const errorDeviceAction = <
+  Output,
+  Step,
+  State extends LKRPV2DAState<Step> = LKRPV2DAState<Step>,
+>(
   error: LKRPV2Error,
-): LKRPV2DAReturnType<Output, Step> => ({
+): LKRPV2DAReturnType<Output, Step, State> => ({
   observable: of({ status: DeviceActionStatus.Error, error }),
   cancel: () => undefined,
 });
 
-export const notImplementedDeviceAction = <Output, Step>() =>
-  errorDeviceAction<Output, Step>(new LKRPV2NotImplementedError());
+export const notImplementedDeviceAction = <
+  Output,
+  Step,
+  State extends LKRPV2DAState<Step> = LKRPV2DAState<Step>,
+>() => errorDeviceAction<Output, Step, State>(new LKRPV2NotImplementedError());
 
 export const errorResult = <Data>(
   error: LKRPV2Error,
