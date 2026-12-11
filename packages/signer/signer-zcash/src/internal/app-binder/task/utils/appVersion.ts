@@ -4,6 +4,13 @@ export const MIN_APP_VERSION_FOR_OUTPUT_ACCOUNT = "3.10.0";
 /** First Zcash app version that accepts the user address receivers (tag `0x02`). */
 export const MIN_APP_VERSION_FOR_USER_ADDRESS = "3.11.0";
 
+/**
+ * First Zcash app version that accepts tags `0x01` and `0x02` on the same output.
+ * Earlier versions refuse the pair, so an output declaring an account carries tag
+ * `0x01` only.
+ */
+export const MIN_APP_VERSION_FOR_ACCOUNT_AND_USER_ADDRESS = "3.11.3";
+
 const parseVersion = (version: string): [number, number, number] | null => {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   if (match === null) {

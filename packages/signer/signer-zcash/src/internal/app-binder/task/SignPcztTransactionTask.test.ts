@@ -1042,17 +1042,61 @@ describe("SignPcztTransactionTask", () => {
           sent.filter((c) => c.ins === ins)[METADATA_PACKET]!.data,
         ).toString("hex");
 
-      it("sends only the account on an action that carries both", async () => {
-        useDevice({ version: "3.11.0" });
+      /** V5: the single Orchard action declares account 1 and carries a list. */
+      const declaredWithList = (): PcztTransaction => {
         const tx = orchardTransactionDeclaringAccount(1);
         tx.orchardBundle!.actions[0]!.userAddressReceivers =
           shieldedUserAddressReceivers();
+        return tx;
+      };
+
+      it.each(["3.11.0", "3.11.2"])(
+        "sends only the account on an action that carries both, on app %s",
+        async (version) => {
+          useDevice({ version });
+          const result = await run(declaredWithList());
+
+          expect(isSuccessDmkResult(result)).toBe(true);
+          const metadata = metadataOf(INS_PCZT_ORCHARD_ACTION);
+          expect(metadata).toHaveLength(121 * 2);
+          expect(metadata.endsWith("010401000000")).toBe(true);
+        },
+      );
+
+      it.each(["3.11.3", "3.12.0"])(
+        "sends the account then the list on an action that carries both, on app %s",
+        async (version) => {
+          useDevice({ version });
+          const result = await run(declaredWithList());
+
+          expect(isSuccessDmkResult(result)).toBe(true);
+          const metadata = metadataOf(INS_PCZT_ORCHARD_ACTION);
+          expect(metadata).toHaveLength((121 + 67) * 2);
+          expect(
+            metadata.endsWith("010401000000" + "0241" + UA_SHIELDED_VALUE_HEX),
+          ).toBe(true);
+        },
+      );
+
+      it("sends the account and the list on both pools from app 3.11.3 (V6)", async () => {
+        useDevice({ version: "3.11.3" });
+        const tx = v6TransactionDeclaringAccounts(1, 2);
+        tx.orchardBundle!.actions[0]!.userAddressReceivers =
+          shieldedUserAddressReceivers();
+        tx.ironwoodBundle!.actions[0]!.userAddressReceivers = [];
         const result = await run(tx);
 
         expect(isSuccessDmkResult(result)).toBe(true);
-        const metadata = metadataOf(INS_PCZT_ORCHARD_ACTION);
-        expect(metadata).toHaveLength(121 * 2);
-        expect(metadata.endsWith("010401000000")).toBe(true);
+        expect(
+          metadataOf(INS_PCZT_ORCHARD_ACTION).endsWith(
+            "010401000000" + "0241" + UA_SHIELDED_VALUE_HEX,
+          ),
+        ).toBe(true);
+        expect(
+          metadataOf(INS_PCZT_IRONWOOD_ACTION).endsWith(
+            "010402000000" + "0200",
+          ),
+        ).toBe(true);
       });
 
       it("sends each extension on its own action from app 3.11.0", async () => {
@@ -1084,7 +1128,7 @@ describe("SignPcztTransactionTask", () => {
 
       it("reports a 6a80 on an action that carried both as OutputAccountRefusedError", async () => {
         useDevice({
-          version: "3.11.0",
+          version: "3.11.3",
           refuse: {
             name: "PcztOrchardAction",
             packet: METADATA_PACKET,

@@ -243,8 +243,8 @@ export const serializeTransparentOutputsIndexed = (
 // requires the same treatment or the omission will be silent. The output
 // extensions are the opposite: they are passed in `extensions`, never read off
 // the action, and go after `rcv` (Orchard) or after `notePlaintextVersion`
-// (Ironwood). The device refuses tags `0x01` and `0x02` on one output, so an
-// action declaring an account carries tag `0x01` only.
+// (Ironwood). An action carrying both writes tag `0x01` then tag `0x02`; the
+// task decides whether an app accepts the pair.
 const serializeShieldedActions = (
   bundle: PcztOrchardBundle | PcztIronwoodBundle,
   extensions: ShieldedOutputExtensions = {},
@@ -302,7 +302,8 @@ const serializeShieldedActions = (
           accountExtensionValue(account),
         ),
       );
-    } else if (userAddress !== undefined) {
+    }
+    if (userAddress !== undefined) {
       metadata.addBufferToData(
         outputExtension(OUTPUT_EXTENSION_USER_ADDRESS_TAG, userAddress),
       );

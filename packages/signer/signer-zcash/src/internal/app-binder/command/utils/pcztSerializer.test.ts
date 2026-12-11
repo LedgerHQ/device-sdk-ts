@@ -506,7 +506,7 @@ describe("pcztSerializer", () => {
   });
 
   describe("output extensions on one action", () => {
-    it("sends tag 01 only when an action has both an account and a receiver list", () => {
+    it("writes tag 01 then tag 02 when an action has both an account and a receiver list", () => {
       const meta = serializeOrchardActionsIndexed(sampleOrchardBundle())
         .lastPacketIndices[0]!;
       const both = serializeOrchardActions(sampleOrchardBundle(), {
@@ -516,8 +516,25 @@ describe("pcztSerializer", () => {
       const accountOnly = serializeOrchardActions(sampleOrchardBundle(), {
         accounts: [1],
       });
-      expect(both.map(bytesToHex)).toEqual(accountOnly.map(bytesToHex));
-      expect(bytesToHex(both[meta]!).endsWith("010401000000")).toBe(true);
+      expect(bytesToHex(both[meta]!)).toBe(
+        bytesToHex(accountOnly[meta]!) + "0241" + UA_SHIELDED_VALUE_HEX,
+      );
+      expect(both.filter((_, index) => index !== meta).map(bytesToHex)).toEqual(
+        accountOnly.filter((_, index) => index !== meta).map(bytesToHex),
+      );
+    });
+
+    it("writes both tags on an Ironwood action, after the note plaintext version", () => {
+      const meta = serializeIronwoodActionsIndexed(sampleIronwoodBundle())
+        .lastPacketIndices[0]!;
+      const plain = serializeIronwoodActions(sampleIronwoodBundle());
+      const both = serializeIronwoodActions(sampleIronwoodBundle(), {
+        accounts: [2],
+        userAddresses: [new Uint8Array()],
+      });
+      expect(bytesToHex(both[meta]!)).toBe(
+        bytesToHex(plain[meta]!) + "010402000000" + "0200",
+      );
     });
 
     it("puts each extension on its own action in a mixed bundle", () => {
