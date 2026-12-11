@@ -1,10 +1,11 @@
 import { buildProvideContactPayload } from "@ledgerhq/device-contacts-kit";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 
 import {
   EMPTY_SOLANA_ADDRESS_BOOK,
   type SolanaAddressBook,
 } from "@api/model/SolanaAddressBook";
+import { testPublicKey } from "@internal/app-binder/services/__test-utils__/testKeys";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_2022_PROGRAM_ID,
@@ -19,9 +20,9 @@ import {
 } from "./buildExternalContactPayload";
 import { type TransferRecipient } from "./extractTransferRecipient";
 
-const alice = Keypair.generate().publicKey;
-const other = Keypair.generate().publicKey;
-const mint = Keypair.generate().publicKey;
+const alice = testPublicKey();
+const other = testPublicKey();
+const mint = testPublicKey();
 const GROUP_HANDLE = new Uint8Array(64).fill(0xaa);
 const HMAC_PROOF = new Uint8Array(32).fill(0xbb);
 const HMAC_REST = new Uint8Array(32).fill(0xcc);
@@ -121,7 +122,7 @@ describe("buildExternalContactPayload", () => {
           args({
             recipient: {
               kind: "token",
-              tokenAccount: Keypair.generate().publicKey,
+              tokenAccount: testPublicKey(),
               mint,
               tokenProgram: TOKEN_PROGRAM_ID,
             },
@@ -136,7 +137,7 @@ describe("buildExternalContactPayload", () => {
           args({
             recipient: {
               kind: "token",
-              tokenAccount: Keypair.generate().publicKey,
+              tokenAccount: testPublicKey(),
               mint: undefined,
               tokenProgram: TOKEN_PROGRAM_ID,
             },
@@ -148,7 +149,7 @@ describe("buildExternalContactPayload", () => {
     it("returns undefined when no contact receives the transfer", () => {
       expect(
         buildExternalContactPayload(
-          args({ recipient: native(Keypair.generate().publicKey) }),
+          args({ recipient: native(testPublicKey()) }),
         ),
       ).toBeUndefined();
     });
@@ -189,7 +190,7 @@ describe("buildExternalContactPayload", () => {
 });
 
 describe("buildOwnerContactPayload", () => {
-  const tokenAccount = Keypair.generate().publicKey;
+  const tokenAccount = testPublicKey();
 
   function ownerArgs(
     overrides: Partial<BuildOwnerContactPayloadArgs> = {},
@@ -231,7 +232,7 @@ describe("buildOwnerContactPayload", () => {
       buildOwnerContactPayload(
         ownerArgs({
           tokenAccountOwners: {
-            [tokenAccount.toBase58()]: Keypair.generate().publicKey.toBase58(),
+            [tokenAccount.toBase58()]: testPublicKey().toBase58(),
           },
         }),
       ),

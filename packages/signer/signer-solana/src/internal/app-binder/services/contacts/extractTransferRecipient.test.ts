@@ -1,6 +1,6 @@
 import {
   AddressLookupTableAccount,
-  Keypair,
+  type Blockhash,
   type PublicKey,
   SystemProgram,
   Transaction,
@@ -12,6 +12,7 @@ import {
   createTransferCheckedInstruction,
   createTransferInstruction,
 } from "@internal/app-binder/services/__test-utils__/splTokenBuilders";
+import { testPublicKey } from "@internal/app-binder/services/__test-utils__/testKeys";
 import {
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
@@ -19,15 +20,15 @@ import {
 
 import { extractTransferRecipient } from "./extractTransferRecipient";
 
-const BLOCKHASH = "11111111111111111111111111111111";
-const MEMO_PROGRAM = Keypair.generate().publicKey;
+const BLOCKHASH = "11111111111111111111111111111111" as Blockhash;
+const MEMO_PROGRAM = testPublicKey();
 
-const payer = Keypair.generate().publicKey;
-const alice = Keypair.generate().publicKey;
-const bob = Keypair.generate().publicKey;
-const mint = Keypair.generate().publicKey;
-const sourceTokenAccount = Keypair.generate().publicKey;
-const aliceTokenAccount = Keypair.generate().publicKey;
+const payer = testPublicKey();
+const alice = testPublicKey();
+const bob = testPublicKey();
+const mint = testPublicKey();
+const sourceTokenAccount = testPublicKey();
+const aliceTokenAccount = testPublicKey();
 
 function legacyMessage(...instructions: TransactionInstruction[]): Uint8Array {
   const tx = new Transaction({ feePayer: payer, recentBlockhash: BLOCKHASH });
@@ -65,7 +66,7 @@ describe("extractTransferRecipient", () => {
       const recipient = await extractTransferRecipient(
         legacyMessage(
           SystemProgram.transfer({
-            fromPubkey: Keypair.generate().publicKey,
+            fromPubkey: testPublicKey(),
             basePubkey: payer,
             toPubkey: alice,
             lamports: 1_000,
@@ -246,10 +247,10 @@ describe("extractTransferRecipient", () => {
 
     it("returns undefined when the recipient sits in an address lookup table", async () => {
       const lookupTable = new AddressLookupTableAccount({
-        key: Keypair.generate().publicKey,
+        key: testPublicKey(),
         state: {
           deactivationSlot: BigInt("18446744073709551615"),
-          lastExtendedSlot: 0,
+          lastExtendedSlot: 0n,
           lastExtendedSlotStartIndex: 0,
           authority: payer,
           addresses: [alice],
