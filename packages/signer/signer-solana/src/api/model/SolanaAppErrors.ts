@@ -1,3 +1,4 @@
+// eslint-disable-next-line layers/api-internal-type-only -- SolanaAppCommandError is public on purpose; moving it changes the public file layout
 import {
   SOLANA_APP_COMMAND_ERROR_TAG,
   SolanaAppCommandError,

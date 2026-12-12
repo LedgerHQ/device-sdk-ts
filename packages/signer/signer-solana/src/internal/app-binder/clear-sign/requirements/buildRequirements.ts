@@ -4,7 +4,7 @@ import { findSelectedEnumVariants } from "@internal/app-binder/clear-sign/idl-ty
 import {
   type Bs58Encoder,
   DefaultBs58Encoder,
-} from "@internal/app-binder/services/bs58Encoder";
+} from "@internal/shared/bs58Encoder";
 
 import { checkAccountSchema } from "./accountSchema";
 import {

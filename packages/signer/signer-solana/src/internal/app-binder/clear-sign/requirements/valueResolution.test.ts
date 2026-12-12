@@ -1,4 +1,4 @@
-import { DefaultBs58Encoder } from "@internal/app-binder/services/bs58Encoder";
+import { DefaultBs58Encoder } from "@internal/shared/bs58Encoder";
 
 import { type RequirementInstruction } from "./model";
 import {

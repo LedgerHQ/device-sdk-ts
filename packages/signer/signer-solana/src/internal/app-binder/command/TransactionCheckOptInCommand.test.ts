@@ -1,13 +1,13 @@
 import { isSuccessCommandResult } from "@ledgerhq/device-management-kit";
 
 import {
-  TRANSACTION_CHECK_CLA,
-  TRANSACTION_CHECK_INS,
-} from "@internal/app-binder/command/ProvideTransactionCheckCommand";
-import {
   TRANSACTION_CHECK_P1_OPT_IN,
   TransactionCheckOptInCommand,
 } from "@internal/app-binder/command/TransactionCheckOptInCommand";
+import {
+  TRANSACTION_CHECK_CLA,
+  TRANSACTION_CHECK_INS,
+} from "@internal/app-binder/command/utils/transactionCheckConstants";
 
 describe("TransactionCheckOptInCommand", () => {
   describe("name", () => {

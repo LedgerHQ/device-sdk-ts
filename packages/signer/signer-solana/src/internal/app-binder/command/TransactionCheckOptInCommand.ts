@@ -19,7 +19,7 @@ import {
 import {
   TRANSACTION_CHECK_CLA,
   TRANSACTION_CHECK_INS,
-} from "./ProvideTransactionCheckCommand";
+} from "./utils/transactionCheckConstants";
 
 export const TRANSACTION_CHECK_P1_OPT_IN = 0x01;
 

@@ -11,13 +11,13 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
+import { type AleoChunkableCommandArgs } from "@internal/app-binder/command/utils/AleoChunkableCommandArgs";
 import {
   ALEO_CLA,
   INS,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
-import { type AleoChunkableCommandArgs } from "@internal/app-binder/task/AleoChunkableCommandArgs";
 
 import {
   ALEO_APP_ERRORS,

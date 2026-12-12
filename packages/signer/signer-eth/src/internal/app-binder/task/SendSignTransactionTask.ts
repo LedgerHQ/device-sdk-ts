@@ -16,12 +16,10 @@ import { Nothing } from "purify-ts";
 import { type Signature } from "@api/index";
 import { ClearSigningType } from "@api/model/ClearSigningType";
 import { TransactionType } from "@api/model/TransactionType";
-import {
-  SignTransactionCommand,
-  type SignTransactionCommandResponse,
-} from "@internal/app-binder/command/SignTransactionCommand";
+import { SignTransactionCommand } from "@internal/app-binder/command/SignTransactionCommand";
 import { StartTransactionCommand } from "@internal/app-binder/command/StartTransactionCommand";
 import { type EthErrorCodes } from "@internal/app-binder/command/utils/ethAppErrors";
+import { type SignTransactionCommandResponse } from "@internal/app-binder/command/utils/signTransactionCommandTypes";
 
 const PATH_SIZE = 4;
 

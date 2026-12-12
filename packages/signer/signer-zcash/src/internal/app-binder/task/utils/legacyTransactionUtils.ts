@@ -7,13 +7,13 @@ import {
   type LegacyTransactionOutput,
   type ZcashNetwork,
 } from "@api/model/CreateTransactionArg";
+import { createVarint } from "@internal/app-binder/command/utils/legacyTransactionUtils";
 import { concatUint8Arrays } from "@internal/utils/concatUint8Arrays";
 import { uint32ToBytesLE } from "@internal/utils/numberToBytes";
 
 export const MAX_SCRIPT_BLOCK = 50;
 export const DEFAULT_LOCKTIME = 0;
 export const DEFAULT_SEQUENCE = 0xffffffff;
-export const SIGHASH_ALL = 0x01;
 export const OP_DUP = 0x76;
 export const OP_HASH160 = 0xa9;
 export const HASH_SIZE = 0x14;
@@ -144,24 +144,6 @@ export const toInternalTransaction = (
     ? copyBytes(transaction.consensusBranchId)
     : undefined,
 });
-
-export const createVarint = (value: number): Uint8Array => {
-  if (value < 0xfd) {
-    return Uint8Array.of(value);
-  }
-
-  if (value <= 0xffff) {
-    return Uint8Array.of(0xfd, value & 0xff, (value >> 8) & 0xff);
-  }
-
-  return Uint8Array.of(
-    0xfe,
-    value & 0xff,
-    (value >> 8) & 0xff,
-    (value >> 16) & 0xff,
-    (value >> 24) & 0xff,
-  );
-};
 
 /** Reads a Bitcoin-style varint compatible with {@link createVarint}. */
 export const readVarint = (

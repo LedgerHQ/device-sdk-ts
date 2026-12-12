@@ -10,10 +10,10 @@ import {
   GetTrustedInputCommand,
   type GetTrustedInputCommandResponse,
 } from "@internal/app-binder/command/GetTrustedInputCommand";
+import { createVarint } from "@internal/app-binder/command/utils/legacyTransactionUtils";
 import { UnsupportedV6TransactionError } from "@internal/app-binder/command/utils/UnsupportedV6TransactionError";
 import { UnsupportedV7TransactionError } from "@internal/app-binder/command/utils/UnsupportedV7TransactionError";
 import { type ZcashErrorCodes } from "@internal/app-binder/command/utils/zcashApplicationErrors";
-import { createVarint } from "@internal/app-binder/task/utils/legacyTransactionUtils";
 import { appVersionWithoutV6Support } from "@internal/app-binder/ZcashApplicationResolver";
 import { concatUint8Arrays } from "@internal/utils/concatUint8Arrays";
 
