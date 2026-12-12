@@ -24,6 +24,9 @@ catalogs:
     '@changesets/parse':
       specifier: 1.0.0
       version: 1.0.0
+    '@eslint-community/eslint-plugin-eslint-comments':
+      specifier: ^4.5.0
+      version: 4.8.1
     '@eslint/compat':
       specifier: 1.3.2
       version: 1.3.2
@@ -1267,6 +1270,9 @@ importers:
 
   packages/config/eslint:
     devDependencies:
+      '@eslint-community/eslint-plugin-eslint-comments':
+        specifier: 'catalog:'
+        version: 4.8.1(eslint@9.34.0(jiti@2.7.0))
       '@eslint/compat':
         specifier: 'catalog:'
         version: 1.3.2(eslint@9.34.0(jiti@2.7.0))
@@ -4860,6 +4866,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@eslint-community/eslint-plugin-eslint-comments@4.8.1':
+    resolution: {integrity: sha512-vafrdi15JHBFh1qWOAucyJwlEEuhdoMof28jOdKdgnwZ7bXwd6v4wzHYSmAVLwnx0yc7bqAtfJ0EZQV1WAzV/Q==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+    peerDependencies:
+      eslint: ^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
 
   '@eslint-community/eslint-utils@4.7.0':
     resolution: {integrity: sha512-dyybb3AcajC7uha6CvhdVRJqaKyn7w2YKqKyAN37NKYgZT36w+iRb0Dymmc5qEJ549c/S31cMMSFd75bteCpCw==}
@@ -16425,6 +16437,12 @@ snapshots:
 
   '@esbuild/win32-x64@0.27.7':
     optional: true
+
+  '@eslint-community/eslint-plugin-eslint-comments@4.8.1(eslint@9.34.0(jiti@2.7.0))':
+    dependencies:
+      escape-string-regexp: 4.0.0
+      eslint: 9.34.0(jiti@2.7.0)
+      ignore: 7.0.5
 
   '@eslint-community/eslint-utils@4.7.0(eslint@9.34.0(jiti@2.7.0))':
     dependencies:
