@@ -536,13 +536,13 @@ importers:
         version: 9.1.0
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
       tsx:
         specifier: 'catalog:'
         version: 4.19.2
       vitest:
         specifier: 'catalog:'
-        version: 3.2.6(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
+        version: 3.2.6(@types/debug@4.1.12)(@types/node@24.13.2)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
 
   apps/device-mock-server:
     dependencies:
@@ -1362,7 +1362,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/device-management-kit:
     dependencies:
@@ -1426,7 +1426,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/devtools/core:
     devDependencies:
@@ -1710,7 +1710,7 @@ importers:
         version: 7.7.0
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/mockserver-client:
     dependencies:
@@ -1904,7 +1904,7 @@ importers:
         version: link:../../config/vitest
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-aleo:
     dependencies:
@@ -1950,7 +1950,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-btc:
     dependencies:
@@ -1999,7 +1999,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-btc-legacy:
     dependencies:
@@ -2045,7 +2045,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-concordium:
     dependencies:
@@ -2091,7 +2091,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-cosmos:
     dependencies:
@@ -2134,7 +2134,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-eth:
     dependencies:
@@ -2192,7 +2192,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-hyperliquid:
     dependencies:
@@ -2238,7 +2238,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-icp:
     dependencies:
@@ -2281,7 +2281,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-polkadot:
     dependencies:
@@ -2324,7 +2324,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-solana:
     dependencies:
@@ -2394,7 +2394,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-trx:
     dependencies:
@@ -2449,7 +2449,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-utils:
     dependencies:
@@ -2480,7 +2480,7 @@ importers:
         version: 7.7.0
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-xrp:
     dependencies:
@@ -2526,7 +2526,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/signer/signer-zcash:
     dependencies:
@@ -2572,7 +2572,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/speculos-device-controller:
     dependencies:
@@ -2597,7 +2597,7 @@ importers:
         version: link:../config/vitest
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/tools/cal-interceptor:
     devDependencies:
@@ -2726,7 +2726,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/transport/node-hid:
     dependencies:
@@ -2772,7 +2772,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/transport/rn-ble:
     dependencies:
@@ -2809,7 +2809,7 @@ importers:
         version: 10.0.0
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 5.0.1(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
+        version: 5.0.1(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
       react-native:
         specifier: 'catalog:'
         version: 0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10)
@@ -2821,10 +2821,10 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
       vitest-react-native:
         specifier: 'catalog:'
-        version: 0.1.5(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
+        version: 0.1.5(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
 
   packages/transport/rn-hid:
     dependencies:
@@ -2892,7 +2892,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/transport/web-ble:
     dependencies:
@@ -2932,7 +2932,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/transport/web-hid:
     dependencies:
@@ -2975,7 +2975,7 @@ importers:
         version: 7.8.2
       ts-node:
         specifier: 'catalog:'
-        version: 10.9.2(@types/node@26.6.5)(typescript@5.9.2)
+        version: 10.9.2(@types/node@24.13.2)(typescript@5.9.2)
 
   packages/trusted-apps/ledger-keyring-protocol:
     dependencies:
@@ -3920,10 +3920,6 @@ packages:
 
   '@changesets/should-skip-package@1.0.0':
     resolution: {integrity: sha512-pwqoJmbONn1XgXmZXPEExgAaT+HdZLjALFTDgIm+PnS5KeO2nLtzA2/Q+4aMFY14kFMuXKG30MObhvDzWgzDgg==}
-    engines: {node: ^22.11 || ^24 || >=26}
-
-  '@changesets/types@7.0.0':
-    resolution: {integrity: sha512-c5GoiQyt3pxiXjrWSNoP8/GRf4kG+VnKzovx1OQM8dYYALlSwgedmkPmJ+ZqGxqwg9D3Bkj85Uo4KLd5BN3A0w==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/types@7.1.0':
@@ -12484,10 +12480,6 @@ packages:
     resolution: {integrity: sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postcss@8.5.32:
-    resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
-    engines: {node: ^10 || ^12 || >=14}
-
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -13405,10 +13397,6 @@ packages:
     resolution: {integrity: sha512-vfuYK48HXCTFD03G/1/zkIls3Ebr2YNa4qU9gHDZdblHLiqhJrJGkY3+0Nx0JpN9qBhJbVObc1CNciT1bIZJxw==}
     engines: {node: '>= 10.0.0', npm: '>= 3.0.0'}
     deprecated: please use 2.7.4 or 2.8.1 to fix package-lock issue
-
-  source-map-js@1.2.2:
-    resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
-    engines: {node: '>=0.10.0'}
 
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
@@ -14565,18 +14553,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
@@ -15682,7 +15658,7 @@ snapshots:
       '@changesets/format': 0.1.3
       '@changesets/git': 4.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       import-meta-resolve: 4.2.0
       jsonc-parser: 3.3.1
       semver: 7.8.6
@@ -15692,12 +15668,12 @@ snapshots:
       '@changesets/errors': 1.0.0
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/changelog-git@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/changelog-github@2.0.0':
     dependencies:
@@ -15716,7 +15692,7 @@ snapshots:
       '@changesets/pre': 3.0.0
       '@changesets/read': 1.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@changesets/write': 1.0.1
       '@clack/prompts': 1.8.1
       '@manypkg/get-packages': 3.1.0
@@ -15732,7 +15708,7 @@ snapshots:
     dependencies:
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
 
@@ -15745,7 +15721,7 @@ snapshots:
 
   '@changesets/get-dependents-graph@3.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/get-github-info@1.0.1':
@@ -15755,40 +15731,38 @@ snapshots:
   '@changesets/git@4.0.1':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
       tinyexec: 1.3.1
 
   '@changesets/parse@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       yaml: 2.9.1
 
   '@changesets/pre@3.0.0':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
 
   '@changesets/read@1.0.1':
     dependencies:
       '@changesets/git': 4.0.1
       '@changesets/parse': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/should-skip-package@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
-
-  '@changesets/types@7.0.0': {}
+      '@changesets/types': 7.1.0
 
   '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
       '@changesets/format': 0.1.3
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       human-id: 4.2.2
 
   '@chevrotain/cst-dts-gen@11.0.3':
@@ -19321,7 +19295,7 @@ snapshots:
       '@solana/functional': 8.3.0(typescript@5.9.2)
       '@solana/rpc-subscriptions-spec': 8.3.0(typescript@5.9.2)
       '@solana/subscribable': 8.3.0(typescript@5.9.2)
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     optionalDependencies:
       typescript: 5.9.2
     transitivePeerDependencies:
@@ -19627,7 +19601,7 @@ snapshots:
       jiti: 2.7.0
       lightningcss: 1.32.0
       magic-string: 0.30.21
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
       tailwindcss: 4.3.3
 
   '@tailwindcss/oxide-android-arm64@4.3.3':
@@ -20340,22 +20314,6 @@ snapshots:
     optionalDependencies:
       vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
 
-  '@vitest/mocker@3.2.6(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1))':
-    dependencies:
-      '@vitest/spy': 3.2.6
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      vite: 7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
-
-  '@vitest/mocker@3.2.6(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))':
-    dependencies:
-      '@vitest/spy': 3.2.6
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      vite: 7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
-
   '@vitest/pretty-format@3.2.6':
     dependencies:
       tinyrainbow: 2.0.0
@@ -20406,7 +20364,7 @@ snapshots:
       '@vue/shared': 3.5.26
       entities: 7.0.0
       estree-walker: 2.0.2
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
 
   '@vue/compiler-dom@3.5.26':
     dependencies:
@@ -24261,7 +24219,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.1.0
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -24580,7 +24538,7 @@ snapshots:
     dependencies:
       '@babel/parser': 7.29.11
       '@babel/types': 7.29.11
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
 
   make-dir@2.1.0:
     dependencies:
@@ -26204,13 +26162,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.2
-
-  postcss@8.5.32:
-    dependencies:
-      nanoid: 3.3.20
-      picocolors: 1.1.1
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
 
   postcss@8.5.34:
     dependencies:
@@ -27143,7 +27095,7 @@ snapshots:
       buffer: 6.0.3
       eventemitter3: 5.0.1
       uuid: 8.3.2
-      ws: 8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      ws: 8.23.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     optionalDependencies:
       bufferutil: 4.0.9
       utf-8-validate: 5.0.10
@@ -27443,8 +27395,6 @@ snapshots:
     dependencies:
       ip-address: 9.0.5
       smart-buffer: 4.2.0
-
-  source-map-js@1.2.2: {}
 
   source-map-js@1.3.0: {}
 
@@ -27891,14 +27841,14 @@ snapshots:
       '@ts-morph/common': 0.28.1
       code-block-writer: 13.0.3
 
-  ts-node@10.9.2(@types/node@26.6.5)(typescript@5.9.2):
+  ts-node@10.9.2(@types/node@24.13.2)(typescript@5.9.2):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       '@tsconfig/node10': 1.0.9
       '@tsconfig/node12': 1.0.11
       '@tsconfig/node14': 1.0.3
       '@tsconfig/node16': 1.0.4
-      '@types/node': 26.6.5
+      '@types/node': 24.13.2
       acorn: 8.19.0
       acorn-walk: 8.3.1
       arg: 4.1.3
@@ -28294,13 +28244,13 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.2
 
-  vite-node@3.2.4(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
+  vite-node@3.2.4(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3(supports-color@5.5.0)
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -28315,13 +28265,13 @@ snapshots:
       - tsx
       - yaml
 
-  vite-node@3.2.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
+  vite-node@3.2.4(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3(supports-color@5.5.0)
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -28380,12 +28330,29 @@ snapshots:
     dependencies:
       flow-remove-types: 2.295.0
 
+  vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
+    dependencies:
+      esbuild: 0.27.7
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.34
+      rollup: 4.55.1
+      tinyglobby: 0.2.15
+    optionalDependencies:
+      '@types/node': 24.13.2
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      lightningcss: 1.32.0
+      terser: 5.51.2
+      tsx: 4.19.2
+      yaml: 2.9.1
+
   vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
     dependencies:
       esbuild: 0.27.7
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
-      postcss: 8.5.32
+      postcss: 8.5.34
       rollup: 4.55.1
       tinyglobby: 0.2.15
     optionalDependencies:
@@ -28397,29 +28364,12 @@ snapshots:
       tsx: 4.20.3
       yaml: 2.9.1
 
-  vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
-    dependencies:
-      esbuild: 0.27.7
-      fdir: 6.5.0(picomatch@4.0.7)
-      picomatch: 4.0.7
-      postcss: 8.5.32
-      rollup: 4.55.1
-      tinyglobby: 0.2.15
-    optionalDependencies:
-      '@types/node': 26.6.5
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      lightningcss: 1.32.0
-      terser: 5.51.2
-      tsx: 4.19.2
-      yaml: 2.9.1
-
   vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
     dependencies:
       esbuild: 0.27.7
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
-      postcss: 8.5.32
+      postcss: 8.5.34
       rollup: 4.55.1
       tinyglobby: 0.2.15
     optionalDependencies:
@@ -28431,7 +28381,7 @@ snapshots:
       tsx: 4.20.3
       yaml: 2.9.1
 
-  vitest-react-native@0.1.5(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)):
+  vitest-react-native@0.1.5(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)):
     dependencies:
       '@bunchtogether/vite-plugin-flow': 1.0.2
       '@react-native/polyfills': 2.0.0
@@ -28441,7 +28391,50 @@ snapshots:
       react: 18.3.1
       react-native: 0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@15.0.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@18.3.1)(utf-8-validate@5.0.10)
       regenerator-runtime: 0.13.11
-      vite: 7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1)
+
+  vitest@3.2.6(@types/debug@4.1.12)(@types/node@24.13.2)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
+    dependencies:
+      '@types/chai': 5.2.2
+      '@vitest/expect': 3.2.6
+      '@vitest/mocker': 3.2.6(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
+      '@vitest/pretty-format': 3.2.7
+      '@vitest/runner': 3.2.6
+      '@vitest/snapshot': 3.2.6
+      '@vitest/spy': 3.2.6
+      '@vitest/utils': 3.2.6
+      chai: 5.2.0
+      debug: 4.4.3(supports-color@5.5.0)
+      expect-type: 1.2.1
+      magic-string: 0.30.21
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 3.9.0
+      tinybench: 2.9.0
+      tinyexec: 0.3.2
+      tinyglobby: 0.2.15
+      tinypool: 1.1.1
+      tinyrainbow: 2.0.0
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
+      vite-node: 3.2.4(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@types/debug': 4.1.12
+      '@types/node': 24.13.2
+      jsdom: 26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+    transitivePeerDependencies:
+      - jiti
+      - less
+      - lightningcss
+      - msw
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - supports-color
+      - terser
+      - tsx
+      - yaml
 
   vitest@3.2.6(@types/debug@4.1.12)(@types/node@24.13.2)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
     dependencies:
@@ -28486,54 +28479,11 @@ snapshots:
       - tsx
       - yaml
 
-  vitest@3.2.6(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1):
-    dependencies:
-      '@types/chai': 5.2.2
-      '@vitest/expect': 3.2.6
-      '@vitest/mocker': 3.2.6(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1))
-      '@vitest/pretty-format': 3.2.7
-      '@vitest/runner': 3.2.6
-      '@vitest/snapshot': 3.2.6
-      '@vitest/spy': 3.2.6
-      '@vitest/utils': 3.2.6
-      chai: 5.2.0
-      debug: 4.4.3(supports-color@5.5.0)
-      expect-type: 1.2.1
-      magic-string: 0.30.21
-      pathe: 2.0.3
-      picomatch: 4.0.7
-      std-env: 3.9.0
-      tinybench: 2.9.0
-      tinyexec: 0.3.2
-      tinyglobby: 0.2.15
-      tinypool: 1.1.1
-      tinyrainbow: 2.0.0
-      vite: 7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
-      vite-node: 3.2.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.19.2)(yaml@2.9.1)
-      why-is-node-running: 2.3.0
-    optionalDependencies:
-      '@types/debug': 4.1.12
-      '@types/node': 26.6.5
-      jsdom: 26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-    transitivePeerDependencies:
-      - jiti
-      - less
-      - lightningcss
-      - msw
-      - sass
-      - sass-embedded
-      - stylus
-      - sugarss
-      - supports-color
-      - terser
-      - tsx
-      - yaml
-
   vitest@3.2.6(@types/debug@4.1.12)(@types/node@26.6.5)(jiti@2.7.0)(jsdom@26.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1):
     dependencies:
       '@types/chai': 5.2.2
       '@vitest/expect': 3.2.6
-      '@vitest/mocker': 3.2.6(vite@7.3.7(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
+      '@vitest/mocker': 3.2.6(vite@7.3.7(@types/node@24.13.2)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.20.3)(yaml@2.9.1))
       '@vitest/pretty-format': 3.2.7
       '@vitest/runner': 3.2.6
       '@vitest/snapshot': 3.2.6
@@ -28808,11 +28758,6 @@ snapshots:
       utf-8-validate: 5.0.10
 
   ws@8.17.1(bufferutil@4.0.9)(utf-8-validate@5.0.10):
-    optionalDependencies:
-      bufferutil: 4.0.9
-      utf-8-validate: 5.0.10
-
-  ws@8.22.0(bufferutil@4.0.9)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.0.9
       utf-8-validate: 5.0.10
