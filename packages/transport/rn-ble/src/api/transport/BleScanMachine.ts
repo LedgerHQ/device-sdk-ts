@@ -204,7 +204,8 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
           guard: not(and(["hasListeners", not("isPaused")])),
           target: "stopped",
         },
-        after: { untilStartAllowed: "stopped" },
+        // The wait ends when Android allows the start.
+        after: { untilStartAllowed: "running" },
       },
       /** The native scan runs. */
       running: {
