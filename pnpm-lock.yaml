@@ -2785,6 +2785,9 @@ importers:
       uuid:
         specifier: 'catalog:'
         version: 11.0.3
+      xstate:
+        specifier: 'catalog:'
+        version: 5.19.2
     devDependencies:
       '@ledgerhq/device-management-kit':
         specifier: workspace:^

@@ -41,7 +41,8 @@
   "dependencies": {
     "js-base64": "catalog:",
     "purify-ts": "catalog:",
-    "uuid": "catalog:"
+    "uuid": "catalog:",
+    "xstate": "catalog:"
   },
   "devDependencies": {
     "@ledgerhq/device-management-kit": "workspace:^",
