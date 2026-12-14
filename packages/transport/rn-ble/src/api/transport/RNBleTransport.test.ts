@@ -20,7 +20,7 @@ import { Left, Right } from "purify-ts";
 import { firstValueFrom, Subject, Subscription } from "rxjs";
 import { beforeEach, expect } from "vitest";
 
-import { CONNECTION_LOST_DELAY } from "@api/model/Const";
+import { CONNECTION_LOST_DELAY, SCAN_STOP_DELAY } from "@api/model/Const";
 import {
   BleNotSupported,
   BlePermissionsNotGranted,
@@ -1787,7 +1787,7 @@ describe("RNBleTransport", () => {
       expect(startDeviceScan).toHaveBeenCalledTimes(1);
 
       second.sub.unsubscribe();
-      await vi.advanceTimersByTimeAsync(999);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
       expect(stopDeviceScan).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(1);
       expect(stopDeviceScan).toHaveBeenCalledTimes(1);

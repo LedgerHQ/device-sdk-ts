@@ -5,7 +5,7 @@ export const CONNECTION_LOST_DELAY = 2e3; // 2s;
  * native scan stops. A listener that subscribes again within this delay
  * reuses the running scan, which does not count as a new scan start.
  */
-export const SCAN_STOP_DELAY = 1e3; // 1s;
+export const SCAN_STOP_DELAY = 2e3; // 2s;
 /**
  * Android (7.0 and later) allows an app to start ANDROID_SCAN_START_LIMIT
  * scans in ANDROID_SCAN_START_WINDOW. react-native-ble-plx (RxAndroidBle)
