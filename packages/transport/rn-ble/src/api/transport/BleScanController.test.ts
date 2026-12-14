@@ -130,6 +130,18 @@ describe("BleScanController", () => {
     expect(listener.lastIds()).toEqual(["A"]);
   });
 
+  it("should start the scan when the connection ends, for a listener that subscribed during it", async () => {
+    const { controller, manager } = setup();
+    const resume = await controller.pause();
+
+    const listener = track(listen(controller));
+    expect(manager.startDeviceScan).not.toHaveBeenCalled();
+    expect(listener.state.emissions).toEqual([[]]);
+
+    resume();
+    expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
+  });
+
   it("should ignore the results of a scan that is stopped", async () => {
     const { controller, lastScanCallback } = setup();
     const listener = track(listen(controller));
@@ -207,6 +219,28 @@ describe("BleScanController", () => {
       );
     });
 
+    it("should not start the delayed scan during a connection, and start it when the connection ends", async () => {
+      const { controller, manager } = setup();
+      track(listen(controller));
+      for (let i = 0; i < ANDROID_SCAN_START_LIMIT; i++) {
+        await connectOnce(controller);
+      }
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
+
+      const resume = await controller.pause();
+      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW * 2);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
+
+      resume();
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT + 1,
+      );
+    });
+
     it("should not limit the scan starts when the limit is off (iOS)", async () => {
       const { controller, manager } = setup({ limitScanStarts: false });
       track(listen(controller));
@@ -246,6 +280,18 @@ describe("BleScanController", () => {
       expect(listener.state.error).toBeUndefined();
       await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
+    });
+
+    it("should stop and not start again after an Android scan throttle error when no listener is left", async () => {
+      const { controller, manager, lastScanCallback } = setup();
+      const listener = listen(controller);
+      listener.subscription.unsubscribe();
+
+      lastScanCallback()(SCAN_THROTTLE_ERROR, null);
+      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW * 2);
+
+      expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
     it("should send any other scan error to all the listeners, and start a new scan for the next listener", () => {

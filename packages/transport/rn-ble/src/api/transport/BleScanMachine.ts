@@ -1,5 +1,5 @@
 import { type Device } from "react-native-ble-plx";
-import { and, assign, fromCallback, not, setup } from "xstate";
+import { and, assign, fromCallback, setup } from "xstate";
 
 import {
   ANDROID_SCAN_START_LIMIT,
@@ -117,10 +117,14 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
         };
       }),
     },
+    // Guards run before the actions of their transition: the counts are
+    // the ones before the event.
     guards: {
       hasListeners: ({ context }) => context.listeners > 0,
-      isPaused: ({ context }) => context.pauses > 0,
-      canStartNow: ({ context }) =>
+      isLastListener: ({ context }) => context.listeners === 1,
+      noConnectionInProgress: ({ context }) => context.pauses === 0,
+      isLastConnection: ({ context }) => context.pauses === 1,
+      androidAllowsStart: ({ context }) =>
         nextAllowedStartAt(context, Date.now()) <= Date.now(),
       isScanThrottleError: ({ event }) =>
         event.type === "SCAN_ERROR" && isScanThrottleError(event.error),
@@ -175,6 +179,8 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       throttledUntil: 0,
       limitScanStarts: input.limitScanStarts,
     }),
+    // Fallbacks: in a state that does not change on these events, they only
+    // update the counts.
     on: {
       LISTENER_ADDED: { actions: "addListener" },
       LISTENER_REMOVED: { actions: "removeListener" },
@@ -187,38 +193,67 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       /** The native scan does not run. */
       stopped: {
         entry: "forgetDevicesIfNoListener",
-        always: [
-          {
-            guard: and(["hasListeners", not("isPaused"), "canStartNow"]),
-            target: "running",
-          },
-          {
-            guard: and(["hasListeners", not("isPaused")]),
-            target: "waitingToStart",
-          },
-        ],
+        on: {
+          LISTENER_ADDED: [
+            {
+              guard: and(["noConnectionInProgress", "androidAllowsStart"]),
+              target: "running",
+              actions: "addListener",
+            },
+            {
+              guard: "noConnectionInProgress",
+              target: "waitingToStart",
+              actions: "addListener",
+            },
+          ],
+          RESUME: [
+            {
+              guard: and([
+                "isLastConnection",
+                "hasListeners",
+                "androidAllowsStart",
+              ]),
+              target: "running",
+              actions: "removePause",
+            },
+            {
+              guard: and(["isLastConnection", "hasListeners"]),
+              target: "waitingToStart",
+              actions: "removePause",
+            },
+          ],
+        },
       },
       /** A scan is necessary, but Android does not allow a new scan start yet. */
       waitingToStart: {
-        always: {
-          guard: not(and(["hasListeners", not("isPaused")])),
-          target: "stopped",
-        },
         // The wait ends when Android allows the start.
         after: { untilStartAllowed: "running" },
+        on: {
+          LISTENER_REMOVED: {
+            guard: "isLastListener",
+            target: "stopped",
+            actions: "removeListener",
+          },
+          PAUSE: { target: "stopped", actions: "addPause" },
+        },
       },
       /** The native scan runs. */
       running: {
         entry: ["recordStart", "notifyScanStarted"],
         invoke: { src: "nativeScan" },
-        always: { guard: "isPaused", target: "stopped" },
         on: {
+          PAUSE: { target: "stopped", actions: "addPause" },
           SCAN_RESULT: { actions: "notifyScanResult" },
           TICK: { actions: "notifyTick" },
           SCAN_ERROR: [
             {
-              guard: "isScanThrottleError",
+              guard: and(["isScanThrottleError", "hasListeners"]),
               target: "waitingToStart",
+              actions: "setThrottledUntil",
+            },
+            {
+              guard: "isScanThrottleError",
+              target: "stopped",
               actions: "setThrottledUntil",
             },
             {
@@ -229,16 +264,25 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
         },
         initial: "active",
         states: {
+          /** At least one listener. */
           active: {
-            always: { guard: not("hasListeners"), target: "stoppingSoon" },
+            on: {
+              LISTENER_REMOVED: {
+                guard: "isLastListener",
+                target: "stoppingSoon",
+                actions: "removeListener",
+              },
+            },
           },
           /**
            * The last listener left. The native scan continues for
            * SCAN_STOP_DELAY, so that a listener that comes back reuses it.
            */
           stoppingSoon: {
-            always: { guard: "hasListeners", target: "active" },
             after: { scanStopDelay: "#bleScan.stopped" },
+            on: {
+              LISTENER_ADDED: { target: "active", actions: "addListener" },
+            },
           },
         },
       },
