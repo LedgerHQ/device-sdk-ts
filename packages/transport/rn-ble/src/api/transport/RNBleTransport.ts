@@ -31,25 +31,16 @@ import { Either, EitherAsync, Left, Maybe, Right } from "purify-ts";
 import {
   BehaviorSubject,
   defer,
-  distinctUntilChanged,
   finalize,
   first,
   from,
-  map,
-  merge,
-  NEVER,
-  Observable,
-  ReplaySubject,
+  type Observable,
   retry,
-  share,
-  startWith,
   Subject,
   type Subscription,
   switchMap,
   takeUntil,
   tap,
-  throttleTime,
-  timer,
 } from "rxjs";
 
 import {
@@ -57,7 +48,6 @@ import {
   BLE_DISCONNECT_TIMEOUT_IOS,
   CONNECTION_LOST_DELAY,
   DEFAULT_MTU,
-  SCAN_STOP_DELAY,
 } from "@api/model/Const";
 import {
   BleNotSupported,
@@ -68,6 +58,7 @@ import {
   PeerRemovedPairingError,
 } from "@api/model/Errors";
 import { type PermissionsService } from "@api/permissions/PermissionsService";
+import { BleScanController } from "@api/transport/BleScanController";
 import {
   RNBleApduSender,
   type RNBleApduSenderConstructorArgs,
@@ -76,11 +67,6 @@ import {
 } from "@api/transport/RNBleApduSender";
 
 export const rnBleTransportIdentifier = "RN_BLE";
-
-type InternalScannedDevice = {
-  device: Device;
-  timestamp: number;
-};
 
 export class RNBleTransport implements Transport {
   private _logger: LoggerPublisherService;
@@ -93,6 +79,7 @@ export class RNBleTransport implements Transport {
   private _reconnectionSubscription: Maybe<Subscription>;
   private readonly _bleStateSubject: BehaviorSubject<State> =
     new BehaviorSubject<State>(State.Unknown);
+  private readonly _scanController: BleScanController;
 
   constructor(
     private readonly _deviceModelDataSource: DeviceModelDataSource,
@@ -118,6 +105,13 @@ export class RNBleTransport implements Transport {
     this._logger = _loggerServiceFactory("ReactNativeBleTransport");
     this._deviceConnectionsById = new Map();
     this._reconnectionSubscription = Maybe.zero();
+    this._scanController = new BleScanController({
+      manager: this._manager,
+      serviceUuids: () => this._deviceModelDataSource.getBluetoothServices(),
+      logger: this._logger,
+      limitScanStarts: this._platform.OS === "android",
+      updateThrottleMs: this._scanThrottleDelayMs,
+    });
     // FIXME: we should have a destroy method to unregister the onStateChange listener
     let lastBleStateIsUnknown = false;
     this._manager.onStateChange((state) => {
@@ -162,96 +156,14 @@ export class RNBleTransport implements Transport {
    */
   async stopDiscovering(): Promise<void> {
     this._logger.debug("[stopDiscovering]");
-    // Completes the open listener streams, so the shared scan has no listener left.
+    // Completes the open listener streams, so the scan has no listener left.
     this._stopDiscovering$.next();
-    // Stops the shared scan now, without waiting for SCAN_STOP_DELAY.
-    this._stopScanNow$.next();
-    await this._stopNativeScan();
+    // Stops the scan now, without waiting for SCAN_STOP_DELAY.
+    await this._scanController.stop();
   }
 
   /** Emits to complete every open `listenToAvailableDevices()` stream. */
   private readonly _stopDiscovering$ = new Subject<void>();
-  /** Emits to stop the shared scan when it has no listener, without delay. */
-  private readonly _stopScanNow$ = new Subject<void>();
-  /**
-   * Number of connection flows in progress (connection or reconnection).
-   * The native scan is paused while it is greater than 0: on Android, a scan
-   * during a connection is a known cause of failed connections.
-   */
-  private readonly _scanPauseCount$ = new BehaviorSubject<number>(0);
-
-  /**
-   * The scanned devices, shared between all the listeners of
-   * `listenToAvailableDevices()`.
-   * - The native scan starts with the first listener, and stops
-   *   SCAN_STOP_DELAY after the last listener unsubscribes.
-   * - During a connection flow, the native scan is paused: the listener
-   *   streams stay open and emit nothing, so the listeners keep the last list.
-   *   The native scan starts again when the last connection flow is done.
-   * - After a scan error, the error goes to all the listeners, and the next
-   *   listener starts a new scan.
-   */
-  private readonly _scannedDevices$: Observable<InternalScannedDevice[]> =
-    defer(() => {
-      // Kept during a pause, so that the devices found before the pause stay known.
-      const devicesById = new Map<string, InternalScannedDevice>();
-      return this._scanPauseCount$.pipe(
-        map((pauseCount) => pauseCount > 0),
-        distinctUntilChanged(),
-        switchMap((isPaused) => {
-          if (isPaused) {
-            this._logger.debug("[scannedDevices] scan paused");
-            return NEVER;
-          }
-          // A paused scan receives no advertisement. Without this, the
-          // CONNECTION_LOST_DELAY filter would remove every device known
-          // before the pause.
-          const now = Date.now();
-          devicesById.forEach((scannedDevice) => {
-            scannedDevice.timestamp = now;
-          });
-          // Emits the known devices at once, so that the listeners get the
-          // connected devices without waiting for a scan result. It is
-          // outside the throttle of _nativeScan, so it does not delay the
-          // first scan result.
-          return this._nativeScan(devicesById).pipe(
-            startWith(Array.from(devicesById.values())),
-          );
-        }),
-      );
-    }).pipe(
-      share({
-        connector: () => new ReplaySubject<InternalScannedDevice[]>(1),
-        resetOnError: true,
-        resetOnComplete: true,
-        resetOnRefCountZero: () =>
-          merge(timer(SCAN_STOP_DELAY), this._stopScanNow$),
-      }),
-    );
-
-  /**
-   * Pauses the native scan until the returned function is called.
-   * The returned function can be called more than once.
-   */
-  private _pauseScan(): () => void {
-    this._scanPauseCount$.next(this._scanPauseCount$.value + 1);
-    let isReleased = false;
-    return () => {
-      if (isReleased) return;
-      isReleased = true;
-      this._scanPauseCount$.next(this._scanPauseCount$.value - 1);
-    };
-  }
-
-  private async _stopNativeScan(): Promise<void> {
-    try {
-      await this._manager.stopDeviceScan();
-    } catch (error) {
-      this._logger.error("[stopNativeScan] Error while stopping the scan", {
-        data: { error },
-      });
-    }
-  }
 
   /**
    * Returns an observable that emits a value when the prerequisites for scanning are met.
@@ -305,85 +217,13 @@ export class RNBleTransport implements Transport {
   }
 
   /**
-   * Runs the native scan while subscribed, and emits the known devices.
-   * Unsubscribing stops the native scan.
-   */
-  private _nativeScan(
-    devicesById: Map<string, InternalScannedDevice>,
-  ): Observable<InternalScannedDevice[]> {
-    return new Observable<InternalScannedDevice[]>((subscriber) => {
-      const emitDevices = () =>
-        subscriber.next(Array.from(devicesById.values()));
-
-      this._logger.info("[nativeScan] startDeviceScan");
-      this._manager
-        .startDeviceScan(
-          this._deviceModelDataSource.getBluetoothServices(),
-          { allowDuplicates: true },
-          (error, rnDevice) => {
-            if (error) {
-              this._logger.error(
-                "[nativeScan] Error in startDeviceScan callback",
-                {
-                  data: { error, rnDevice },
-                },
-              );
-              subscriber.error(error);
-              return;
-            }
-            if (!rnDevice) {
-              this._logger.warn(
-                "[nativeScan] Null Device in startDeviceScan callback",
-                {
-                  data: { rnDevice },
-                },
-              );
-              subscriber.error(
-                new Error("Null device in startDeviceScan callback"),
-              );
-              return;
-            }
-            devicesById.set(rnDevice.id, {
-              device: rnDevice,
-              timestamp: Date.now(),
-            });
-            emitDevices();
-          },
-        )
-        .catch((e) => {
-          this._logger.error(
-            "[nativeScan] Error while calling startDeviceScan",
-            {
-              data: { error: e },
-            },
-          );
-          subscriber.error(e);
-        });
-
-      /**
-       * In case there is no update from startDeviceScan, we still emit the
-       * list of devices. This is useful for instance if there is only 1 device
-       * in the vicinity and it just got turned off. It will not "advertise"
-       * anymore so startDeviceScan won't trigger.
-       */
-      const interval = setInterval(emitDevices, 1000);
-
-      return () => {
-        this._logger.info("[nativeScan] stopDeviceScan");
-        clearInterval(interval);
-        void this._stopNativeScan();
-      };
-    }).pipe(throttleTime(this._scanThrottleDelayMs));
-  }
-
-  /**
    * Listens to known devices and emits updates when new devices are discovered or when properties of existing devices are updated.
    *
    * @return {Observable<TransportDiscoveredDevice[]>} An observable stream of discovered devices, containing device information as an array of TransportDiscoveredDevice objects.
    */
   listenToAvailableDevices(): Observable<TransportDiscoveredDevice[]> {
     return this._waitForScanningPrerequisites().pipe(
-      switchMap(() => this._scannedDevices$),
+      switchMap(() => this._scanController.devices()),
       switchMap(async (internalScannedDevices) => {
         const eitherScannedDevices = internalScannedDevices
           .filter(
@@ -541,9 +381,8 @@ export class RNBleTransport implements Transport {
 
     // The scan is paused until the connection succeeds or fails. The open
     // listenToAvailableDevices() streams stay open.
-    const resumeScan = this._pauseScan();
+    const resumeScan = await this._scanController.pause();
     try {
-      await this._stopNativeScan();
       return await this._establishConnection(params);
     } finally {
       resumeScan();
@@ -799,9 +638,8 @@ export class RNBleTransport implements Transport {
     // again only once, when the reconnection succeeds, fails or is cancelled.
     // Restarting it between attempts could reach the Android limit of scan
     // starts. The open listenToAvailableDevices() streams stay open.
-    const resumeScan = this._pauseScan();
+    const resumeScan = await this._scanController.pause();
     try {
-      await this._stopNativeScan();
       await this._safeCancel(deviceId);
     } catch (e) {
       resumeScan();
