@@ -4,9 +4,9 @@ import { type Subscription } from "rxjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  SCAN_START_LIMIT,
-  SCAN_START_MARGIN,
-  SCAN_START_WINDOW,
+  ANDROID_SCAN_START_LIMIT,
+  ANDROID_SCAN_START_MARGIN,
+  ANDROID_SCAN_START_WINDOW,
   SCAN_STOP_DELAY,
 } from "@api/model/Const";
 
@@ -158,30 +158,36 @@ describe("BleScanController", () => {
   });
 
   describe("Android scan start limit", () => {
-    it(`should delay the scan start after ${SCAN_START_LIMIT} starts in ${SCAN_START_WINDOW}ms, and keep the listener stream open`, async () => {
+    it(`should delay the scan start after ${ANDROID_SCAN_START_LIMIT} starts in ${ANDROID_SCAN_START_WINDOW}ms, and keep the listener stream open`, async () => {
       const { controller, manager, lastScanCallback } = setup();
       const listener = track(listen(controller));
       lastScanCallback()(null, { id: "A" });
-      for (let i = 1; i < SCAN_START_LIMIT; i++) {
+      for (let i = 1; i < ANDROID_SCAN_START_LIMIT; i++) {
         await connectOnce(controller);
       }
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(SCAN_START_LIMIT);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
 
       // WHEN one more connection ends
       await connectOnce(controller);
 
       // THEN the scan does not start yet, and the listener keeps its list
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(SCAN_START_LIMIT);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
       expect(listener.lastIds()).toEqual(["A"]);
 
       // AND it starts when the oldest start is out of the window
       await vi.advanceTimersByTimeAsync(
-        SCAN_START_WINDOW + SCAN_START_MARGIN - 1,
+        ANDROID_SCAN_START_WINDOW + ANDROID_SCAN_START_MARGIN - 1,
       );
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(SCAN_START_LIMIT);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
       await vi.advanceTimersByTimeAsync(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(
-        SCAN_START_LIMIT + 1,
+        ANDROID_SCAN_START_LIMIT + 1,
       );
       expect(listener.state.error).toBeUndefined();
     });
@@ -189,31 +195,33 @@ describe("BleScanController", () => {
     it("should not start the delayed scan if the last listener unsubscribes before", async () => {
       const { controller, manager } = setup();
       const listener = listen(controller);
-      for (let i = 0; i < SCAN_START_LIMIT; i++) {
+      for (let i = 0; i < ANDROID_SCAN_START_LIMIT; i++) {
         await connectOnce(controller);
       }
 
       listener.subscription.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_START_WINDOW * 2);
+      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW * 2);
 
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(SCAN_START_LIMIT);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(
+        ANDROID_SCAN_START_LIMIT,
+      );
     });
 
     it("should not limit the scan starts when the limit is off (iOS)", async () => {
       const { controller, manager } = setup({ limitScanStarts: false });
       track(listen(controller));
-      for (let i = 0; i < SCAN_START_LIMIT * 2; i++) {
+      for (let i = 0; i < ANDROID_SCAN_START_LIMIT * 2; i++) {
         await connectOnce(controller);
       }
 
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(
-        SCAN_START_LIMIT * 2 + 1,
+        ANDROID_SCAN_START_LIMIT * 2 + 1,
       );
     });
   });
 
   describe("scan errors", () => {
-    it(`should not send the Android scan throttle error to the listeners, and start the scan again after ${SCAN_START_WINDOW}ms`, async () => {
+    it(`should not send the Android scan throttle error to the listeners, and start the scan again after ${ANDROID_SCAN_START_WINDOW}ms`, async () => {
       const { controller, manager, lastScanCallback } = setup();
       const listener = track(listen(controller));
       lastScanCallback()(null, { id: "A" });
@@ -222,7 +230,7 @@ describe("BleScanController", () => {
 
       expect(listener.state.error).toBeUndefined();
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(SCAN_START_WINDOW - 1);
+      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW - 1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
@@ -236,7 +244,7 @@ describe("BleScanController", () => {
       await vi.advanceTimersByTimeAsync(0);
 
       expect(listener.state.error).toBeUndefined();
-      await vi.advanceTimersByTimeAsync(SCAN_START_WINDOW);
+      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_START_WINDOW);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 

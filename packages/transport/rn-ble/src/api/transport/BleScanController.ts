@@ -3,9 +3,9 @@ import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 import { Observable } from "rxjs";
 
 import {
-  SCAN_START_LIMIT,
-  SCAN_START_MARGIN,
-  SCAN_START_WINDOW,
+  ANDROID_SCAN_START_LIMIT,
+  ANDROID_SCAN_START_MARGIN,
+  ANDROID_SCAN_START_WINDOW,
   SCAN_STOP_DELAY,
 } from "@api/model/Const";
 
@@ -19,7 +19,7 @@ export type BleScanControllerOptions = {
   manager: Pick<BleManager, "startDeviceScan" | "stopDeviceScan">;
   serviceUuids: () => string[];
   logger: LoggerPublisherService;
-  /** True on Android: limit the scan starts to SCAN_START_LIMIT in SCAN_START_WINDOW. */
+  /** True on Android: limit the scan starts to ANDROID_SCAN_START_LIMIT in ANDROID_SCAN_START_WINDOW. */
   limitScanStarts: boolean;
   /** Minimum time between two device list updates caused by the scan. */
   updateThrottleMs: number;
@@ -70,7 +70,7 @@ type Phase =
  * - scanning → stopped: a connection starts (pause).
  *
  * An Android scan throttle error does not go to the listeners: the scan
- * starts again after SCAN_START_WINDOW. Any other scan error goes to all the
+ * starts again after ANDROID_SCAN_START_WINDOW. Any other scan error goes to all the
  * listeners and removes them.
  */
 export class BleScanController {
@@ -217,12 +217,14 @@ export class BleScanController {
   private _nextAllowedStartAt(): number {
     const now = Date.now();
     this._startTimes = this._startTimes.filter(
-      (startTime) => now - startTime < SCAN_START_WINDOW,
+      (startTime) => now - startTime < ANDROID_SCAN_START_WINDOW,
     );
-    const oldestCountedStart = this._startTimes.at(-SCAN_START_LIMIT);
+    const oldestCountedStart = this._startTimes.at(-ANDROID_SCAN_START_LIMIT);
     const limitEndsAt =
       this._options.limitScanStarts && oldestCountedStart !== undefined
-        ? oldestCountedStart + SCAN_START_WINDOW + SCAN_START_MARGIN
+        ? oldestCountedStart +
+          ANDROID_SCAN_START_WINDOW +
+          ANDROID_SCAN_START_MARGIN
         : 0;
     return Math.max(limitEndsAt, this._throttledUntil);
   }
@@ -297,10 +299,10 @@ export class BleScanController {
 
     if (isScanThrottleError(error)) {
       this._options.logger.warn(
-        `[scan] Android scan throttle, next start in ${SCAN_START_WINDOW}ms`,
+        `[scan] Android scan throttle, next start in ${ANDROID_SCAN_START_WINDOW}ms`,
         { data: { error } },
       );
-      this._throttledUntil = Date.now() + SCAN_START_WINDOW;
+      this._throttledUntil = Date.now() + ANDROID_SCAN_START_WINDOW;
       this._stopScan();
       this._update();
       return;
