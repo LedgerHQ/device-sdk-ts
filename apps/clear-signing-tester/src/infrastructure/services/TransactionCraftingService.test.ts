@@ -81,6 +81,70 @@ describe("TransactionCraftingService", () => {
     await expect(promise).rejects.toThrow("Transaction crafting failed");
   });
 
+  it("should name the real reason when the device action wraps an Error", async () => {
+    const service = new TransactionCraftingService();
+    const subject = new Subject<{
+      status: DeviceActionStatus;
+      error?: unknown;
+    }>();
+    service.setSolanaTools(
+      createMockSolanaTools({
+        craftTransaction: vi.fn().mockReturnValue({
+          observable: subject.asObservable(),
+          cancel: vi.fn(),
+        }),
+      }),
+    );
+
+    const promise = service.craftForDevice("44'/501'/0'", "base64-tx");
+
+    subject.next({
+      status: DeviceActionStatus.Error,
+      error: {
+        _tag: "UnknownDAError",
+        originalError: new Error("Failed to resolve the message"),
+      },
+    });
+    subject.complete();
+
+    await expect(promise).rejects.toThrow(
+      "Transaction crafting failed: Failed to resolve the message",
+    );
+  });
+
+  it("should report a fixture needing maintenance when a lookup table is closed", async () => {
+    const service = new TransactionCraftingService();
+    const subject = new Subject<{
+      status: DeviceActionStatus;
+      error?: unknown;
+    }>();
+    service.setSolanaTools(
+      createMockSolanaTools({
+        craftTransaction: vi.fn().mockReturnValue({
+          observable: subject.asObservable(),
+          cancel: vi.fn(),
+        }),
+      }),
+    );
+
+    const promise = service.craftForDevice("44'/501'/0'", "base64-tx");
+
+    subject.next({
+      status: DeviceActionStatus.Error,
+      error: {
+        _tag: "UnknownDAError",
+        originalError: new Error(
+          "Address lookup table not found or closed: 4BByFYJnfWs3ANmg4xQGNgTnYqjhLKPcKraPnB2Lw3g6",
+        ),
+      },
+    });
+    subject.complete();
+
+    await expect(promise).rejects.toThrow(
+      "Needs maintenance: lookup table 4BByFYJnfWs3ANmg4xQGNgTnYqjhLKPcKraPnB2Lw3g6 was not found or has been closed",
+    );
+  });
+
   it("should skip pending states and resolve on completed", async () => {
     const service = new TransactionCraftingService();
     const subject = new Subject<{

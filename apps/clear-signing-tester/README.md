@@ -557,6 +557,14 @@ The ids are in the run's own output, on the `Acquiring Speculinho pod` lines.
 - **`0`**: All tests passed
 - **Non-zero**: Number of failed tests
 
+A case that cannot run because something it relies on went stale, such as a
+Solana transaction whose address lookup table was closed or no longer found on chain, fails with
+`Needs maintenance: …`. It still counts in the exit code. In the report,
+a scenario whose only failures are of that kind gets `🔧 needs maintenance`
+instead of `❌ failed` and is listed under `NEEDING MAINTENANCE`. One
+real failure in the same scenario keeps it `❌ failed`, and its maintenance cases
+are marked `🔧` in that list.
+
 ### Status types
 
 - **✅ `clear_signed`**: Transaction/typed data was clear signed – all expected texts found on screen
