@@ -20,6 +20,7 @@ import { Left, Right } from "purify-ts";
 import { firstValueFrom, Subject, Subscription } from "rxjs";
 import { beforeEach, expect } from "vitest";
 
+import { CONNECTION_LOST_DELAY } from "@api/model/Const";
 import {
   BleNotSupported,
   BlePermissionsNotGranted,
@@ -897,19 +898,71 @@ describe("RNBleTransport", () => {
       ]);
     });
 
-    describe("throttling of scan results", () => {
-      // Uses the default 1000ms throttle delay (no withScanThrottleDelayMs).
+    /**
+     * Spec for when the list of available devices reaches the user:
+     * 1. The devices already known (connected) are emitted right away, even
+     *    if the list is incomplete because the scan has found nothing yet.
+     * 2. The full list (connected + scanned) is emitted as soon as the first
+     *    device is scanned.
+     * 3. After that, updates are emitted at most once per second.
+     * 4. Updates continue when the scan reports nothing, so a device that
+     *    stopped advertising is removed from the list.
+     */
+    describe("when the device list is emitted", () => {
+      // The real throttle delay: these tests use the default 1000 ms.
+      const UPDATE_INTERVAL_MS = 1000;
+
+      const CONNECTED_DEVICE = {
+        id: "aConnectedDeviceId",
+        name: "aConnectedDeviceName",
+        deviceModel: FAKE_DEVICE_MODEL,
+        transport: "RN_BLE",
+        rssi: undefined,
+      };
+      const SCANNED_DEVICE = {
+        id: "aScannedDeviceId",
+        name: "aScannedDeviceName",
+        deviceModel: FAKE_DEVICE_MODEL,
+        transport: "RN_BLE",
+        rssi: 1,
+      };
+
+      type ScanListener = (error: null, device: Partial<Device>) => void;
+
+      // react-native-ble-plx calls the scan listener from a native event,
+      // after startDeviceScan has returned. The mocks call it from timers: a
+      // listener called synchronously would not reproduce the real timing.
+      function scanThat(report: (listener: ScanListener) => void) {
+        return vi
+          .fn()
+          .mockImplementation(
+            (_uuids: string[], _options: unknown, listener: ScanListener) => {
+              report(listener);
+              return Promise.resolve();
+            },
+          );
+      }
+
+      function reportScannedDevice(listener: ScanListener) {
+        listener(null, {
+          id: SCANNED_DEVICE.id,
+          localName: SCANNED_DEVICE.name,
+          serviceUUIDs: ["ledgerId"],
+          rssi: SCANNED_DEVICE.rssi,
+        });
+      }
+
       function buildTransport({
         startDeviceScan,
         connectedDevices,
       }: {
         startDeviceScan: ReturnType<typeof vi.fn>;
-        connectedDevices: ReturnType<typeof vi.fn>;
+        connectedDevices: Device[];
       }) {
         return new TestTransportBuilder()
           .withBleManager(
             createMockBleManager({
-              connectedDevices,
+              connectedDevices: vi.fn().mockResolvedValue(connectedDevices),
               startDeviceScan,
               stopDeviceScan: vi.fn(),
               onDeviceDisconnected: vi.fn(),
@@ -927,94 +980,102 @@ describe("RNBleTransport", () => {
           .build();
       }
 
-      it("should emit the first scanned device without waiting for the throttle window", async () => {
-        vi.useFakeTimers();
-        // react-native-ble-plx calls the listener from a native event, after
-        // startDeviceScan has returned. A listener called synchronously would
-        // not reproduce the delay.
-        const startDeviceScan = vi
-          .fn()
-          .mockImplementation(
-            (
-              _uuids: string[],
-              _options: unknown,
-              listener: (error: null, device: Partial<Device>) => void,
-            ) => {
-              setTimeout(() => {
-                listener(null, {
-                  id: "aScannedDeviceId",
-                  localName: "aScannedDeviceName",
-                  serviceUUIDs: ["ledgerId"],
-                  rssi: 1,
-                });
-              }, 50);
-              return Promise.resolve();
-            },
+      /** Subscribes and records each emitted list with its time (ms after subscription). */
+      function recordEmissions(transport: RNBleTransport) {
+        const emissions: {
+          atMs: number;
+          devices: TransportDiscoveredDevice[];
+        }[] = [];
+        const subscribedAt = Date.now();
+        subscription = transport
+          .listenToAvailableDevices()
+          .subscribe((devices) =>
+            emissions.push({ atMs: Date.now() - subscribedAt, devices }),
           );
-        const transport = buildTransport({
-          startDeviceScan,
-          connectedDevices: vi.fn().mockResolvedValue([]),
+        return emissions;
+      }
+
+      const connectedDevice = () =>
+        createMockDevice({
+          id: CONNECTED_DEVICE.id,
+          localName: CONNECTED_DEVICE.name,
         });
-        const emissions: TransportDiscoveredDevice[][] = [];
 
-        subscription = transport
-          .listenToAvailableDevices()
-          .subscribe((devices) => emissions.push(devices));
-        await vi.advanceTimersByTimeAsync(100);
-
-        expect(emissions.at(-1)).toEqual([
-          {
-            id: "aScannedDeviceId",
-            name: "aScannedDeviceName",
-            deviceModel: FAKE_DEVICE_MODEL,
-            transport: "RN_BLE",
-            rssi: 1,
-          },
-        ]);
+      beforeEach(() => {
+        vi.useFakeTimers();
       });
 
-      it("should emit connected devices immediately when no device is scanned", async () => {
-        vi.useFakeTimers();
+      it("should emit the devices already known (connected) right away, before any scan result", async () => {
         const transport = buildTransport({
-          startDeviceScan: vi.fn().mockResolvedValue(undefined),
-          connectedDevices: vi.fn().mockResolvedValue([
-            createMockDevice({
-              id: "aConnectedDeviceId",
-              localName: "aConnectedDeviceName",
-            }),
-          ]),
+          startDeviceScan: scanThat((listener) =>
+            setTimeout(() => reportScannedDevice(listener), 500),
+          ),
+          connectedDevices: [connectedDevice()],
         });
-        const emissions: TransportDiscoveredDevice[][] = [];
 
-        subscription = transport
-          .listenToAvailableDevices()
-          .subscribe((devices) => emissions.push(devices));
-        await vi.advanceTimersByTimeAsync(100);
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(0);
 
-        expect(emissions.at(-1)).toEqual([
-          expect.objectContaining({
-            id: "aConnectedDeviceId",
-            name: "aConnectedDeviceName",
-            deviceModel: FAKE_DEVICE_MODEL,
-            transport: "RN_BLE",
-          }),
-        ]);
+        expect(emissions).toEqual([{ atMs: 0, devices: [CONNECTED_DEVICE] }]);
       });
 
-      it("should keep polling connected devices when no device is scanned", async () => {
-        vi.useFakeTimers();
-        const connectedDevices = vi.fn().mockResolvedValue([]);
+      it("should emit the full list (connected + scanned) as soon as the first device is scanned", async () => {
         const transport = buildTransport({
-          startDeviceScan: vi.fn().mockResolvedValue(undefined),
-          connectedDevices,
+          startDeviceScan: scanThat((listener) =>
+            setTimeout(() => reportScannedDevice(listener), 50),
+          ),
+          connectedDevices: [connectedDevice()],
         });
 
-        subscription = transport.listenToAvailableDevices().subscribe();
-        await vi.advanceTimersByTimeAsync(100);
-        expect(connectedDevices).toHaveBeenCalledTimes(1);
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(50);
 
-        await vi.advanceTimersByTimeAsync(2500);
-        expect(connectedDevices.mock.calls.length).toBeGreaterThan(1);
+        expect(emissions.at(-1)).toEqual({
+          atMs: 50,
+          devices: [CONNECTED_DEVICE, SCANNED_DEVICE],
+        });
+      });
+
+      it("should then emit at most one update per second", async () => {
+        const transport = buildTransport({
+          // A nearby device advertises every 10 ms.
+          startDeviceScan: scanThat((listener) =>
+            setInterval(() => reportScannedDevice(listener), 10),
+          ),
+          connectedDevices: [connectedDevice()],
+        });
+
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(3 * UPDATE_INTERVAL_MS + 500);
+
+        const updates = emissions.filter(({ devices }) =>
+          devices.some(({ id }) => id === SCANNED_DEVICE.id),
+        );
+        // 300+ scan results in 3.5 s, but only one update per second.
+        expect(updates.length).toBeGreaterThanOrEqual(3);
+        expect(updates.length).toBeLessThanOrEqual(4);
+        updates.slice(1).forEach((update, i) => {
+          expect(update.atMs - updates[i]!.atMs).toBeGreaterThanOrEqual(
+            UPDATE_INTERVAL_MS,
+          );
+        });
+      });
+
+      it("should keep emitting updates when the scan reports nothing, so a device that stopped advertising is removed", async () => {
+        const transport = buildTransport({
+          // The device advertises once, then is turned off.
+          startDeviceScan: scanThat((listener) =>
+            setTimeout(() => reportScannedDevice(listener), 50),
+          ),
+          connectedDevices: [],
+        });
+
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(emissions.at(-1)?.devices).toEqual([SCANNED_DEVICE]);
+
+        await vi.advanceTimersByTimeAsync(CONNECTION_LOST_DELAY + 2000);
+        expect(emissions.at(-1)?.devices).toEqual([]);
       });
     });
   });
