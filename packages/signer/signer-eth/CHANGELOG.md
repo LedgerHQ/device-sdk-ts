@@ -1,5 +1,11 @@
 # @ledgerhq/device-signer-kit-ethereum
 
+## 1.20.1
+
+### Patch Changes
+
+- [#2318](https://github.com/LedgerHQ/device-sdk-ts/pull/2318) [`1e08afe`](https://github.com/LedgerHQ/device-sdk-ts/commit/1e08afe41b8393069653f4569b8aa9b2c1ad94d9) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Report EIP-712 V2 signing as the existing SIGN_TYPED_DATA step and remove the SIGN_TYPED_DATA_V2 step, so consumers need no change to track the signature prompt
+
 ## 1.20.0
 
 ### Minor Changes

@@ -1432,7 +1432,7 @@ describe("SignTypedDataDeviceAction", () => {
             {
               intermediateValue: {
                 requiredUserInteraction: UserInteractionRequired.SignTypedData,
-                step: SignTypedDataDAStateStep.SIGN_TYPED_DATA_V2,
+                step: SignTypedDataDAStateStep.SIGN_TYPED_DATA,
               },
               status: DeviceActionStatus.Pending,
             },
@@ -1543,7 +1543,7 @@ describe("SignTypedDataDeviceAction", () => {
             {
               intermediateValue: {
                 requiredUserInteraction: UserInteractionRequired.SignTypedData,
-                step: SignTypedDataDAStateStep.SIGN_TYPED_DATA_V2,
+                step: SignTypedDataDAStateStep.SIGN_TYPED_DATA,
               },
               status: DeviceActionStatus.Pending,
             },
@@ -1707,7 +1707,7 @@ describe("SignTypedDataDeviceAction", () => {
           {
             intermediateValue: {
               requiredUserInteraction: UserInteractionRequired.SignTypedData,
-              step: SignTypedDataDAStateStep.SIGN_TYPED_DATA_V2,
+              step: SignTypedDataDAStateStep.SIGN_TYPED_DATA,
             },
             status: DeviceActionStatus.Pending,
           },

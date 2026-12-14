@@ -129,6 +129,16 @@ export type {
   CleanDeviceDARequiredInteraction,
   CleanDeviceDAState,
 } from "./api/device-action/OsUpdate/CleanDevice/types";
+export { GetDeprecatedAppsDeviceAction } from "./api/device-action/OsUpdate/PreChecks/GetDeprecatedAppsDeviceAction";
+export type {
+  GetDeprecatedAppsDAError,
+  GetDeprecatedAppsDAInput,
+  GetDeprecatedAppsDAIntermediateValue,
+  GetDeprecatedAppsDAOutput,
+  GetDeprecatedAppsDARequiredInteraction,
+  GetDeprecatedAppsDAState,
+  GetDeprecatedAppsSteps,
+} from "./api/device-action/OsUpdate/PreChecks/types";
 export { ResolveOsUpdatePathDeviceAction } from "./api/device-action/OsUpdate/Resolve/ResolveOsUpdatePathDeviceAction";
 export type {
   ResolveOsUpdatePathDAError,

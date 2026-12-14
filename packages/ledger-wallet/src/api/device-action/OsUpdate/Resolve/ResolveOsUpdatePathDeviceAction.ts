@@ -11,7 +11,6 @@ import { assign, fromPromise, setup } from "xstate";
 
 import { getOsVersion } from "@api/device-action/OsUpdate/Shared/Substeps/GetOsVersion";
 import { goToDashboard } from "@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard";
-import { listInstalledApps } from "@api/device-action/OsUpdate/Shared/Substeps/ListInstalledApps";
 import { waitForAppAndVersion } from "@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion";
 
 import { resolveOsUpdatePath } from "./Substeps/ResolveOsUpdatePath";
@@ -61,23 +60,12 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
         ),
         goToDashboard: goToDashboard(internalApi, this.input.unlockTimeout),
         getOsVersion: fromPromise(getOsVersion(internalApi)),
-        listInstalledApps: listInstalledApps(
-          internalApi,
-          this.input.unlockTimeout,
-        ),
         resolveOsUpdatePath: fromPromise(resolveOsUpdatePath(internalApi)),
       },
       guards: {
         isDeviceOnDashboard: ({ context }) =>
           isDashboardName(context._internalState.currentApp),
         hasError: ({ context }) => context._internalState.error !== null,
-        isDeviceOnboardedAndNotInOsu: ({ context }) => {
-          const { getOsVersionResponse } = context._internalState;
-          return (
-            getOsVersionResponse?.secureElementFlags.isOnboarded === true &&
-            !getOsVersionResponse.isOsu
-          );
-        },
       },
       actions: {
         assignErrorFromEvent: assign({
@@ -102,9 +90,7 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
           error: null,
           currentApp: null,
           getOsVersionResponse: null,
-          installedApps: [],
           osUpdates: [],
-          deprecatedApps: [],
         },
       }),
       states: {
@@ -262,68 +248,6 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
               target: "Error",
             },
             {
-              guard: "isDeviceOnboardedAndNotInOsu",
-              target: "ListInstalledApps",
-            },
-            {
-              target: "ResolveOsUpdatePath",
-            },
-          ],
-        },
-        ListInstalledApps: {
-          entry: assign({
-            intermediateValue: (_) => ({
-              ..._.context.intermediateValue,
-              step: ResolveOsUpdatePathSteps.ListInstalledApps,
-            }),
-          }),
-          invoke: {
-            src: "listInstalledApps",
-            input: ({ context }) => ({
-              unlockTimeout: context.input.unlockTimeout,
-            }),
-            onSnapshot: {
-              actions: assign({
-                intermediateValue: (_) => ({
-                  ..._.event.snapshot.context.intermediateValue,
-                  step: _.context.intermediateValue.step,
-                }),
-              }),
-            },
-            onDone: {
-              actions: assign({
-                _internalState: (_) => {
-                  return _.event.output.caseOf<ResolveOsUpdatePathDAInternalState>(
-                    {
-                      Left: (error) => ({
-                        ..._.context._internalState,
-                        error,
-                      }),
-                      Right: (output) => ({
-                        ..._.context._internalState,
-                        installedApps: output.installedApps
-                          .filter((app) => app.name !== "")
-                          .map((app) => app.name),
-                      }),
-                    },
-                  );
-                },
-              }),
-              target: "CheckListInstalledApps",
-            },
-            onError: {
-              actions: "assignErrorFromEvent",
-              target: "Error",
-            },
-          },
-        },
-        CheckListInstalledApps: {
-          always: [
-            {
-              guard: "hasError",
-              target: "Error",
-            },
-            {
               target: "ResolveOsUpdatePath",
             },
           ],
@@ -340,7 +264,6 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
             input: ({ context }) => ({
               getOsVersionResponse:
                 context._internalState.getOsVersionResponse!,
-              installedApps: context._internalState.installedApps,
             }),
             onDone: {
               actions: assign({
@@ -351,10 +274,9 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
                         ..._.context._internalState,
                         error,
                       }),
-                      Right: ({ osUpdates, deprecatedApps }) => ({
+                      Right: (osUpdates) => ({
                         ..._.context._internalState,
                         osUpdates,
-                        deprecatedApps,
                       }),
                     },
                   );
@@ -389,10 +311,7 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
       output: ({ context }) =>
         context._internalState.error !== null
           ? Left(context._internalState.error)
-          : Right({
-              osUpdates: context._internalState.osUpdates,
-              deprecatedApps: context._internalState.deprecatedApps,
-            }),
+          : Right(context._internalState.osUpdates),
     });
   }
 }

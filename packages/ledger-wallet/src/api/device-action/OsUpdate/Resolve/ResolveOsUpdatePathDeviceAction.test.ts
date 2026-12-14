@@ -1,7 +1,6 @@
 import {
   DeviceActionStatus,
   type GetOsVersionResponse,
-  type InstalledApp,
   OnboardingState,
   SeedWordCount,
   UnknownDAError,
@@ -17,21 +16,18 @@ import { ResolveOsUpdatePathError } from "@api/device-action/OsUpdate/Resolve/Re
 import { resolveOsUpdatePath } from "@api/device-action/OsUpdate/Resolve/Substeps/ResolveOsUpdatePath";
 import {
   type ResolveOsUpdatePathDAError,
-  type ResolveOsUpdatePathDAOutput,
   type ResolveOsUpdatePathDAState,
   ResolveOsUpdatePathSteps,
 } from "@api/device-action/OsUpdate/Resolve/types";
 import { GetOsVersionError } from "@api/device-action/OsUpdate/Shared/OsUpdateDeviceActionErrors";
 import { getOsVersion } from "@api/device-action/OsUpdate/Shared/Substeps/GetOsVersion";
 import { goToDashboard } from "@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard";
-import { listInstalledApps } from "@api/device-action/OsUpdate/Shared/Substeps/ListInstalledApps";
 import { waitForAppAndVersion } from "@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion";
 import { type OsUpdate } from "@api/device-action/OsUpdate/Shared/types";
 
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/WaitForAppAndVersion");
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/GoToDashboard");
 vi.mock("@api/device-action/OsUpdate/Shared/Substeps/GetOsVersion");
-vi.mock("@api/device-action/OsUpdate/Shared/Substeps/ListInstalledApps");
 vi.mock("@api/device-action/OsUpdate/Resolve/Substeps/ResolveOsUpdatePath");
 
 const pendingState = (
@@ -44,9 +40,7 @@ const pendingState = (
   },
 });
 
-const completedState = (
-  output: ResolveOsUpdatePathDAOutput,
-): ResolveOsUpdatePathDAState => ({
+const completedState = (output: OsUpdate[]): ResolveOsUpdatePathDAState => ({
   status: DeviceActionStatus.Completed,
   output,
 });
@@ -100,7 +94,7 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
       hasValidCertificate: true,
       isCustomAuthorityConnectionAllowed: false,
       isSecureConnectionAllowed: false,
-      isOnboarded: false,
+      isOnboarded: true,
       isMcuCodeSigned: true,
       isInRecoveryMode: false,
       hasEndorsementCertificateInSlot1: false,
@@ -110,17 +104,6 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
       onboardingState: OnboardingState.Unknown,
     },
   } satisfies GetOsVersionResponse;
-
-  const onboardedOsVersionResponse = {
-    ...getOsVersionResponse,
-    secureElementFlags: {
-      ...getOsVersionResponse.secureElementFlags,
-      isOnboarded: true,
-    },
-  } satisfies GetOsVersionResponse;
-
-  const installedApp = { name: "Bitcoin", hash: "btc-hash" } as InstalledApp;
-  const installedAppName = "Bitcoin";
 
   const osUpdates = [
     {
@@ -198,29 +181,15 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
       );
 
   const setupResolveOsUpdatePath = (
-    result: Either<unknown, ResolveOsUpdatePathDAOutput> = Right({
-      osUpdates,
-      deprecatedApps: [],
-    }),
-  ) => {
-    const handler = vi.fn(() => Promise.resolve(result));
-    vi.mocked(resolveOsUpdatePath).mockReturnValue(
-      handler as unknown as ReturnType<typeof resolveOsUpdatePath>,
-    );
-    return handler;
-  };
-
-  const setupListInstalledApps = (
-    output: Either<unknown, unknown> = Right({
-      installedApps: [installedApp, { ...installedApp, name: "" }],
-    }),
+    result: Either<unknown, OsUpdate[]> = Right(osUpdates),
   ) =>
     vi
-      .mocked(listInstalledApps)
+      .mocked(resolveOsUpdatePath)
       .mockReturnValue(
-        createMockActorMachine(output) as unknown as ReturnType<
-          typeof listInstalledApps
-        >,
+        () =>
+          Promise.resolve(result) as ReturnType<
+            ReturnType<typeof resolveOsUpdatePath>
+          >,
       );
 
   const makeDeviceAction = () =>
@@ -242,7 +211,7 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
           pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
           pendingState(ResolveOsUpdatePathSteps.GetOsVersion),
           pendingState(ResolveOsUpdatePathSteps.ResolveOsUpdatePath),
-          completedState({ osUpdates, deprecatedApps: [] }),
+          completedState(osUpdates),
         ];
 
         testDeviceActionStates(
@@ -269,7 +238,7 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
           pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
           pendingState(ResolveOsUpdatePathSteps.GetOsVersion),
           pendingState(ResolveOsUpdatePathSteps.ResolveOsUpdatePath),
-          completedState({ osUpdates, deprecatedApps: [] }),
+          completedState(osUpdates),
         ];
 
         testDeviceActionStates(
@@ -279,125 +248,9 @@ describe("ResolveOsUpdatePathDeviceAction", () => {
           { onDone: resolve, onError: reject },
         );
       }));
-
-    it("Should resolve deprecated apps when the device is onboarded", () =>
-      new Promise<void>((resolve, reject) => {
-        setupWaitForAppAndVersion();
-        setupGetOsVersion(Right(onboardedOsVersionResponse));
-        setupListInstalledApps();
-        const resolveOsUpdatePathHandler = setupResolveOsUpdatePath(
-          Right({
-            osUpdates,
-            deprecatedApps: [installedAppName],
-          }),
-        );
-
-        const expectedStates: ResolveOsUpdatePathDAState[] = [
-          pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-          pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-          pendingState(ResolveOsUpdatePathSteps.GetOsVersion),
-          pendingState(ResolveOsUpdatePathSteps.ListInstalledApps),
-          pendingState(ResolveOsUpdatePathSteps.ListInstalledApps),
-          pendingState(ResolveOsUpdatePathSteps.ResolveOsUpdatePath),
-          completedState({
-            osUpdates,
-            deprecatedApps: [installedAppName],
-          }),
-        ];
-
-        testDeviceActionStates(
-          makeDeviceAction(),
-          expectedStates,
-          makeDeviceActionInternalApiMock(),
-          {
-            onDone: () => {
-              expect(resolveOsUpdatePathHandler).toHaveBeenCalledWith(
-                expect.objectContaining({
-                  input: {
-                    getOsVersionResponse: onboardedOsVersionResponse,
-                    installedApps: [installedAppName],
-                  },
-                }),
-              );
-              resolve();
-            },
-            onError: reject,
-          },
-        );
-      }));
-
-    it.each([
-      {
-        title: "the device is not onboarded",
-        osVersionResponse: getOsVersionResponse,
-      },
-      {
-        title: "the device is in OSU mode",
-        osVersionResponse: { ...onboardedOsVersionResponse, isOsu: true },
-      },
-    ])(
-      "Should not list installed apps when $title",
-      ({ osVersionResponse }) =>
-        new Promise<void>((resolve, reject) => {
-          setupWaitForAppAndVersion();
-          setupGetOsVersion(Right(osVersionResponse));
-          const resolveOsUpdatePathHandler = setupResolveOsUpdatePath();
-
-          const expectedStates: ResolveOsUpdatePathDAState[] = [
-            pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-            pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-            pendingState(ResolveOsUpdatePathSteps.GetOsVersion),
-            pendingState(ResolveOsUpdatePathSteps.ResolveOsUpdatePath),
-            completedState({ osUpdates, deprecatedApps: [] }),
-          ];
-
-          testDeviceActionStates(
-            makeDeviceAction(),
-            expectedStates,
-            makeDeviceActionInternalApiMock(),
-            {
-              onDone: () => {
-                expect(resolveOsUpdatePathHandler).toHaveBeenCalledWith(
-                  expect.objectContaining({
-                    input: {
-                      getOsVersionResponse: osVersionResponse,
-                      installedApps: [],
-                    },
-                  }),
-                );
-                resolve();
-              },
-              onError: reject,
-            },
-          );
-        }),
-    );
   });
 
   describe("Error", () => {
-    it("Should go to Error when listInstalledApps returns Left", () =>
-      new Promise<void>((resolve, reject) => {
-        setupWaitForAppAndVersion();
-        setupGetOsVersion(Right(onboardedOsVersionResponse));
-        const error = new UnknownDAError("listInstalledApps failed");
-        setupListInstalledApps(Left(error));
-
-        const expectedStates: ResolveOsUpdatePathDAState[] = [
-          pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-          pendingState(ResolveOsUpdatePathSteps.WaitForAppAndVersion),
-          pendingState(ResolveOsUpdatePathSteps.GetOsVersion),
-          pendingState(ResolveOsUpdatePathSteps.ListInstalledApps),
-          pendingState(ResolveOsUpdatePathSteps.ListInstalledApps),
-          errorState(error),
-        ];
-
-        testDeviceActionStates(
-          makeDeviceAction(),
-          expectedStates,
-          makeDeviceActionInternalApiMock(),
-          { onDone: resolve, onError: reject },
-        );
-      }));
     it("Should go to Error when waitForAppAndVersion returns Left", () =>
       new Promise<void>((resolve, reject) => {
         const error = new UnknownDAError("waitForAppAndVersion failed");

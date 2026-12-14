@@ -612,7 +612,7 @@ export class SignTypedDataDeviceAction extends XStateDeviceAction<
           entry: assign({
             intermediateValue: {
               requiredUserInteraction: UserInteractionRequired.SignTypedData,
-              step: SignTypedDataDAStateStep.SIGN_TYPED_DATA_V2,
+              step: SignTypedDataDAStateStep.SIGN_TYPED_DATA,
             },
           }),
           invoke: {
