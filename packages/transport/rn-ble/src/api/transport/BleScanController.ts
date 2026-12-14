@@ -105,20 +105,6 @@ export class BleScanController {
     };
   }
 
-  /**
-   * Stops the native scan now and forgets the devices, for
-   * `stopDiscovering()`. Call it after the listeners are removed, or the next
-   * event starts the scan again.
-   */
-  async stop(): Promise<void> {
-    const wasRunning = this._actor.getSnapshot().matches("running");
-    this._actor.send({ type: "STOP" });
-    this._devicesById.clear();
-    // Stops a native scan that the machine does not know about.
-    if (!wasRunning) void this._stopNativeScan();
-    await this._nativeStop;
-  }
-
   private _addListener(listener: Listener): void {
     this._listeners.add(listener);
     const wasRunning = this._actor.getSnapshot().matches("running");

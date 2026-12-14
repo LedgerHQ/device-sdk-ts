@@ -17,8 +17,6 @@ export type BleScanEvent =
   /** A connection starts: on Android, a scan during a connection is a known cause of failed connections. */
   | { type: "PAUSE" }
   | { type: "RESUME" }
-  /** stopDiscovering() */
-  | { type: "STOP" }
   | { type: "SCAN_RESULT"; device: Device }
   | { type: "SCAN_ERROR"; error: unknown }
   /** Sent every IDLE_UPDATE_INTERVAL while the native scan runs. */
@@ -139,8 +137,6 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       hasListeners: ({ context }) => context.listeners > 0,
       /** The listener that leaves is the last one. */
       noOtherListener: ({ context }) => context.listeners === 1,
-      /** At least one connection in progress. */
-      hasConnections: ({ context }) => context.connections > 0,
       /** The connection that ends is the last one: connections can overlap. */
       noOtherConnection: ({ context }) => context.connections === 1,
       /** Android allows a new scan start now (always true on iOS). */
@@ -211,10 +207,6 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       LISTENER_REMOVED: { actions: "removeListener" },
       PAUSE: { actions: "addConnection" },
       RESUME: { actions: "removeConnection" },
-      STOP: [
-        { guard: "hasConnections", target: ".paused" },
-        { guard: not("hasConnections"), target: ".idle" },
-      ],
     },
     initial: "idle",
     states: {

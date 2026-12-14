@@ -154,18 +154,6 @@ describe("BleScanController", () => {
     expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
   });
 
-  it("should keep the scan paused after stop() during a connection", async () => {
-    const { controller, manager } = setup();
-    const resume = await controller.pause();
-
-    await controller.stop();
-    track(listen(controller));
-    expect(manager.startDeviceScan).not.toHaveBeenCalled();
-
-    resume();
-    expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
-  });
-
   it("should ignore the results of a scan that is stopped", async () => {
     const { controller, lastScanCallback } = setup();
     const listener = track(listen(controller));

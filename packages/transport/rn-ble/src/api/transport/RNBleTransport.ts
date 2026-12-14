@@ -36,10 +36,8 @@ import {
   from,
   type Observable,
   retry,
-  Subject,
   type Subscription,
   switchMap,
-  takeUntil,
   tap,
 } from "rxjs";
 
@@ -149,21 +147,14 @@ export class RNBleTransport implements Transport {
   }
 
   /**
-   * Stops the device scanning operation currently in progress, and completes
-   * every open `listenToAvailableDevices()` stream.
-   *
-   * @return {Promise<void>} A promise that resolves once the device scanning has been successfully stopped.
+   * Does nothing. To stop the discovery, unsubscribe from
+   * `listenToAvailableDevices()`: the native scan stops SCAN_STOP_DELAY after
+   * the last listener unsubscribes.
    */
-  async stopDiscovering(): Promise<void> {
-    this._logger.debug("[stopDiscovering]");
-    // Completes the open listener streams, so the scan has no listener left.
-    this._stopDiscovering$.next();
-    // Stops the scan now, without waiting for SCAN_STOP_DELAY.
-    await this._scanController.stop();
+  stopDiscovering(): Promise<void> {
+    this._logger.debug("[stopDiscovering] no-op: unsubscribe to stop");
+    return Promise.resolve();
   }
-
-  /** Emits to complete every open `listenToAvailableDevices()` stream. */
-  private readonly _stopDiscovering$ = new Subject<void>();
 
   /**
    * Returns an observable that emits a value when the prerequisites for scanning are met.
@@ -293,7 +284,6 @@ export class RNBleTransport implements Transport {
         /** We return both connected and scanned devices, as scanned devices don't include connected devices */
         return [...connectedDevices, ...scannedDevices];
       }),
-      takeUntil(this._stopDiscovering$),
     );
   }
 

@@ -473,7 +473,7 @@ describe("RNBleTransport", () => {
   });
 
   describe("stopDiscovering", () => {
-    it("should call ble manager stop scan on stop discovering", () => {
+    it("should do nothing: unsubscribing is what stops the scan", async () => {
       const stopDeviceScan = vi.fn();
       const bleManager = createMockBleManager({
         stopDeviceScan,
@@ -488,9 +488,9 @@ describe("RNBleTransport", () => {
         )
         .build();
 
-      transport.stopDiscovering();
+      await transport.stopDiscovering();
 
-      expect(stopDeviceScan).toHaveBeenCalled();
+      expect(stopDeviceScan).not.toHaveBeenCalled();
     });
   });
 
@@ -1810,18 +1810,20 @@ describe("RNBleTransport", () => {
       expect(second.lastIds()).toEqual(["A"]);
     });
 
-    it("should complete every open stream and stop the scan at once on stopDiscovering", async () => {
+    it("should keep the streams open and the scan running on stopDiscovering", async () => {
       vi.useFakeTimers();
-      const { transport, stopDeviceScan } = buildTransport();
-      const first = listen(transport);
-      const second = listen(transport);
+      const { transport, stopDeviceScan, lastScanListener } = buildTransport();
+      const listener = listen(transport);
+      subscription = listener.sub;
       await vi.advanceTimersByTimeAsync(100);
 
       await transport.stopDiscovering();
+      lastScanListener()(null, scannedDevice("A"));
+      await vi.advanceTimersByTimeAsync(1100);
 
-      expect(first.state.isCompleted).toBe(true);
-      expect(second.state.isCompleted).toBe(true);
-      expect(stopDeviceScan).toHaveBeenCalled();
+      expect(listener.state.isCompleted).toBe(false);
+      expect(stopDeviceScan).not.toHaveBeenCalled();
+      expect(listener.lastIds()).toEqual(["A"]);
     });
   });
 });
