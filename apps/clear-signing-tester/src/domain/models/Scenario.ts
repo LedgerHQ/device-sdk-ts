@@ -89,9 +89,13 @@ export type Scenario = {
   /**
    * Versions this scenario needs, overriding the device's pin in default_versions.json.
    * For a feature that only exists in a pre-release build, while everything else
-   * on the device stays on the stable pair.
+   * on the device stays on the stable pair. An OS per device lets a scenario that
+   * runs on several devices hold each one on a build that default_versions.json
+   * may leave behind.
    */
-  readonly osVersion?: string;
+  readonly osVersion?:
+    | string
+    | Readonly<Partial<Record<ScenarioDevice, string>>>;
   readonly appVersion?: string;
   /**
    * Set when the cases depend on each other, so the whole fixture must run on

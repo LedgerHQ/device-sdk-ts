@@ -1,0 +1,174 @@
+{
+  "group": "erc7730-typed-data-v2",
+  "name": "no-descriptor",
+  "action": "signTypedData",
+  "devices": ["flex"],
+  "coinApp": "Ethereum",
+  "mode": "parallel",
+  "enabled": true,
+  "options": {
+    "blindSigningEnabled": true
+  },
+  "cases": [
+    {
+      "description": "A message CAL does not describe is still signed through V2, raw, behind the blind signing warning",
+      "data": {
+        "domain": {
+          "name": "Ether Mail",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC"
+        },
+        "primaryType": "Mail",
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "Person": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "wallets",
+              "type": "address[]"
+            }
+          ],
+          "Mail": [
+            {
+              "name": "from",
+              "type": "Person"
+            },
+            {
+              "name": "to",
+              "type": "Person[]"
+            },
+            {
+              "name": "contents",
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "from": {
+            "name": "Cow",
+            "wallets": [
+              "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+              "0xDeaDbeefdEAdbeefdEadbEEFdeadbeEFdEaDbeeF"
+            ]
+          },
+          "to": [
+            {
+              "name": "Bob",
+              "wallets": ["0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"]
+            }
+          ],
+          "contents": "Hello, Bob!"
+        }
+      },
+      "expectedTexts": [
+        "Blind signing required",
+        "From 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D"
+      ],
+      "unexpectedTexts": ["Review struct"]
+    },
+    {
+      "description": "Values shorter than their type are padded to its width: bytesN on the right, an address on the left",
+      "data": {
+        "domain": {
+          "name": "Short Values",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC"
+        },
+        "primaryType": "Order",
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "Order": [
+            {
+              "name": "salt",
+              "type": "bytes32"
+            },
+            {
+              "name": "selector",
+              "type": "bytes4"
+            },
+            {
+              "name": "maker",
+              "type": "address"
+            }
+          ]
+        },
+        "message": {
+          "salt": "0x01",
+          "selector": "0x1234",
+          "maker": "0x01"
+        }
+      },
+      "expectedTexts": [
+        "Blind signing required",
+        "From 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D",
+        "salt 0x0100000000000000000000000000000000000000000000000000000000000000",
+        "selector 0x12340000",
+        "maker 0x0000000000000000000000000000000000000001"
+      ],
+      "unexpectedTexts": ["Review struct"]
+    },
+    {
+      "description": "A message with an empty domain and no EIP712Domain type is signed with the empty domain struct",
+      "data": {
+        "domain": {},
+        "primaryType": "Mail",
+        "types": {
+          "Mail": [
+            {
+              "name": "contents",
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "contents": "Hello, empty domain"
+        }
+      },
+      "expectedTexts": [
+        "Blind signing required",
+        "From 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D",
+        "Hello, empty domain"
+      ],
+      "unexpectedTexts": ["Review struct"]
+    }
+  ]
+}

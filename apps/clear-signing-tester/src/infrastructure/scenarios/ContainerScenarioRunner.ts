@@ -1,7 +1,6 @@
 import {
   BITCOIN_CASH_PROFILE,
   BITCOIN_GOLD_PROFILE,
-  type BtcLegacyErrorCodes,
   DASH_PROFILE,
   DIGIBYTE_PROFILE,
   DOGECOIN_PROFILE,
@@ -126,19 +125,14 @@ type CoinAppSlice = {
  * Each case names its inputs' paths, so there is no run-wide derivation path,
  * and no `--app-*-version` flag: a one-off version goes in the scenario file.
  */
-const btcLegacySlice = (
-  profile: LegacyCoinProfile<BtcLegacyErrorCodes>,
-): CoinAppSlice => ({
+const btcLegacySlice = (profile: LegacyCoinProfile): CoinAppSlice => ({
   makeContainer: (args) => makeBtcLegacyContainer({ ...args, profile }),
   transactionUseCase: TYPES.TestBatchBtcLegacyTransactionFromFileUseCase,
   derivationPath: () => "",
   appVersionOverride: () => undefined,
 });
 
-const BTC_LEGACY_PROFILES: Record<
-  BtcLegacyCoinApp,
-  LegacyCoinProfile<BtcLegacyErrorCodes>
-> = {
+const BTC_LEGACY_PROFILES: Record<BtcLegacyCoinApp, LegacyCoinProfile> = {
   Litecoin: LITECOIN_PROFILE,
   Dogecoin: DOGECOIN_PROFILE,
   "Bitcoin Cash": BITCOIN_CASH_PROFILE,
@@ -287,7 +281,11 @@ export class ContainerScenarioRunner implements ScenarioRunner {
         // default. Otherwise a mixed run would drag it onto a build that
         // answers 6e00 to the very APDU it tests.
         osVersion:
-          scenario.osVersion ?? this.runtime.osVersion ?? pins.osVersion,
+          (typeof scenario.osVersion === "string"
+            ? scenario.osVersion
+            : scenario.osVersion?.[device]) ??
+          this.runtime.osVersion ??
+          pins.osVersion,
         appVersion:
           scenario.appVersion ??
           coinApp.appVersionOverride(this.runtime) ??

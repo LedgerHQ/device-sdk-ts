@@ -1,9 +1,13 @@
 import {
   ApduResponse,
+  DeviceModelId,
   isSuccessCommandResult,
 } from "@ledgerhq/device-management-kit";
 
-import { BackupAppStorageCommand } from "./BackupAppStorageCommand";
+import {
+  BackupAppStorageCommand,
+  isAppStorageSupported,
+} from "./BackupAppStorageCommand";
 
 describe("BackupAppStorageCommand", () => {
   describe("Name", () => {
@@ -17,6 +21,15 @@ describe("BackupAppStorageCommand", () => {
       // ASSERT
       expect(name).toBe("BackupAppStorage");
     });
+  });
+
+  describe("isAppStorageSupported", () => {
+    it.each(Object.values(DeviceModelId))(
+      "should return false for %s while app storage is bypassed",
+      (deviceModelId) => {
+        expect(isAppStorageSupported(deviceModelId)).toBe(false);
+      },
+    );
   });
 
   describe("Command", () => {

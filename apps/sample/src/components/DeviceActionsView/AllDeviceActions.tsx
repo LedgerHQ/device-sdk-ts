@@ -86,6 +86,11 @@ import {
   type FlashMcuDAIntermediateValue,
   type FlashMcuDAOutput,
   FlashMcuDeviceAction,
+  type GetDeprecatedAppsDAError,
+  type GetDeprecatedAppsDAInput,
+  type GetDeprecatedAppsDAIntermediateValue,
+  type GetDeprecatedAppsDAOutput,
+  GetDeprecatedAppsDeviceAction,
   type InstallOsUpdateDAError,
   type InstallOsUpdateDAIntermediateValue,
   InstallOsUpdateDeviceAction,
@@ -507,6 +512,33 @@ export const AllDeviceActions: React.FC<{ sessionId: string }> = ({
         ResolveOsUpdatePathDAInput,
         ResolveOsUpdatePathDAError,
         ResolveOsUpdatePathDAIntermediateValue
+      >,
+      {
+        title: `${SECURE_CHANNEL_ICON} Get deprecated apps`,
+        description:
+          "List the installed apps missing from the app catalog of the target OS version",
+        executeDeviceAction: ({ unlockTimeout, targetOsVersion }, inspect) => {
+          const deviceAction = new GetDeprecatedAppsDeviceAction({
+            input: { unlockTimeout, targetOsVersion },
+            inspect,
+          });
+          return dmk.executeDeviceAction({
+            sessionId,
+            deviceAction,
+          });
+        },
+        initialValues: { unlockTimeout: UNLOCK_TIMEOUT, targetOsVersion: "" },
+        labelSelector: {
+          targetOsVersion:
+            "Target OS version (last final firmware of the update path)",
+        },
+        validateValues: ({ targetOsVersion }) => targetOsVersion !== "",
+        deviceModelId,
+      } satisfies DeviceActionProps<
+        GetDeprecatedAppsDAOutput,
+        GetDeprecatedAppsDAInput,
+        GetDeprecatedAppsDAError,
+        GetDeprecatedAppsDAIntermediateValue
       >,
       {
         title: `${SECURE_CHANNEL_ICON} Create Backup`,

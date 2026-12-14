@@ -1,5 +1,24 @@
 # @ledgerhq/device-signer-kit-ethereum
 
+## 1.20.0
+
+### Minor Changes
+
+- [#2288](https://github.com/LedgerHQ/device-sdk-ts/pull/2288) [`5c7ec16`](https://github.com/LedgerHQ/device-sdk-ts/commit/5c7ec16747f98b02813499d4f4b2911fff6c1fc8) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Clear sign EIP-712 V2 messages that CAL describes: their message info and field descriptors are sent between the values and the signature, each descriptor preceded by the token, NFT, trusted name or enum entry it needs. Messages without a description are still signed raw.
+
+- [#2285](https://github.com/LedgerHQ/device-sdk-ts/pull/2285) [`341bac2`](https://github.com/LedgerHQ/device-sdk-ts/commit/341bac2cda18f2cf7a4dc907e02b3ba71c64f6da) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Sign typed data through the EIP-712 V2 protocol on apps that implement it. V2 delivers the whole type dictionary and the whole value tree as one TLV payload each, then triggers the signature with a bare command, replacing V1's field-by-field streaming. It is raw-only for now, so the device displays every value unformatted and requires blind signing to be enabled.
+
+- [#2308](https://github.com/LedgerHQ/device-sdk-ts/pull/2308) [`1d74432`](https://github.com/LedgerHQ/device-sdk-ts/commit/1d744320931ddce06713555bd0840315bba87c77) Thanks [@paoun-ledger](https://github.com/paoun-ledger)! - Signing fails explicitly for a field resolved by an ERC-7730 oracle (Trust Service), not supported yet. Maps are now used from Ethereum app 1.25.0, which requires the source of MAP_ENTRY and MAP_REF and refuses a map entry provided twice: an entry looked up by several fields is now provided once
+
+### Patch Changes
+
+- [#2286](https://github.com/LedgerHQ/device-sdk-ts/pull/2286) [`a5e398f`](https://github.com/LedgerHQ/device-sdk-ts/commit/a5e398f87ff42e2101af8077f03a16712d706a57) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Provide the EIP-712 V2 message info and field descriptor contexts with P2 = 02.
+
+- [#2287](https://github.com/LedgerHQ/device-sdk-ts/pull/2287) [`4601b1f`](https://github.com/LedgerHQ/device-sdk-ts/commit/4601b1f482e6927a40713d1e2151762b03665763) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Resolve the EIP-712 V2 paths and primary type hash of a typed message.
+
+- Updated dependencies [[`35d1e9f`](https://github.com/LedgerHQ/device-sdk-ts/commit/35d1e9f8781618ee999676ae509936257ea797b6), [`f28cc6a`](https://github.com/LedgerHQ/device-sdk-ts/commit/f28cc6a263c43fe428f451af57a7d35c3e7cb661)]:
+  - @ledgerhq/context-module@2.12.0
+
 ## 1.19.1
 
 ### Patch Changes

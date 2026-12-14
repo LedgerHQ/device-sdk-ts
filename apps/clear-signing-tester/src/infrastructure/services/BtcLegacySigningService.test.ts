@@ -1,7 +1,4 @@
-import {
-  type BtcLegacyErrorCodes,
-  type SignerBtcLegacy,
-} from "@ledgerhq/device-signer-kit-bitcoin-legacy";
+import { type SignerBtcLegacy } from "@ledgerhq/device-signer-kit-bitcoin-legacy";
 import { Subject } from "rxjs";
 import { describe, expect, it, vi } from "vitest";
 
@@ -55,7 +52,7 @@ describe("BtcLegacySigningService", () => {
     const service = new BtcLegacySigningService();
     service.setSigner({
       signTransaction,
-    } as unknown as SignerBtcLegacy<BtcLegacyErrorCodes>);
+    } as unknown as SignerBtcLegacy);
 
     const [input] = repositoryReading({
       cases: [SEGWIT_CASE],

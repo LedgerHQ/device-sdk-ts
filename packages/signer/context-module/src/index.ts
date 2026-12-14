@@ -25,6 +25,7 @@ export * from "./modules/ethereum/dynamic-network/model/DynamicNetworkConfigurat
 export * from "./modules/ethereum/external-plugin/data/ExternalPluginDataSource";
 export * from "./modules/ethereum/external-plugin/data/HttpExternalPluginDataSource";
 export * from "./modules/ethereum/external-plugin/domain/ExternalPluginContextLoader";
+export * from "./modules/ethereum/model/Eip712Path";
 export * from "./modules/ethereum/model/EthereumClearSignContext";
 export * from "./modules/ethereum/model/TypedDataClearSignContext";
 export * from "./modules/ethereum/model/TypedDataContext";
@@ -49,6 +50,9 @@ export * from "./modules/ethereum/typed-data/data/TypedDataDataSource";
 export * from "./modules/ethereum/typed-data/domain/DefaultTypedDataContextLoader";
 export * from "./modules/ethereum/typed-data/domain/TypedDataContextLoader";
 export * from "./modules/ethereum/typed-data/utils/getSchemaHash";
+export * from "./modules/ethereum/typed-data-v2/data/Eip712V2DescriptorDataSource";
+export * from "./modules/ethereum/typed-data-v2/data/HttpEip712V2DescriptorDataSource";
+export * from "./modules/ethereum/typed-data-v2/domain/Eip712V2ContextLoader";
 export * from "./modules/ethereum/uniswap/data/AbiDecoderDataSource";
 export * from "./modules/ethereum/uniswap/data/CommandDecoderDataSource";
 export * from "./modules/ethereum/uniswap/data/DefaultCommandDecoderDataSource";

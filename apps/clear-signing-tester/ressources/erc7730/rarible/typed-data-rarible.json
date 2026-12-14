@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox", "flex"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0", "flex": "1.7.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "enabled": false,
   "cases": [
@@ -51,7 +53,8 @@
           ]
         }
       },
-      "description": "Rarible: Lazy Mint ERC-721"
+      "description": "Rarible: Lazy Mint ERC-721",
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -99,7 +102,8 @@
           ]
         }
       },
-      "description": "Rarible: Lazy Mint ERC-1155"
+      "description": "Rarible: Lazy Mint ERC-1155",
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -161,7 +165,8 @@
           "data": "0x"
         }
       },
-      "description": "Rarible: ExchangeV2 Order"
+      "description": "Rarible: ExchangeV2 Order",
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -191,7 +196,8 @@
           "functionSignature": "0xa22cb465000000000000000000000000f42aa99f011a1fa7cda90e5e98b277e306bca83e0000000000000000000000000000000000000000000000000000000000000001"
         }
       },
-      "description": "Rarible: ExchangeV2 MetaTransaction (Polygon)"
+      "description": "Rarible: ExchangeV2 MetaTransaction (Polygon)",
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

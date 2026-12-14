@@ -98,15 +98,8 @@ describe("RequestMasterConsentCommand", () => {
       },
     );
 
-    it.each([DeviceModelId.STAX, DeviceModelId.FLEX, DeviceModelId.APEX])(
-      "should return true for %s",
-      (deviceModelId) => {
-        expect(isMasterConsentSupported(deviceModelId)).toBe(true);
-      },
-    );
-
-    it.each([DeviceModelId.NANO_X, DeviceModelId.NANO_SP])(
-      "should return false for %s",
+    it.each(Object.values(DeviceModelId))(
+      "should return false for %s while master consent is bypassed",
       (deviceModelId) => {
         expect(isMasterConsentSupported(deviceModelId)).toBe(false);
       },

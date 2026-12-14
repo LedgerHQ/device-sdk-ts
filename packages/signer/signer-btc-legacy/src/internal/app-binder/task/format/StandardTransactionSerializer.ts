@@ -1,5 +1,4 @@
 import { ByteArrayBuilder } from "@ledgerhq/device-management-kit";
-import { injectable } from "inversify";
 
 import {
   type SignedTransactionInput,
@@ -15,7 +14,6 @@ const SEGWIT_MARKER_AND_FLAG = Uint8Array.of(0x00, 0x01);
  * The `standard` format, as hw-app-btc's `createTransaction` serializes a
  * transaction.
  */
-@injectable()
 export class StandardTransactionSerializer implements TransactionSerializer {
   serializeHeader(inputCount: number): Uint8Array {
     return new ByteArrayBuilder()

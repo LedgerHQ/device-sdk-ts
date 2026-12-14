@@ -4,6 +4,8 @@
   "action": "signTypedData",
   "devices": ["stax", "nanox"],
   "coinApp": "Ethereum",
+  "osVersion": { "stax": "1.11.0", "nanox": "2.8.0" },
+  "appVersion": "1.23.0",
   "mode": "parallel",
   "enabled": false,
   "cases": [
@@ -39,7 +41,8 @@
           ]
         }
       },
-      "description": "Test 1"
+      "description": "Test 1",
+      "unexpectedTexts": ["Review typed message to"]
     },
     {
       "data": {
@@ -73,7 +76,8 @@
           ]
         }
       },
-      "description": "Test 2"
+      "description": "Test 2",
+      "unexpectedTexts": ["Review typed message to"]
     }
   ]
 }

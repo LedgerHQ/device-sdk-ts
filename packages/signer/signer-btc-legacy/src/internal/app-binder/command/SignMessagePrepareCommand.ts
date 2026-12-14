@@ -10,12 +10,16 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const SIGN_MESSAGE_INS = 0x4e;
 
@@ -26,29 +30,25 @@ export type SignMessagePrepareCommandArgs = {
 
 export type SignMessagePrepareCommandResponse = ApduResponse;
 
-export class LegacySignMessagePrepareCommand<ErrorCodes extends string>
+export class SignMessagePrepareCommand
   implements
     Command<
       SignMessagePrepareCommandResponse,
       SignMessagePrepareCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "SignMessagePrepare";
 
   private readonly args: SignMessagePrepareCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     SignMessagePrepareCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: SignMessagePrepareCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: SignMessagePrepareCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -68,7 +68,7 @@ export class LegacySignMessagePrepareCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<SignMessagePrepareCommandResponse, ErrorCodes> {
+  ): CommandResult<SignMessagePrepareCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefault(CommandResultFactory({ data: apduResponse }));

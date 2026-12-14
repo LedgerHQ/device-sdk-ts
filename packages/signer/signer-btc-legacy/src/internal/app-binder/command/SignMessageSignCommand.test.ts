@@ -5,12 +5,9 @@ import {
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
 
-import {
-  BTC_LEGACY_ERRORS,
-  BtcLegacyAppCommandError,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
-import { LegacySignMessageSignCommand } from "./SignMessageSignCommand";
+import { SignMessageSignCommand } from "./SignMessageSignCommand";
 
 const toHex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 const ok = (data: string) =>
@@ -19,15 +16,11 @@ const ok = (data: string) =>
     data: hexaStringToBuffer(data)!,
   });
 
-describe("LegacySignMessageSignCommand", () => {
+describe("SignMessageSignCommand", () => {
   it("should build the APDU", () => {
-    expect(
-      toHex(
-        new LegacySignMessageSignCommand(BTC_LEGACY_ERRORS)
-          .getApdu()
-          .getRawApdu(),
-      ),
-    ).toBe("e04e80000100");
+    expect(toHex(new SignMessageSignCommand().getApdu().getRawApdu())).toBe(
+      "e04e80000100",
+    );
   });
 
   it.each([
@@ -61,9 +54,7 @@ describe("LegacySignMessageSignCommand", () => {
   ])(
     "should parse a signature with a %s on 32 bytes",
     (_, response, signature) => {
-      const result = new LegacySignMessageSignCommand(
-        BTC_LEGACY_ERRORS,
-      ).parseResponse(ok(response));
+      const result = new SignMessageSignCommand().parseResponse(ok(response));
       expect(result).toStrictEqual(CommandResultFactory({ data: signature }));
     },
   );
@@ -71,9 +62,7 @@ describe("LegacySignMessageSignCommand", () => {
   it.each(["", "30060201010201"])(
     "should reject a truncated signature %s",
     (data) => {
-      const result = new LegacySignMessageSignCommand(
-        BTC_LEGACY_ERRORS,
-      ).parseResponse(ok(data));
+      const result = new SignMessageSignCommand().parseResponse(ok(data));
       expect(result).toStrictEqual(
         CommandResultFactory({
           error: new InvalidStatusWordError("Invalid signature"),
@@ -83,9 +72,7 @@ describe("LegacySignMessageSignCommand", () => {
   );
 
   it("should map a rejection", () => {
-    const result = new LegacySignMessageSignCommand(
-      BTC_LEGACY_ERRORS,
-    ).parseResponse(
+    const result = new SignMessageSignCommand().parseResponse(
       new ApduResponse({
         statusCode: Uint8Array.of(0x69, 0x85),
         data: new Uint8Array(),

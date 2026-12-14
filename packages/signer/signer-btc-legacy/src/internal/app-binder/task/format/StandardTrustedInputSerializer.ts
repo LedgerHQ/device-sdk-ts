@@ -2,7 +2,6 @@ import {
   APDU_MAX_PAYLOAD,
   ByteArrayBuilder,
 } from "@ledgerhq/device-management-kit";
-import { injectable } from "inversify";
 
 import { type LegacyTransaction } from "@api/model/CreateTransactionArg";
 import { type TrustedInputSerializer } from "@internal/app-binder/task/format/TrustedInputSerializer";
@@ -16,7 +15,6 @@ import {
  * header, each input, each output, then the lock time, the expiry height and
  * the extra data. The sapling format streams the same way.
  */
-@injectable()
 export class StandardTrustedInputSerializer implements TrustedInputSerializer {
   serialize({
     version,

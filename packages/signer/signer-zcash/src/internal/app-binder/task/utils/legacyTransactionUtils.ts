@@ -54,6 +54,18 @@ const ZCASH_BRANCH_IDS: Record<ZcashNetwork, readonly BranchIdEntry[]> = {
 };
 
 const OVERWINTER_BRANCH_ID = 0x5ba81b19;
+const NU8_BRANCH_ID = 0x42e13092;
+
+/**
+ * Whether `height` can stand for the NU8 activation height on `network`: an
+ * integer above every activation height the network's table holds.
+ */
+export const isValidNu8ActivationHeight = (
+  height: number,
+  network: ZcashNetwork = "mainnet",
+): boolean =>
+  Number.isSafeInteger(height) &&
+  height > ZCASH_BRANCH_IDS[network][0]!.activationHeight;
 
 export type InternalTransactionInput = {
   prevout: Uint8Array;
@@ -345,12 +357,17 @@ export const buildP2pkhScriptPubKeyFromLedgerZcashPublicKey = (
 export const getZcashBranchId = (
   blockHeight: number | null | undefined,
   network: ZcashNetwork = "mainnet",
+  nu8ActivationHeight?: number,
 ): Uint8Array => {
   const entries = ZCASH_BRANCH_IDS[network];
   if (blockHeight === null || blockHeight === undefined) {
     // No height: the latest upgrade of the network's table, which must be both
-    // active on chain and accepted by the device app.
+    // active on chain and accepted by the device app. An NU8 height cannot be
+    // compared without one, so it does not apply here.
     return uint32ToBytesLE(entries[0]!.branchId);
+  }
+  if (nu8ActivationHeight !== undefined && blockHeight >= nu8ActivationHeight) {
+    return uint32ToBytesLE(NU8_BRANCH_ID);
   }
   const entry = entries.find((e) => blockHeight >= e.activationHeight);
   return uint32ToBytesLE(entry ? entry.branchId : OVERWINTER_BRANCH_ID);

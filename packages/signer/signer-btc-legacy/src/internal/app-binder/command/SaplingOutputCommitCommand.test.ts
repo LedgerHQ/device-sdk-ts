@@ -3,24 +3,18 @@ import {
   CommandResultFactory,
 } from "@ledgerhq/device-management-kit";
 
-import {
-  BTC_LEGACY_ERRORS,
-  BtcLegacyAppCommandError,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
-import { LegacySaplingOutputCommitCommand } from "./SaplingOutputCommitCommand";
+import { SaplingOutputCommitCommand } from "./SaplingOutputCommitCommand";
 
 const toHex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
-describe("LegacySaplingOutputCommitCommand", () => {
-  const command = new LegacySaplingOutputCommitCommand(
-    {
-      lockTime: 1_700_000_000,
-      sigHashType: 1,
-      expiryHeight: Uint8Array.of(0x01, 0x02, 0x03, 0x04),
-    },
-    BTC_LEGACY_ERRORS,
-  );
+describe("SaplingOutputCommitCommand", () => {
+  const command = new SaplingOutputCommitCommand({
+    lockTime: 1_700_000_000,
+    sigHashType: 1,
+    expiryHeight: Uint8Array.of(0x01, 0x02, 0x03, 0x04),
+  });
 
   it("should send an empty path, the lock time, the sighash type and the expiry height", () => {
     expect(toHex(command.getApdu().getRawApdu())).toBe(

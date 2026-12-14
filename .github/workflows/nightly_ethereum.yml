@@ -54,7 +54,7 @@ jobs:
       # than needing an axis of its own.
       - uses: ./.github/actions/cs-tester-composite
         with:
-          scenarios: erc7730 erc7730-typed-data gating
+          scenarios: erc7730 erc7730-typed-data erc7730-typed-data-v2 gating
           device: ${{ matrix.device }}
           concurrency: "10"
           log-level: error

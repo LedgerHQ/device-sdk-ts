@@ -31,6 +31,7 @@ import {
   type InternalTransaction,
   type InternalTransactionInput,
   type InternalTransactionOutput,
+  isValidNu8ActivationHeight,
   MAX_SCRIPT_BLOCK,
   parseOutputScriptsFromPaymentOutputBlob,
   resolveExpiryHeightBytes,
@@ -86,6 +87,7 @@ export class SignTransactionTask {
       additionals: additionalsRaw,
       expiryHeight,
       network,
+      nu8ActivationHeight,
     } = signTx;
     const additionals = new Set(
       additionalsRaw.map((item) => item.trim().toLowerCase()),
@@ -98,6 +100,17 @@ export class SignTransactionTask {
       });
     }
     const sapling = additionals.has("sapling");
+
+    if (
+      nu8ActivationHeight !== undefined &&
+      !isValidNu8ActivationHeight(nu8ActivationHeight, network)
+    ) {
+      return DmkResultFactory({
+        error: new InvalidStatusWordError(
+          `Invalid nu8ActivationHeight ${nu8ActivationHeight}: expected an integer above the latest built-in activation height`,
+        ),
+      });
+    }
 
     if (inputs.length !== associatedKeysets.length) {
       return DmkResultFactory({
@@ -139,6 +152,7 @@ export class SignTransactionTask {
     const inputsResult = await this.collectTrustedInputsAndOutputs(
       inputs,
       network,
+      nu8ActivationHeight,
     );
     if (!("trustedInputs" in inputsResult)) {
       return inputsResult;
@@ -177,6 +191,7 @@ export class SignTransactionTask {
     targetTransaction.consensusBranchId = getZcashBranchId(
       blockHeight,
       network,
+      nu8ActivationHeight,
     );
 
     const hashError = await this.executeHashSequence(
@@ -213,6 +228,7 @@ export class SignTransactionTask {
     targetTransaction.consensusBranchId = getZcashBranchId(
       blockHeight,
       network,
+      nu8ActivationHeight,
     );
     for (let i = 0; i < inputs.length; i += 1) {
       targetTransaction.inputs[i]!.script = concatUint8Arrays(
@@ -243,6 +259,7 @@ export class SignTransactionTask {
   private async collectTrustedInputsAndOutputs(
     inputs: LegacyCreateTransactionArg["inputs"],
     network: LegacyCreateTransactionArg["network"],
+    nu8ActivationHeight: LegacyCreateTransactionArg["nu8ActivationHeight"],
   ): Promise<CollectInputsResult | SignTransactionTaskResult> {
     const trustedInputs: TrustedInputEntry[] = [];
     const regularOutputs: InternalTransactionOutput[] = [];
@@ -250,7 +267,15 @@ export class SignTransactionTask {
     for (const input of inputs) {
       const legacyPrevious = input[0];
       const previousTx = toInternalTransaction(legacyPrevious);
-      previousTx.consensusBranchId = getZcashBranchId(input[4], network);
+      const previousHeight = input[4];
+      // Without the height that mined it, a previous transaction keeps the
+      // branch id its caller read from its header: the "latest upgrade" default
+      // would misname one mined under an upgrade the table does not yet carry.
+      previousTx.consensusBranchId =
+        (previousHeight === null || previousHeight === undefined) &&
+        previousTx.consensusBranchId
+          ? previousTx.consensusBranchId
+          : getZcashBranchId(previousHeight, network, nu8ActivationHeight);
       const trustedInputResult = await this.getTrustedInput(
         input[1],
         previousTx,

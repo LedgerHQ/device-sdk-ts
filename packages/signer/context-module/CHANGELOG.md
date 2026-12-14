@@ -1,5 +1,13 @@
 # @ledgerhq/context-module
 
+## 2.12.0
+
+### Minor Changes
+
+- [#2308](https://github.com/LedgerHQ/device-sdk-ts/pull/2308) [`35d1e9f`](https://github.com/LedgerHQ/device-sdk-ts/commit/35d1e9f8781618ee999676ae509936257ea797b6) Thanks [@paoun-ledger](https://github.com/paoun-ledger)! - Read the source of the maps looked up by ERC-7730 fields, now required, and the oracles of calldata descriptors
+
+- [#2286](https://github.com/LedgerHQ/device-sdk-ts/pull/2286) [`f28cc6a`](https://github.com/LedgerHQ/device-sdk-ts/commit/f28cc6a263c43fe428f451af57a7d35c3e7cb661) Thanks [@aussedatlo](https://github.com/aussedatlo)! - Load the EIP-712 V2 descriptors of a typed message from CAL, keyed by its domain separator and the hash of its primary type, as the new EIP712 message info and field description contexts.
+
 ## 2.11.0
 
 ### Minor Changes

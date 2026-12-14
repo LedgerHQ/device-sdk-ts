@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
+import semver from "semver";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { isEnabled, loadScenarioCatalog } from "./loadScenarioCatalog";
@@ -99,6 +100,19 @@ describe("loadScenarioCatalog", () => {
     });
   });
 
+  it("carries an OS version per device through", () => {
+    write("one.json", {
+      ...VALID,
+      devices: ["stax", "flex"],
+      osVersion: { stax: "1.11.0", flex: "1.7.0" },
+      appVersion: "1.23.0",
+    });
+    expect(loadScenarioCatalog(dir)[0]).toMatchObject({
+      osVersion: { stax: "1.11.0", flex: "1.7.0" },
+      appVersion: "1.23.0",
+    });
+  });
+
   it.each([
     ["no group", { ...VALID, group: undefined }, /needs a "group"/],
     ["no name", { ...VALID, name: undefined }, /needs a "name"/],
@@ -115,6 +129,21 @@ describe("loadScenarioCatalog", () => {
       /unknown device "abacus"/,
     ],
     ["an unknown mode", { ...VALID, mode: "whenever" }, /unknown "mode"/],
+    [
+      "an OS version missing one of its devices",
+      { ...VALID, devices: ["stax", "flex"], osVersion: { stax: "1.11.0" } },
+      /"osVersion" that is neither/,
+    ],
+    [
+      "an OS version for a device it does not list",
+      { ...VALID, osVersion: { stax: "1.11.0", flex: "1.7.0" } },
+      /"osVersion" that is neither/,
+    ],
+    [
+      "a non-string OS version",
+      { ...VALID, osVersion: 17 },
+      /"osVersion" that is neither/,
+    ],
     ["no cases", { ...VALID, cases: [] }, /non-empty "cases"/],
     [
       "a non-boolean enabled",
@@ -257,6 +286,21 @@ describe("the shipped catalog", () => {
     expect(contacts.length).toBeGreaterThan(0);
     for (const s of contacts) {
       expect(s.appVersion, s.name).toBeTruthy();
+    }
+  });
+
+  // From Ethereum 1.24.0 the signer sends typed data through EIP-712 V2, so a
+  // V1 scenario following default_versions.json would test V2 under a V1 name.
+  it("keeps every EIP-712 V1 typed-data scenario on an app below 1.24.0", () => {
+    const v1 = ALL.filter(
+      (s) => s.action === "signTypedData" && !s.name.includes("typed-data-v2"),
+    );
+    expect(v1.length).toBeGreaterThan(0);
+    for (const s of v1) {
+      expect(
+        s.appVersion !== undefined && semver.lt(s.appVersion, "1.24.0"),
+        s.name,
+      ).toBe(true);
     }
   });
 

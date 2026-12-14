@@ -927,7 +927,7 @@ describe("BuildBaseContexts", () => {
     const fieldWithMapContext = {
       type: ClearSignContextType.ETHEREUM_TRANSACTION_FIELD_DESCRIPTION,
       payload: "field",
-      mapReferences: [{ id: 0, keyPath: "TO" }],
+      mapReferences: [{ id: 0, keyPath: "TO", source: "CAL" }],
     } as ClearSignContext;
 
     function mockAppVersion(version: string) {
@@ -948,7 +948,7 @@ describe("BuildBaseContexts", () => {
       );
     });
 
-    it.each(["1.23.0", "1.23.0-dev", "1.24.0"])(
+    it.each(["1.25.0", "1.25.0-dev", "1.26.0"])(
       "should return map entries as optional contexts when the app supports maps (%s)",
       async (version) => {
         // GIVEN
@@ -972,23 +972,27 @@ describe("BuildBaseContexts", () => {
       },
     );
 
-    it("should not use generic-parser contexts looking up maps when the app does not support maps", async () => {
-      // GIVEN
-      contextModuleMock.getContexts.mockResolvedValueOnce([
-        transactionInfoContext,
-        mapEntryContext,
-        fieldWithMapContext,
-      ]);
-      mockAppVersion("1.22.5");
+    // 1.23.0 and 1.24.0 look up maps, but refuse the SOURCE tag of MAP_ENTRY and MAP_REF
+    it.each(["1.22.5", "1.23.0", "1.24.0"])(
+      "should not use generic-parser contexts looking up maps when the app does not support maps (%s)",
+      async (version) => {
+        // GIVEN
+        contextModuleMock.getContexts.mockResolvedValueOnce([
+          transactionInfoContext,
+          mapEntryContext,
+          fieldWithMapContext,
+        ]);
+        mockAppVersion(version);
 
-      // WHEN
-      const result = await new BuildBaseContexts(apiMock, defaultArgs).run();
+        // WHEN
+        const result = await new BuildBaseContexts(apiMock, defaultArgs).run();
 
-      // THEN
-      expect(result.clearSigningType).toBe(ClearSigningType.BASIC);
-      expect(result.clearSignContexts).toEqual([]);
-      expect(result.clearSignContextsOptional).toEqual([]);
-    });
+        // THEN
+        expect(result.clearSigningType).toBe(ClearSigningType.BASIC);
+        expect(result.clearSignContexts).toEqual([]);
+        expect(result.clearSignContextsOptional).toEqual([]);
+      },
+    );
 
     it("should keep generic-parser contexts without map lookups when the app does not support maps", async () => {
       // GIVEN

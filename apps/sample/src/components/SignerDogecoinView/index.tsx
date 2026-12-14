@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import {
-  type BtcLegacyErrorCodes,
   DOGECOIN_PROFILE,
   SignerBtcLegacyBuilder,
   type SignTransactionDAError,
@@ -79,7 +78,7 @@ export const SignerDogecoinView: React.FC<{ sessionId: string }> = ({
       } satisfies DeviceActionProps<
         SignTransactionDAOutput,
         SignTransactionInput,
-        SignTransactionDAError<BtcLegacyErrorCodes>,
+        SignTransactionDAError,
         SignTransactionDAIntermediateValue
       >,
     ],

@@ -15,6 +15,7 @@ import {
   hexaStringToBuffer,
   type InternalApi,
   isSuccessCommandResult,
+  UnknownDAError,
 } from "@ledgerhq/device-management-kit";
 
 import { GetChallengeCommand } from "@internal/app-binder/command/GetChallengeCommand";
@@ -59,6 +60,8 @@ export class BuildSubcontextsTask {
       case ClearSignContextType.ETHEREUM_SAFE:
       case ClearSignContextType.ETHEREUM_SIGNER:
       case ClearSignContextType.ETHEREUM_GATED_SIGNING:
+      case ClearSignContextType.ETHEREUM_EIP712_MESSAGE_INFO:
+      case ClearSignContextType.ETHEREUM_EIP712_FIELD_DESCRIPTION:
         return {
           subcontextCallbacks: [],
         };
@@ -199,6 +202,14 @@ export class BuildSubcontextsTask {
   private _findMapEntries(
     mapReference: ClearSignContextMapReference,
   ): ClearSignContextSuccess<ClearSignContextType.ETHEREUM_MAP_ENTRY>[] {
+    // No Trust Service backend yet to fetch oracle map entries, but descriptors can already
+    // reference them: fail here rather than let the device reject the field for a missing entry.
+    // Thrown as a typed error, so the device action surfaces it in its error union.
+    if (mapReference.source !== "CAL") {
+      throw new UnknownDAError(
+        `ERC-7730 oracles are not supported yet: map ${mapReference.id} must be resolved by the Trust Service`,
+      );
+    }
     const mapEntries = this.args.contextOptional
       .filter(
         (

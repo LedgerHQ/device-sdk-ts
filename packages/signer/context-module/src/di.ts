@@ -17,6 +17,7 @@ import { safeModuleFactory } from "@/modules/ethereum/safe/di/safeModuleFactory"
 import { tokenModuleFactory as ethereumTokenModuleFactory } from "@/modules/ethereum/token/di/tokenModuleFactory";
 import { trustedNameModuleFactory } from "@/modules/ethereum/trusted-name/di/trustedNameModuleFactory";
 import { typedDataModuleFactory } from "@/modules/ethereum/typed-data/di/typedDataModuleFactory";
+import { typedDataV2ModuleFactory } from "@/modules/ethereum/typed-data-v2/di/typedDataV2ModuleFactory";
 import { uniswapModuleFactory } from "@/modules/ethereum/uniswap/di/uniswapModuleFactory";
 import { ethereumGatedSigningModuleFactory } from "@/modules/multichain/gated-signing/di/ethereumGatedSigningModuleFactory";
 import { solanaGatedSigningModuleFactory } from "@/modules/multichain/gated-signing/di/solanaGatedSigningModuleFactory";
@@ -71,6 +72,7 @@ export const makeContainer = ({ config }: MakeContainerArgs) => {
         ethereumTokenModuleFactory(),
         calldataModuleFactory(),
         typedDataModuleFactory(),
+        typedDataV2ModuleFactory(),
         uniswapModuleFactory(),
         ethereumTransactionCheckModuleFactory(),
       );

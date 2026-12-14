@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import {
   type AddressFormat,
-  type BtcLegacyErrorCodes,
   type GetAddressDAError,
   type GetAddressDAIntermediateValue,
   type GetAddressDAOutput,
@@ -96,7 +95,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
           checkOnDevice: boolean;
           skipOpenApp: boolean;
         },
-        GetAddressDAError<BtcLegacyErrorCodes>,
+        GetAddressDAError,
         GetAddressDAIntermediateValue
       >,
       {
@@ -119,7 +118,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
           derivationPath: string;
           skipOpenApp: boolean;
         },
-        GetExtendedPublicKeyDAError<BtcLegacyErrorCodes>,
+        GetExtendedPublicKeyDAError,
         GetExtendedPublicKeyDAIntermediateValue
       >,
       {
@@ -159,7 +158,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
       } satisfies DeviceActionProps<
         SignTransactionDAOutput,
         SignTransactionInput,
-        SignTransactionDAError<BtcLegacyErrorCodes>,
+        SignTransactionDAError,
         SignTransactionDAIntermediateValue
       >,
       {
@@ -185,7 +184,7 @@ export const SignerLitecoinView: React.FC<{ sessionId: string }> = ({
           message: string;
           skipOpenApp: boolean;
         },
-        SignMessageDAError<BtcLegacyErrorCodes>,
+        SignMessageDAError,
         SignMessageDAIntermediateValue
       >,
     ],

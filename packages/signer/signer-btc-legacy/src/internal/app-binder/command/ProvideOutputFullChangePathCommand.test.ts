@@ -3,31 +3,26 @@ import {
   CommandResultFactory,
 } from "@ledgerhq/device-management-kit";
 
-import {
-  BTC_LEGACY_ERRORS,
-  BtcLegacyAppCommandError,
-} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
+import { BtcLegacyAppCommandError } from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
-import { LegacyProvideOutputFullChangePathCommand } from "./ProvideOutputFullChangePathCommand";
+import { ProvideOutputFullChangePathCommand } from "./ProvideOutputFullChangePathCommand";
 
 const toHex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
-describe("LegacyProvideOutputFullChangePathCommand", () => {
+describe("ProvideOutputFullChangePathCommand", () => {
   it("should send the change path", () => {
-    const command = new LegacyProvideOutputFullChangePathCommand(
-      { derivationPath: "44'/2'/0'/1/0" },
-      BTC_LEGACY_ERRORS,
-    );
+    const command = new ProvideOutputFullChangePathCommand({
+      derivationPath: "44'/2'/0'/1/0",
+    });
     expect(toHex(command.getApdu().getRawApdu())).toBe(
       "e04aff0015058000002c80000002800000000000000100000000",
     );
   });
 
   it("should map an app error", () => {
-    const result = new LegacyProvideOutputFullChangePathCommand(
-      { derivationPath: "44'/2'/0'/1/0" },
-      BTC_LEGACY_ERRORS,
-    ).parseResponse(
+    const result = new ProvideOutputFullChangePathCommand({
+      derivationPath: "44'/2'/0'/1/0",
+    }).parseResponse(
       new ApduResponse({
         statusCode: Uint8Array.of(0x6a, 0x80),
         data: new Uint8Array(),

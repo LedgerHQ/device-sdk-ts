@@ -8,25 +8,25 @@ import { type ExtendedPublicKeyOptions } from "@api/model/ExtendedPublicKeyOptio
 import { type MessageOptions } from "@api/model/MessageOptions";
 import { type TransactionOptions } from "@api/model/TransactionOptions";
 
-export interface SignerBtcLegacy<ErrorCodes extends string> {
+export interface SignerBtcLegacy {
   getAddress: (
     derivationPath: string,
     options?: AddressOptions,
-  ) => GetAddressDAReturnType<ErrorCodes>;
+  ) => GetAddressDAReturnType;
 
   getExtendedPublicKey: (
     derivationPath: string,
     options?: ExtendedPublicKeyOptions,
-  ) => GetExtendedPublicKeyDAReturnType<ErrorCodes>;
+  ) => GetExtendedPublicKeyDAReturnType;
 
   signTransaction: (
     transaction: LegacyCreateTransactionArg,
     options?: TransactionOptions,
-  ) => SignTransactionDAReturnType<ErrorCodes>;
+  ) => SignTransactionDAReturnType;
 
   signMessage: (
     derivationPath: string,
     message: string | Uint8Array,
     options?: MessageOptions,
-  ) => SignMessageDAReturnType<ErrorCodes>;
+  ) => SignMessageDAReturnType;
 }

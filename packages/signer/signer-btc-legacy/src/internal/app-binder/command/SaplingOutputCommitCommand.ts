@@ -10,12 +10,16 @@ import {
 import { CommandErrorHelper } from "@ledgerhq/signer-utils";
 import { Maybe } from "purify-ts";
 
-import { type LegacyErrorConfig } from "@api/model/LegacyCoinProfile";
+import { type BtcLegacyErrorCodes } from "@api/model/BtcLegacyErrorCodes";
 import {
   BTC_LEGACY_CLA,
   P1,
   P2,
 } from "@internal/app-binder/command/utils/apduHeaderUtils";
+import {
+  BTC_LEGACY_APP_ERRORS,
+  BtcLegacyAppCommandErrorFactory,
+} from "@internal/app-binder/command/utils/btcLegacyApplicationErrors";
 
 const HASH_SIGN_INS = 0x48;
 // A sign command without a path: no key signs, the app commits the outputs.
@@ -34,29 +38,25 @@ export type SaplingOutputCommitCommandResponse = ApduResponse;
  * The sign command a transaction in the sapling format sends once its outputs
  * are hashed, before the inputs are signed one by one.
  */
-export class LegacySaplingOutputCommitCommand<ErrorCodes extends string>
+export class SaplingOutputCommitCommand
   implements
     Command<
       SaplingOutputCommitCommandResponse,
       SaplingOutputCommitCommandArgs,
-      ErrorCodes
+      BtcLegacyErrorCodes
     >
 {
   readonly name = "SaplingOutputCommit";
 
   private readonly args: SaplingOutputCommitCommandArgs;
 
-  private readonly errorHelper: CommandErrorHelper<
+  private readonly errorHelper = new CommandErrorHelper<
     SaplingOutputCommitCommandResponse,
-    ErrorCodes
-  >;
+    BtcLegacyErrorCodes
+  >(BTC_LEGACY_APP_ERRORS, BtcLegacyAppCommandErrorFactory);
 
-  constructor(
-    args: SaplingOutputCommitCommandArgs,
-    errors: LegacyErrorConfig<ErrorCodes>,
-  ) {
+  constructor(args: SaplingOutputCommitCommandArgs) {
     this.args = args;
-    this.errorHelper = new CommandErrorHelper(errors.errors, errors.factory);
   }
 
   getApdu(): Apdu {
@@ -78,7 +78,7 @@ export class LegacySaplingOutputCommitCommand<ErrorCodes extends string>
 
   parseResponse(
     apduResponse: ApduResponse,
-  ): CommandResult<SaplingOutputCommitCommandResponse, ErrorCodes> {
+  ): CommandResult<SaplingOutputCommitCommandResponse, BtcLegacyErrorCodes> {
     return Maybe.fromNullable(
       this.errorHelper.getError(apduResponse),
     ).orDefault(CommandResultFactory({ data: apduResponse }));

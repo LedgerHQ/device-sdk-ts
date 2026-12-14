@@ -1,5 +1,4 @@
 import { ByteArrayBuilder } from "@ledgerhq/device-management-kit";
-import { injectable } from "inversify";
 
 import {
   type SignedTransactionInput,
@@ -18,7 +17,6 @@ const EMPTY_EXPIRY_HEIGHT = new Uint8Array(4);
  * The `sapling` format, the v4 transactions of Komodo, as hw-app-btc's
  * `createTransaction` serializes them with "sapling" and an expiry height.
  */
-@injectable()
 export class SaplingTransactionSerializer implements TransactionSerializer {
   serializeHeader(inputCount: number): Uint8Array {
     return new ByteArrayBuilder()

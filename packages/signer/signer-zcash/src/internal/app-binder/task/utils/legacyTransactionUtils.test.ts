@@ -4,6 +4,7 @@ import {
   getZcashBranchId,
   getZcashDefaultTransactionVersion,
   type InternalTransaction,
+  isValidNu8ActivationHeight,
   parseOutputScriptsFromPaymentOutputBlob,
   resolveExpiryHeightBytes,
   serializeTransaction,
@@ -302,6 +303,55 @@ describe("getZcashBranchId per network", () => {
     expect(getZcashBranchId(419199, "mainnet")).toEqual(OVERWINTER);
     expect(getZcashBranchId(0, "testnet")).toEqual(OVERWINTER);
     expect(getZcashBranchId(279999, "testnet")).toEqual(OVERWINTER);
+  });
+});
+
+describe("getZcashBranchId with an NU8 activation height", () => {
+  const NU7 = Uint8Array.of(0xd9, 0x0a, 0x19, 0x77);
+  const NU8 = Uint8Array.of(0x92, 0x30, 0xe1, 0x42);
+
+  it.each(["mainnet", "testnet"] as const)(
+    "switches from NU7 to NU8 at the supplied height on %s",
+    (network) => {
+      expect(getZcashBranchId(4799999, network, 4800000)).toEqual(NU7);
+      expect(getZcashBranchId(4800000, network, 4800000)).toEqual(NU8);
+      expect(getZcashBranchId(9000000, network, 4800000)).toEqual(NU8);
+    },
+  );
+
+  it("keeps the built-in table below NU7", () => {
+    expect(getZcashBranchId(3428143, "mainnet", 3700000)).toEqual(
+      Uint8Array.of(0x5b, 0x16, 0xa5, 0x37),
+    );
+  });
+
+  it("does not apply without a block height", () => {
+    expect(getZcashBranchId(undefined, "mainnet", 3700000)).toEqual(NU7);
+    expect(getZcashBranchId(null, "testnet", 4726000)).toEqual(NU7);
+  });
+
+  it("stays on NU7 when no NU8 height is supplied", () => {
+    expect(getZcashBranchId(9000000, "mainnet")).toEqual(NU7);
+  });
+});
+
+describe("isValidNu8ActivationHeight", () => {
+  it.each([
+    [3543406, "mainnet", true],
+    [3543405, "mainnet", false],
+    [3000000, "mainnet", false],
+    [4465027, "testnet", true],
+    [4465026, "testnet", false],
+    [3700000.5, "mainnet", false],
+    [Number.NaN, "mainnet", false],
+    [Number.POSITIVE_INFINITY, "mainnet", false],
+  ] as const)("%s on %s is %s", (height, network, expected) => {
+    expect(isValidNu8ActivationHeight(height, network)).toBe(expected);
+  });
+
+  it("defaults to mainnet", () => {
+    expect(isValidNu8ActivationHeight(3543406)).toBe(true);
+    expect(isValidNu8ActivationHeight(3543405)).toBe(false);
   });
 });
 

@@ -63,6 +63,9 @@ const scenarioOptionsCodec: Codec<FromType<ScenarioOptions>> = Codec.interface({
  * }
  * ```
  *
+ * `osVersion` may also map each listed device to its own OS, for an app version
+ * that no single OS carries on every device.
+ *
  * Files that are not scenarios live alongside them untouched — an address book,
  * say — because a file counts as a scenario only once it declares an `action`.
  * A scenario kept in the repo but not run says so with `"enabled": false`
@@ -185,6 +188,17 @@ function toScenario(raw: Json, path: string): Scenario {
     fail(`needs a non-empty "cases" list.`);
   }
 
+  const osVersion = raw["osVersion"];
+  if (
+    osVersion !== undefined &&
+    typeof osVersion !== "string" &&
+    !isOsVersionPerDevice(osVersion, devices as ScenarioDevice[])
+  ) {
+    fail(
+      `has an "osVersion" that is neither a version nor a version for each of its devices.`,
+    );
+  }
+
   const options = optional(scenarioOptionsCodec)
     .decode(raw["options"])
     .caseOf({
@@ -224,8 +238,8 @@ function toScenario(raw: Json, path: string): Scenario {
       ? { program: name }
       : { fixture: path }),
     ...(options ? { options } : {}),
-    ...(typeof raw["osVersion"] === "string"
-      ? { osVersion: raw["osVersion"] }
+    ...(osVersion !== undefined
+      ? { osVersion: osVersion as NonNullable<Scenario["osVersion"]> }
       : {}),
     ...(typeof raw["appVersion"] === "string"
       ? { appVersion: raw["appVersion"] }
@@ -233,6 +247,20 @@ function toScenario(raw: Json, path: string): Scenario {
     ...(mode === "sequential" ? { sequential: true } : {}),
     ...(enabled ? {} : { enabled: false }),
   };
+}
+
+function isOsVersionPerDevice(
+  value: unknown,
+  devices: readonly ScenarioDevice[],
+): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const keys = Object.keys(value);
+  return (
+    keys.length === devices.length &&
+    devices.every((device) => typeof (value as Json)[device] === "string")
+  );
 }
 
 /** Whether a scenario may be selected; `enabled: false` opts out. */

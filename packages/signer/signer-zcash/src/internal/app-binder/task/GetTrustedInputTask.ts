@@ -11,6 +11,7 @@ import {
   type GetTrustedInputCommandResponse,
 } from "@internal/app-binder/command/GetTrustedInputCommand";
 import { UnsupportedV6TransactionError } from "@internal/app-binder/command/utils/UnsupportedV6TransactionError";
+import { UnsupportedV7TransactionError } from "@internal/app-binder/command/utils/UnsupportedV7TransactionError";
 import { type ZcashErrorCodes } from "@internal/app-binder/command/utils/zcashApplicationErrors";
 import { createVarint } from "@internal/app-binder/task/utils/legacyTransactionUtils";
 import { appVersionWithoutV6Support } from "@internal/app-binder/ZcashApplicationResolver";
@@ -74,6 +75,7 @@ const TX_VERSION_MASK = 0x7fffffff;
 const TX_VERSION_V4 = 4;
 const TX_VERSION_V5 = 5;
 const TX_VERSION_V6 = 6;
+const TX_VERSION_V7 = 7;
 const V6_VERSION_GROUP_ID = 0xd884b698;
 
 type GetTrustedInputTaskArgs = {
@@ -537,6 +539,10 @@ const readTransactionVersion = (transaction: Uint8Array): number =>
 const isTransactionV6 = (transaction: Uint8Array): boolean =>
   readTransactionVersion(transaction) === TX_VERSION_V6;
 
+const isTransactionV7 = (transaction: Uint8Array): boolean =>
+  transaction.length >= UINT32_SIZE &&
+  readTransactionVersion(transaction) === TX_VERSION_V7;
+
 const splitTransactionToTrustedInputChunks = (
   transaction: Uint8Array,
 ): Uint8Array[] => {
@@ -657,6 +663,14 @@ export class GetTrustedInputTask {
 
   async run(): Promise<GetTrustedInputTaskResult> {
     const trustedInputIndex = this.args.indexLookup ?? 0;
+
+    // No app version streams a v7 (ZIP 248) previous transaction: it would answer
+    // 6a80 to its version word. Name the cause before any APDU, so the caller can
+    // leave that UTXO out rather than report a bare status word.
+    if (isTransactionV7(this.args.transaction)) {
+      return DmkResultFactory({ error: new UnsupportedV7TransactionError() });
+    }
+
     const chunks = splitTransactionToTrustedInputChunks(this.args.transaction);
 
     // An app that predates ZIP-229 stops at the version word of a v6 previous
