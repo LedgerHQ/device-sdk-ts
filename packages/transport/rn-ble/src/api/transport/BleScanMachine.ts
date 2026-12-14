@@ -1,5 +1,5 @@
 import { type Device } from "react-native-ble-plx";
-import { and, assign, fromCallback, setup } from "xstate";
+import { and, assign, fromCallback, not, setup } from "xstate";
 
 import {
   ANDROID_SCAN_START_LIMIT,
@@ -135,18 +135,24 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
     // Guards run before the actions of their transition: the counts are
     // the ones before the event.
     guards: {
+      /** At least one listener. */
       hasListeners: ({ context }) => context.listeners > 0,
-      isLastListener: ({ context }) => context.listeners === 1,
+      /** The listener that leaves is the last one. */
+      noOtherListener: ({ context }) => context.listeners === 1,
+      /** At least one connection in progress. */
       hasConnections: ({ context }) => context.connections > 0,
-      isLastConnection: ({ context }) => context.connections === 1,
-      androidAllowsStart: ({ context }) =>
+      /** The connection that ends is the last one: connections can overlap. */
+      noOtherConnection: ({ context }) => context.connections === 1,
+      /** Android allows a new scan start now (always true on iOS). */
+      startAllowed: ({ context }) =>
         nextAllowedStartAt(context, Date.now()) <= Date.now(),
-      isScanThrottleError: ({ event }) =>
+      /** The scan error is the Android scan throttle. */
+      isThrottleError: ({ event }) =>
         event.type === "SCAN_ERROR" && isScanThrottleError(event.error),
     },
     delays: {
       scanStopDelay: SCAN_STOP_DELAY,
-      untilStartAllowed: ({ context }) =>
+      startWait: ({ context }) =>
         Math.max(0, nextAllowedStartAt(context, Date.now()) - Date.now()),
     },
     actions: {
@@ -207,7 +213,7 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       RESUME: { actions: "removeConnection" },
       STOP: [
         { guard: "hasConnections", target: ".paused" },
-        { target: ".idle" },
+        { guard: not("hasConnections"), target: ".idle" },
       ],
     },
     initial: "idle",
@@ -217,11 +223,15 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
         on: {
           LISTENER_ADDED: [
             {
-              guard: "androidAllowsStart",
+              guard: "startAllowed",
               target: "running",
               actions: "addListener",
             },
-            { target: "waitingToStart", actions: "addListener" },
+            {
+              guard: not("startAllowed"),
+              target: "waitingToStart",
+              actions: "addListener",
+            },
           ],
           PAUSE: { target: "paused", actions: "addConnection" },
         },
@@ -231,21 +241,21 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
         on: {
           RESUME: [
             {
-              guard: and([
-                "isLastConnection",
-                "hasListeners",
-                "androidAllowsStart",
-              ]),
+              guard: and(["noOtherConnection", "hasListeners", "startAllowed"]),
               target: "running",
               actions: "removeConnection",
             },
             {
-              guard: and(["isLastConnection", "hasListeners"]),
+              guard: and([
+                "noOtherConnection",
+                "hasListeners",
+                not("startAllowed"),
+              ]),
               target: "waitingToStart",
               actions: "removeConnection",
             },
             {
-              guard: "isLastConnection",
+              guard: and(["noOtherConnection", not("hasListeners")]),
               target: "idle",
               actions: "removeConnection",
             },
@@ -254,10 +264,10 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
       },
       waitingToStart: {
         // The wait ends when Android allows the start.
-        after: { untilStartAllowed: "running" },
+        after: { startWait: "running" },
         on: {
           LISTENER_REMOVED: {
-            guard: "isLastListener",
+            guard: "noOtherListener",
             target: "idle",
             actions: "removeListener",
           },
@@ -273,18 +283,19 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
           TICK: { actions: "notifyTick" },
           SCAN_ERROR: [
             {
-              guard: and(["isScanThrottleError", "hasListeners"]),
+              guard: and(["isThrottleError", "hasListeners"]),
               target: "waitingToStart",
               actions: "setThrottledUntil",
             },
             {
-              guard: "isScanThrottleError",
+              guard: and(["isThrottleError", not("hasListeners")]),
               target: "idle",
               actions: "setThrottledUntil",
             },
             {
+              guard: not("isThrottleError"),
               target: "idle",
-              actions: ["removeAllListeners", "sendErrorToListeners"],
+              actions: ["sendErrorToListeners", "removeAllListeners"],
             },
           ],
         },
@@ -293,7 +304,7 @@ export function createBleScanMachine(effects: BleScanMachineEffects) {
           active: {
             on: {
               LISTENER_REMOVED: {
-                guard: "isLastListener",
+                guard: "noOtherListener",
                 target: "stoppingSoon",
                 actions: "removeListener",
               },
