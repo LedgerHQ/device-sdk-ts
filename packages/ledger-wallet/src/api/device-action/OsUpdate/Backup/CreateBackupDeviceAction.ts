@@ -113,6 +113,7 @@ export class CreateBackupDeviceAction extends XStateDeviceAction<
       context: ({ input }) => ({
         input: {
           unlockTimeout: input.unlockTimeout,
+          skipDeprecatedApps: input.skipDeprecatedApps,
         },
         intermediateValue: {
           requiredUserInteraction: UserInteractionRequired.None,
@@ -366,7 +367,11 @@ export class CreateBackupDeviceAction extends XStateDeviceAction<
                     Right: (output) => ({
                       ..._.context._internalState,
                       installedApps: output.installedApps.filter(
-                        (app) => app.name !== "",
+                        (app) =>
+                          app.name !== "" &&
+                          !_.context.input.skipDeprecatedApps.includes(
+                            app.name,
+                          ),
                       ),
                     }),
                   });
