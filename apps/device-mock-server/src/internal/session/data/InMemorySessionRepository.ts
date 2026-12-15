@@ -118,7 +118,9 @@ export class InMemorySessionRepository implements SessionRepository {
   // --- Devices --------------------------------------------------------------
 
   listDevices(record: SessionRecord): Device[] {
-    return [...record.devices.values()];
+    return [...record.devices.values()].filter(
+      ({ enabled }) => enabled !== false,
+    );
   }
 
   addDevice(record: SessionRecord, config: DeviceConfig): Device {
@@ -156,7 +158,12 @@ export class InMemorySessionRepository implements SessionRepository {
     config: DeviceConfig,
   ): Maybe<Device> {
     return this.findDevice(record, deviceId).map((current) => {
-      const updated: Device = { ...current, ...config, id: current.id };
+      const updated: Device = {
+        ...current,
+        ...config,
+        id: current.id,
+        connected: config.enabled === false ? false : current.connected,
+      };
       record.devices.set(deviceId, updated);
       // Start/stop the onboarding simulation in place so the device id stays
       // stable (a client bound to it, e.g. Ledger Live, keeps its connection).
@@ -480,6 +487,7 @@ export class InMemorySessionRepository implements SessionRepository {
       connected: false,
       onboarded: config.onboarded,
       language: config.language,
+      enabled: config.enabled,
     };
   }
 
@@ -512,5 +520,6 @@ function toDeviceConfig(device: Device): DeviceConfig {
     masks: device.masks,
     onboarded: device.onboarded,
     language: device.language,
+    enabled: device.enabled,
   };
 }

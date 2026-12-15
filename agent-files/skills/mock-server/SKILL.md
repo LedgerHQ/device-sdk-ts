@@ -87,17 +87,13 @@ the id and only changes fields you send.
 
 ## Make a device go away and come back
 
-Delete the device, then add it again with the same `id`. Apps lose it, then
-find the same device again.
-
-- Delete forgets the settings and mocks. Save them first: `GET /export` gives
-  each device with its `id` and mocks. Post that entry back as is.
-- `id`: 1 to 64 letters, digits, `-` or `_`.
+Disable it, then enable it again. The server keeps its id, settings and mocks.
+While disabled, `GET /devices` leaves it out and connect / APDU answer `409`,
+so apps lose it, then find the same device again.
 
 ```bash
-entry=$(curl -s $BASE/export -H "$AUTH" | jq -c '.devices[] | select(.id=="<id>")')
-curl -s -X DELETE $BASE/devices/<id> -H "$AUTH"                 # gone: apps lose it
-curl -s -X POST $BASE/devices -H "$AUTH" -H "$JSON" -d "$entry"  # back: same id, settings, mocks
+curl -s -X PATCH $BASE/devices/<id> -H "$AUTH" -H "$JSON" -d '{"enabled":false}'  # gone: apps lose it
+curl -s -X PATCH $BASE/devices/<id> -H "$AUTH" -H "$JSON" -d '{"enabled":true}'   # back: same id, settings, mocks
 ```
 
 The UI's Enabled switch does the same thing.
