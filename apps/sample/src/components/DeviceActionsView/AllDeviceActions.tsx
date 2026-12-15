@@ -77,7 +77,6 @@ import {
   type CleanDeviceDAOutput,
   CleanDeviceDeviceAction,
   type CreateBackupDAError,
-  type CreateBackupDAInput,
   type CreateBackupDAIntermediateValue,
   type CreateBackupDAOutput,
   CreateBackupDeviceAction,
@@ -544,10 +543,17 @@ export const AllDeviceActions: React.FC<{ sessionId: string }> = ({
         title: `${SECURE_CHANNEL_ICON} Create Backup`,
         description:
           "Perform all the actions necessary to backup the device data before an OS update",
-        executeDeviceAction: ({ unlockTimeout }, inspect) => {
+        executeDeviceAction: (
+          { skipDeprecatedApps, unlockTimeout },
+          inspect,
+        ) => {
           const deviceAction = new CreateBackupDeviceAction({
             input: {
               unlockTimeout,
+              skipDeprecatedApps: skipDeprecatedApps
+                .split(",")
+                .map((app) => app.trim())
+                .filter((app) => app !== ""),
             },
             inspect,
           });
@@ -557,12 +563,17 @@ export const AllDeviceActions: React.FC<{ sessionId: string }> = ({
           });
         },
         initialValues: {
+          skipDeprecatedApps: "",
           unlockTimeout: UNLOCK_TIMEOUT,
+        },
+        labelSelector: {
+          skipDeprecatedApps:
+            "Deprecated apps to skip (comma-separated, as returned by Get deprecated apps)",
         },
         deviceModelId,
       } satisfies DeviceActionProps<
         CreateBackupDAOutput,
-        CreateBackupDAInput,
+        { skipDeprecatedApps: string; unlockTimeout: number },
         CreateBackupDAError,
         CreateBackupDAIntermediateValue
       >,
