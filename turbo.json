@@ -52,6 +52,18 @@
     },
     "@ledgerhq/ledger-dmk-docs#typecheck": {
       "dependsOn": ["build", "^typecheck"]
+    },
+    "@ledgerhq/eslint-config-dsdk#test": {
+      "dependsOn": ["^build"]
+    },
+    "@ledgerhq/eslint-config-dsdk#test:coverage": {
+      "dependsOn": ["^build"]
+    },
+    "@ledgerhq/ldmk-tool#test": {
+      "dependsOn": ["^build"]
+    },
+    "@ledgerhq/ldmk-tool#test:coverage": {
+      "dependsOn": ["^build"]
     }
   }
 }

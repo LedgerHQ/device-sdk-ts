@@ -10,11 +10,17 @@
     "guardrails.js"
   ],
   "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run"
+  },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "catalog:",
     "@eslint/compat": "catalog:",
     "@eslint/core": "catalog:",
     "@eslint/js": "catalog:",
+    "@ledgerhq/vitest-config-dmk": "workspace:^",
     "eslint-plugin-prettier": "catalog:",
     "eslint-plugin-react": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",

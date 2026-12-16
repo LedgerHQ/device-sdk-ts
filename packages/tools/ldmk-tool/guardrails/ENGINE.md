@@ -30,7 +30,7 @@ Every rule is an entry of the `rules` list in [`rules.json`](rules.json): what i
 }
 ```
 
-- `id` is also its anchor in [README.md](README.md) (`#tree-task-name`): give every rule a section there.
+- `id` is also its anchor in [README.md](README.md) (`#tree-task-name`) and the name of its test file (`__tests__/rules/tree/task-name.test.mjs`): give every rule both.
 - `appliesTo` (and `when` inside a check) selects packages on their facts: `role` (one of the `roles` in `rules.json`), `folder`, `private` and `isApp`. Every key must match, a list matches any of its values, `anyOf` matches any of its matchers, and a missing or empty matcher matches every package.
 - `check.kind` names a function in [`domain/checks.cjs`](domain/checks.cjs) (any repo) or [`dmkChecks.cjs`](dmkChecks.cjs) (this repo only); the rest of `check` is its parameters. A comment on each function says what it checks.
 

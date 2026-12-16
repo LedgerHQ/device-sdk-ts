@@ -43,6 +43,31 @@ Every exception has a reason, written where the rule is checked.
 
 Rules and check kinds, how the script is built, and how to use it in another repo: [ENGINE.md](ENGINE.md).
 
+## Tests
+
+Both tools are tested the same way: one test file per rule, named after the rule id, and one test that fails when a rule has no test file.
+
+**Script** (`pnpm --filter @ledgerhq/ldmk-tool test`), in `__tests__/`:
+
+| Folder or file                  | Tests                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rules/<group>/<rule>.test.mjs` | one rule of `rules.json` with its real parameters, through the real use case: a complete kit or transport, minus one thing                 |
+| `engine/`                       | the parts any repo would copy: packages and roles, rules and exceptions, the use case, the report, reading git, the whole command, the CLI |
+| `rules.test.mjs`                | every rule loads and has a test file and a README section; every check kind is used; the complete kit and transport pass every rule        |
+| `helpers.mjs`                   | packages built from the real `rules.json`, a fake workspace, `reportOf(ruleId, pkg)`, throwaway git repos                                  |
+
+`layers/no-circular` and the `engine/` tests of git, the whole command and the CLI work on throwaway folders: they run dependency-cruiser, git and `ldmk-tool guardrails` for real.
+
+**ESLint presets** (`pnpm --filter @ledgerhq/eslint-config-dsdk test`), in `packages/config/eslint/__tests__/`:
+
+| Folder or file                                  | Tests                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `layers/<rule>.test.js`, `deps/no-deep.test.js` | one guardrail rule: code it reports and code it accepts, at the file paths it applies to          |
+| `eslint-comments/<rule>.test.js`                | the rules on disable comments                                                                     |
+| `base.test.js`                                  | what the guardrails added to the base config                                                      |
+| `presets.test.js`                               | every rule the presets turn on has a test file; every guardrail message links to its section here |
+| `lint.js`                                       | lints a snippet as a file of a signer kit, a transport or any package                             |
+
 ---
 
 ## `deps`: who can I depend on?

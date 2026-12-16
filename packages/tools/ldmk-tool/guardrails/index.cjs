@@ -60,4 +60,4 @@ const guardrails = async ({
   };
 };
 
-module.exports = { guardrails };
+module.exports = { guardrails, loadConfig };
