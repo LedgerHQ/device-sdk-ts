@@ -176,6 +176,15 @@ The description format is similar to gitmoji:
 
 _For external contributors:_ a member of the Ledger will be required to validate the execution of the CI for external contributions
 
+### Guardrails (informational)
+
+Automated checks on the shape of the code:
+
+- **ESLint**, in the editor and in the `Lint` step: in signer kits and transports, imports of other packages (`deps/no-deep`) and between layers (`layers/*`).
+- **The `Guardrails` job**: `package.json` files (`deps/*`), the file tree (`tree/*`) and runtime import cycles in signer kits and transports (`layers/no-circular`). Run it locally with `pnpm guardrails`.
+
+The `Guardrails` job is informational for now: a red job does not block the merge, but please fix what it reports. Each message names the rule and links to its section in [the guardrails README](packages/tools/ldmk-tool/guardrails/README.md), with why it exists, how to fix it, and how to add an exception with a reason when the rule doesn't fit.
+
 ### Dependency updates
 
 Dependency upgrades are automated; a maintainer only reviews and merges the resulting PRs.
