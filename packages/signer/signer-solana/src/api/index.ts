@@ -64,5 +64,5 @@ export {
   type GetPubKeyCommandResponse,
 } from "@internal/app-binder/command/GetPubKeyCommand";
 export type { SolanaAppErrorCodes } from "@internal/app-binder/command/utils/SolanaApplicationErrors";
-export { SignTransactionDeviceAction } from "@internal/app-binder/device-action/SignTransactionDeviceAction";
+export { SignTransactionDeviceAction } from "@internal/app-binder/device-action/SignTransaction/SignTransactionDeviceAction";
 export type { SolanaSignerFeaturesNames } from "@internal/app-binder/SolanaApplicationResolver";

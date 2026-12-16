@@ -25,7 +25,7 @@ import { externalTypes } from "@internal/externalTypes";
 import { GetAppConfigurationCommand } from "./command/GetAppConfigurationCommand";
 import { GetAddressDeviceActionFactory } from "./device-action/GetAddressDeviceActionFactory";
 import { SignMessageDeviceActionFactory } from "./device-action/SignMessageDeviceActionFactory";
-import { SignTransactionDeviceAction } from "./device-action/SignTransactionDeviceAction";
+import { SignTransactionDeviceAction } from "./device-action/SignTransaction/SignTransactionDeviceAction";
 import { appBinderTypes } from "./di/appBinderTypes";
 import { BlockhashService } from "./services/BlockhashService";
 import { APP_NAME } from "./constants";
