@@ -31,6 +31,11 @@ import {
   APP_NAME,
   COMPUTE_BUDGET_PROGRAM_ID,
 } from "@internal/app-binder/constants";
+import { ProvisionBasicClearSignDeviceAction } from "@internal/app-binder/device-action/ProvisionBasicClearSign/ProvisionBasicClearSignDeviceAction";
+import { ProvisionGenericClearSignDeviceAction } from "@internal/app-binder/device-action/ProvisionGenericClearSign/ProvisionGenericClearSignDeviceAction";
+import { ProvisionTransactionCheckDeviceAction } from "@internal/app-binder/device-action/ProvisionTransactionCheck/ProvisionTransactionCheckDeviceAction";
+import { SignBasicClearSignDeviceAction } from "@internal/app-binder/device-action/SignBasicClearSign/SignBasicClearSignDeviceAction";
+import { SignGenericClearSignDeviceAction } from "@internal/app-binder/device-action/SignGenericClearSign/SignGenericClearSignDeviceAction";
 import { resolveBasicFlowRules } from "@internal/app-binder/generic-flow-router/basicFlowRules";
 import { GenericFlowRouter } from "@internal/app-binder/generic-flow-router/GenericFlowRouter";
 import {
@@ -57,12 +62,6 @@ import {
   SolanaSigningReportTask,
   type SolanaSigningReportTaskArgs,
 } from "@internal/app-binder/task/SolanaSigningReportTask";
-
-import { ProvisionBasicClearSignDeviceAction } from "./ProvisionBasicClearSignDeviceAction";
-import { ProvisionGenericClearSignDeviceAction } from "./ProvisionGenericClearSignDeviceAction";
-import { ProvisionTransactionCheckDeviceAction } from "./ProvisionTransactionCheckDeviceAction";
-import { SignBasicClearSignDeviceAction } from "./SignBasicClearSignDeviceAction";
-import { SignGenericClearSignDeviceAction } from "./SignGenericClearSignDeviceAction";
 
 /**
  * Per-sign `transactionOptions.solanaRPCURL` overrides the builder default

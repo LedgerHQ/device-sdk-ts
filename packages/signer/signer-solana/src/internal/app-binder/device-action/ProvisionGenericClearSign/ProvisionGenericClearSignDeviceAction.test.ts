@@ -16,8 +16,8 @@ import {
   type ProvisionGenericClearSignDAOutput,
 } from "@api/app-binder/ProvisionGenericClearSignDeviceActionTypes";
 import { SolanaAppCommandError } from "@internal/app-binder/command/utils/SolanaApplicationErrors";
+import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
 
-import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
 import { ProvisionGenericClearSignDeviceAction } from "./ProvisionGenericClearSignDeviceAction";
 
 const defaultDerivation = "44'/501'/0'/0'";
