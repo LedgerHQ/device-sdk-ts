@@ -17,6 +17,12 @@ The Device Management Kit (DMK) is a TypeScript library that provides easy commu
 - **pnpm** is used as the package manager to install all the dependencies.
 - Use `gh` CLI (if available) for GitHub operations (create/update PRs, view workflows, comments, etc.)
 
+## Guardrails (informational)
+
+- `pnpm guardrails` checks every `package.json`, the file tree and runtime import cycles (`deps/*`, `tree/*`, `layers/no-circular`). `pnpm ldmk-tool guardrails --package <dir>` checks one package.
+- `pnpm lint` in a signer kit or transport checks its layers (`layers/*`).
+- Fix what they report instead of adding an exception. Rules, fixes and exceptions: [packages/tools/ldmk-tool/guardrails/README.md](packages/tools/ldmk-tool/guardrails/README.md).
+
 ## Cursor Skills
 
 Skills are activated automatically when the user's request matches a trigger phrase.
