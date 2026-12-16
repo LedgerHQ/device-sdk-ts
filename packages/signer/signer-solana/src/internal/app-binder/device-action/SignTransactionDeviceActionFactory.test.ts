@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type SignTransactionDAInput } from "@api/app-binder/SignTransactionDeviceActionTypes";
 
 import { makeDeviceActionInternalApiMock } from "./__test-utils__/makeInternalApi";
-import { SignTransactionDeviceAction } from "./SignTransactionDeviceAction";
+import { SignTransactionDeviceAction } from "./SignTransaction/SignTransactionDeviceAction";
 import { SignTransactionDeviceActionFactory } from "./SignTransactionDeviceActionFactory";
 
 const contextModuleStub = {

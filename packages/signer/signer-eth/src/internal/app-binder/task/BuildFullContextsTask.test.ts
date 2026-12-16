@@ -19,7 +19,7 @@ import { type TransactionParserService } from "@internal/transaction/service/par
 import {
   BuildBaseContexts,
   type BuildBaseContextsArgs,
-} from "./BuildBaseContexts";
+} from "./BuildBaseContextsTask";
 import { BuildFullContextsTask } from "./BuildFullContextsTask";
 import {
   BuildSubcontextsTask,

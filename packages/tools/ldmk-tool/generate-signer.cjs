@@ -1083,7 +1083,6 @@ async function generateSigner() {
     };
 
     if (useContextModule) {
-      packageJson.dependencies["@ledgerhq/context-module"] = "workspace:^";
       packageJson.peerDependencies["@ledgerhq/context-module"] = "workspace:^";
       packageJson.devDependencies["@ledgerhq/context-module"] = "workspace:^";
     }

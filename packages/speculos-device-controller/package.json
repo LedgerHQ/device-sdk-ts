@@ -38,10 +38,8 @@
     "test:watch": "vitest --passWithNoTests",
     "test:coverage": "vitest run --coverage --passWithNoTests"
   },
-  "dependencies": {
-    "@ledgerhq/device-management-kit": "workspace:^"
-  },
   "devDependencies": {
+    "@ledgerhq/device-management-kit": "workspace:^",
     "@ledgerhq/eslint-config-dsdk": "workspace:^",
     "@ledgerhq/ldmk-tool": "workspace:^",
     "@ledgerhq/prettier-config-dsdk": "workspace:^",
