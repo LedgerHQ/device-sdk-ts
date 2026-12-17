@@ -201,8 +201,8 @@ type LegacyCreateTransactionArg = {
   sigHashType?: number; // default 1 (SIGHASH_ALL)
   additionals: string[]; // must include "zcash"; include "sapling" for Sapling txs
   expiryHeight?: Uint8Array; // 4 bytes; default zero for v5
-  network?: ZcashNetwork; // "mainnet" (default) | "testnet"; selects the activation heights behind the branch id (no blockHeight: latest upgrade, NU7 on both networks)
-  nu8ActivationHeight?: number; // NU8 activation height on `network`, an integer above its NU7 height; from it, the target and previous txs use the NU8 branch id (needs blockHeight for the target, the input's height for a previous tx)
+  network?: ZcashNetwork; // "mainnet" (default) | "testnet"; selects the activation heights behind the branch id (no blockHeight: latest upgrade, NU8 on both networks)
+  nu8ActivationHeight?: number; // replaces the scheduled NU8 height on `network` (3685000 mainnet, 4726000 testnet); an integer above its NU7 height; applies only with blockHeight for the target, the input's height for a previous tx
 };
 
 type LegacyTransaction = {
