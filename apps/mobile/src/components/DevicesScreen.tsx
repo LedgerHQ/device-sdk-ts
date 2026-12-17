@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import { type ThemeProps } from "_common/types.ts";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
@@ -16,6 +22,7 @@ import { rnBleTransportIdentifier } from "@ledgerhq/device-transport-kit-react-n
 import { rnHidTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-hid";
 import { Button, Flex, Icons, Text } from "@ledgerhq/native-ui";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { type Subscription } from "rxjs";
 import styled, { useTheme } from "styled-components/native";
 
 import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
@@ -135,30 +142,47 @@ export const DevicesScreen: React.FC = () => {
   // Shown until the next listening, to tell a completion from a manual stop.
   const [hasListeningCompleted, setHasListeningCompleted] = useState(false);
 
+  /**
+   * The last `stopDiscovering`. The DMK stops one transport after the other,
+   * so a listening that started before it ends could have its scan stopped.
+   */
+  const pendingStop = useRef<Promise<void>>(Promise.resolve());
+
   const isFocused = useIsFocused();
 
+  // Pauses while another screen is open, and resumes when this one is back.
   useEffect(() => {
     if (!isListening || !isFocused || !canListen) return;
 
-    const subscription = dmk
-      .listenToAvailableDevices({ transport: listenTransport })
-      .subscribe({
-        next: setAvailableDevices,
-        error: err => {
-          console.error("[dmk.listenToAvailableDevices] error", err);
-          setIsListening(false);
-          setListenError(err);
-        },
-        complete: () => {
-          console.log("[dmk.listenToAvailableDevices] complete");
-          setIsListening(false);
-          setHasListeningCompleted(true);
-        },
-      });
+    let isCancelled = false;
+    let subscription: Subscription | undefined;
+    void pendingStop.current.then(() => {
+      if (isCancelled) return;
+      subscription = dmk
+        .listenToAvailableDevices({ transport: listenTransport })
+        .subscribe({
+          next: setAvailableDevices,
+          error: err => {
+            console.error("[dmk.listenToAvailableDevices] error", err);
+            setIsListening(false);
+            setListenError(err);
+          },
+          complete: () => {
+            console.log("[dmk.listenToAvailableDevices] complete");
+            setIsListening(false);
+            setHasListeningCompleted(true);
+          },
+        });
+    });
 
     return () => {
-      subscription.unsubscribe();
-      void dmk.stopDiscovering();
+      isCancelled = true;
+      subscription?.unsubscribe();
+      pendingStop.current = pendingStop.current
+        .then(() => dmk.stopDiscovering())
+        .catch((error: unknown) =>
+          console.error("[dmk.stopDiscovering] error", error),
+        );
       setAvailableDevices([]);
     };
   }, [dmk, isListening, isFocused, canListen, listenTransport]);
