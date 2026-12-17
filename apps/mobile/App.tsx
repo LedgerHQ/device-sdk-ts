@@ -22,7 +22,8 @@ import { setOriginToken } from "_services/originToken";
 import { StyleProvider } from "@ledgerhq/native-ui";
 import styled, { useTheme } from "styled-components/native";
 
-const Container = styled.SafeAreaView`
+// React Navigation's headers and tab bar handle the safe area.
+const Container = styled.View`
   flex: 1;
 `;
 

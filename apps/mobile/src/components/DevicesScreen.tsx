@@ -31,7 +31,7 @@ import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
 import { DiscoveredDeviceItem } from "./DiscoveredDeviceItem";
 import { ListenTransportDrawer } from "./ListenTransportDrawer";
 
-const Container = styled.SafeAreaView`
+const Container = styled.View`
   flex: 1;
   background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
 `;

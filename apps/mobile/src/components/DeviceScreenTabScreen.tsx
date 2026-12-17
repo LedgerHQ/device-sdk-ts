@@ -5,7 +5,9 @@ import { SessionDeviceScreen } from "_components/SessionDeviceScreen";
 import { useIsFocused } from "@react-navigation/native";
 import styled from "styled-components/native";
 
-const SafeView = styled.SafeAreaView`
+import { BottomSafeAreaView } from "./BottomSafeAreaView";
+
+const SafeView = styled(BottomSafeAreaView)`
   flex: 1;
   background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
 `;

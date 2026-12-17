@@ -7,9 +7,10 @@ import { useSession } from "_providers/sessionProvider";
 import { Flex, SelectableList } from "@ledgerhq/native-ui";
 import styled from "styled-components/native";
 
+import { BottomSafeAreaView } from "./BottomSafeAreaView";
 import { DisconnectButton } from "./DisconnectButton";
 
-const SafeView = styled.SafeAreaView`
+const SafeView = styled(BottomSafeAreaView)`
   flex: 1;
 `;
 const Container = styled(Flex)<ThemeProps>`
