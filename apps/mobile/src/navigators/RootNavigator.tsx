@@ -36,6 +36,10 @@ const RootNavigationStack = createNativeStackNavigator({
       options: { title: "DevTools test" },
     },
   },
+  screenOptions: {
+    // On iOS, the back button would show the tabs' route name.
+    headerBackButtonDisplayMode: "minimal",
+  },
 });
 
 export const RootNavigator = createStaticNavigation(RootNavigationStack);
