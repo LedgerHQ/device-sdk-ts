@@ -1,5 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Switch } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  Switch,
+  TouchableOpacity,
+} from "react-native";
 import { type ThemeProps } from "_common/types.ts";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
 import { useConnectedDevices } from "_providers/deviceSessionsProvider";
@@ -12,15 +17,31 @@ import { useSettings } from "_providers/settingsProvider";
 import {
   type DeviceSessionId,
   type DiscoveredDevice,
+  type TransportIdentifier,
 } from "@ledgerhq/device-management-kit";
+import { mockserverIdentifier } from "@ledgerhq/device-transport-kit-mockserver";
+import { rnBleTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-ble";
 import { rnHidTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-hid";
-import { Button, Flex, Text } from "@ledgerhq/native-ui";
+import { Button, Flex, Icons, Text } from "@ledgerhq/native-ui";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { first } from "rxjs/operators";
-import styled from "styled-components/native";
+import styled, { useTheme } from "styled-components/native";
 
 import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
 import { DiscoveredDeviceItem } from "./DiscoveredDeviceItem";
+import {
+  ListenTransportDrawer,
+  type ListenTransportOption,
+} from "./ListenTransportDrawer";
+
+/** The transports the DMK has in each mode: see `buildDefaultDmk`. */
+const REAL_DEVICE_TRANSPORTS: ListenTransportOption[] = [
+  { transport: rnBleTransportIdentifier, label: "Bluetooth" },
+  { transport: rnHidTransportIdentifier, label: "USB" },
+];
+const MOCK_SERVER_TRANSPORTS: ListenTransportOption[] = [
+  { transport: mockserverIdentifier, label: "Mock server" },
+];
 
 const Container = styled.SafeAreaView`
   flex: 1;
@@ -105,36 +126,58 @@ export const DevicesScreen: React.FC = () => {
   const canListen = usesRealDevices || mockServerSession.status === "ready";
   const { isPolling } = useSettings();
   const { navigate } = useNavigation();
+  const { colors } = useTheme();
+
+  const transportOptions = usesRealDevices
+    ? REAL_DEVICE_TRANSPORTS
+    : MOCK_SERVER_TRANSPORTS;
+  const [selectedTransport, setSelectedTransport] =
+    useState<TransportIdentifier>();
+  // A transport of the other mode means all of them.
+  const listenTransport = useMemo(
+    () =>
+      transportOptions.some(({ transport }) => transport === selectedTransport)
+        ? selectedTransport
+        : undefined,
+    [transportOptions, selectedTransport],
+  );
+  const [isTransportDrawerOpen, setIsTransportDrawerOpen] = useState(false);
+  // Shown until the next listening, to tell a completion from a manual stop.
+  const [hasListeningCompleted, setHasListeningCompleted] = useState(false);
 
   const isFocused = useIsFocused();
 
   useEffect(() => {
     if (!isListening || !isFocused || !canListen) return;
 
-    const subscription = dmk.listenToAvailableDevices({}).subscribe({
-      next: setAvailableDevices,
-      error: err => {
-        console.error("[dmk.listenToAvailableDevices] error", err);
-        setIsListening(false);
-        setListenError(err);
-      },
-      complete: () => {
-        console.log("[dmk.listenToAvailableDevices] complete");
-        setIsListening(false);
-      },
-    });
+    const subscription = dmk
+      .listenToAvailableDevices({ transport: listenTransport })
+      .subscribe({
+        next: setAvailableDevices,
+        error: err => {
+          console.error("[dmk.listenToAvailableDevices] error", err);
+          setIsListening(false);
+          setListenError(err);
+        },
+        complete: () => {
+          console.log("[dmk.listenToAvailableDevices] complete");
+          setIsListening(false);
+          setHasListeningCompleted(true);
+        },
+      });
 
     return () => {
       subscription.unsubscribe();
       void dmk.stopDiscovering();
       setAvailableDevices([]);
     };
-  }, [dmk, isListening, isFocused, canListen]);
+  }, [dmk, isListening, isFocused, canListen, listenTransport]);
 
   const setListening = (listening: boolean) => {
     if (listening) {
       setListenError(null);
       setConnectionError(null);
+      setHasListeningCompleted(false);
     }
     setIsListening(listening);
   };
@@ -222,8 +265,23 @@ export const DevicesScreen: React.FC = () => {
               color="neutral.c70">
               {sourceDescription(mockServerSession)}
             </Text>
+            <Text
+              testID="text_listen-transport"
+              variant="small"
+              color="neutral.c70">
+              {`Listen on: ${listenTransport ?? "all transports"}`}
+            </Text>
           </Flex>
           {isListening && canListen && <ActivityIndicator animating />}
+          <TouchableOpacity
+            testID="CTA_listen-transport"
+            accessibilityRole="button"
+            accessibilityLabel="Listen options"
+            hitSlop={12}
+            style={{ marginLeft: 12 }}
+            onPress={() => setIsTransportDrawerOpen(true)}>
+            <Icons.Settings size="S" color={colors.neutral.c70} />
+          </TouchableOpacity>
           <Text variant="paragraph" color="neutral.c100" ml={3}>
             Listen
           </Text>
@@ -247,6 +305,14 @@ export const DevicesScreen: React.FC = () => {
             error={connectionError}
             onDismiss={() => setConnectionError(null)}
           />
+        )}
+        {hasListeningCompleted && (
+          <Text
+            testID="text_listen-completed"
+            variant="paragraph"
+            color="warning.c60">
+            The listening completed.
+          </Text>
         )}
         {availableDevices.length === 0 ? (
           <Text variant="paragraph" color="neutral.c70">
@@ -284,6 +350,13 @@ export const DevicesScreen: React.FC = () => {
           </Flex>
         )}
       </ScrollView>
+      <ListenTransportDrawer
+        isOpen={isTransportDrawerOpen}
+        onClose={() => setIsTransportDrawerOpen(false)}
+        options={transportOptions}
+        selected={listenTransport}
+        onSelect={setSelectedTransport}
+      />
     </Container>
   );
 };
