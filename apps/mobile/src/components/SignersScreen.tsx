@@ -6,8 +6,8 @@ import {
   useIsMockServerSession,
 } from "_components/SessionDeviceScreen";
 import { SignerMethodForm } from "_components/SignerMethodForm";
-import { useDeviceSessionsContext } from "_providers/deviceSessionsProvider";
 import { useDmk } from "_providers/dmkProvider";
+import { useSession } from "_providers/sessionProvider";
 import { getOriginToken } from "_services/originToken";
 import { reportRuntimeError } from "_services/runtimeErrors";
 import {
@@ -70,12 +70,11 @@ const outputReplacer = (_key: string, value: unknown): unknown => {
 /** Builds every kit, with the origin token the app was launched with, if any. */
 const useBuiltKits = (
   dmk: DeviceManagementKit,
-  sessionId: string | undefined,
-): BuiltKit[] | undefined => {
+  sessionId: string,
+): BuiltKit[] => {
   const originToken = getOriginToken();
 
   return useMemo(() => {
-    if (!sessionId) return undefined;
     const context: KitContext = {
       dmk,
       sessionId,
@@ -106,15 +105,14 @@ const kitsStatus = (kits: BuiltKit[]) => {
 
 const MethodView: React.FC<{
   method: SignerMethod;
-  sessionId: string;
   onBack: () => void;
-}> = ({ method, sessionId, onBack }) => {
+}> = ({ method, onBack }) => {
   const [values, setValues] = useState<MethodValues>(method.initialValues);
   const [output, setOutput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const subscription = useRef<Subscription>();
   const cancelAction = useRef<() => void>();
-  const hasDeviceScreen = useIsMockServerSession(sessionId);
+  const hasDeviceScreen = useIsMockServerSession();
 
   // Leaving a running action pending would keep the device busy for the next.
   const stopAction = useCallback(() => {
@@ -186,9 +184,7 @@ const MethodView: React.FC<{
           Send
         </Button>
         {isRunning && <InfiniteLoader />}
-        {isRunning && hasDeviceScreen && (
-          <SessionDeviceScreen sessionId={sessionId} />
-        )}
+        {isRunning && hasDeviceScreen && <SessionDeviceScreen />}
         {output !== "" && (
           <Text testID="box_device-commands-responses" selectable>
             {output}
@@ -205,21 +201,10 @@ const MethodView: React.FC<{
  */
 export const SignersScreen: React.FC = () => {
   const dmk = useDmk();
-  const {
-    state: { selectedId: sessionId },
-  } = useDeviceSessionsContext();
+  const { sessionId } = useSession();
   const kits = useBuiltKits(dmk, sessionId);
   const [kitTitle, setKitTitle] = useState<string>();
   const [methodIndex, setMethodIndex] = useState<number>();
-
-  if (!sessionId) return null;
-  if (!kits) {
-    return (
-      <Container>
-        <InfiniteLoader />
-      </Container>
-    );
-  }
 
   const kit = kits.find(({ title }) => title === kitTitle);
   const methods = kit && "methods" in kit ? kit.methods : undefined;
@@ -232,7 +217,6 @@ export const SignersScreen: React.FC = () => {
         <MethodView
           key={`${kitTitle}#${methodIndex}`}
           method={selectedMethod}
-          sessionId={sessionId}
           onBack={() => setMethodIndex(undefined)}
         />
       </Container>

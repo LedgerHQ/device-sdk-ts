@@ -8,7 +8,6 @@
       "_components/*": ["./src/components/*"],
       "_hooks/*": ["./src/hooks/*"],
       "_navigators/*": ["./src/navigators/*"],
-      "_reducers/*": ["./src/reducers/*"],
       "_services/*": ["./src/services/*"],
       "_common/*": ["./src/common/*"],
       "_screens/*": ["./src/screens/*"]

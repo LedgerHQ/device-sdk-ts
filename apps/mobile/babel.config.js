@@ -41,7 +41,6 @@ module.exports = {
           _screens: "./src/screens",
           _hooks: "./src/hooks",
           _navigators: "./src/navigators",
-          _reducers: "./src/reducers",
           _services: "./src/services",
         },
       },

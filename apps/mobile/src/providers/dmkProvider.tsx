@@ -22,19 +22,22 @@ import { RNHidTransportFactory } from "@ledgerhq/device-transport-kit-react-nati
 
 const DmkContext = createContext<DeviceManagementKit | null>(null);
 
-/** The mock server session whose devices the DMK lists next to real ones. */
+/** The mock server session whose devices the DMK lists instead of real ones. */
 export type DmkMockServer = { url: string; token: string };
 
+/** Real devices over Bluetooth and USB, or the devices of a mock server session. */
 function buildDefaultDmk(mockServer: DmkMockServer | undefined) {
   const connector = RozeniteConnector.getInstance();
 
-  const builder = new DeviceManagementKitBuilder()
-    .addTransport(RNBleTransportFactory)
-    .addTransport(RNHidTransportFactory);
+  const builder = new DeviceManagementKitBuilder();
   if (mockServer) {
     builder.addTransport(
       mockserverTransportFactory(mockServer.url, mockServer.token),
     );
+  } else {
+    builder
+      .addTransport(RNBleTransportFactory)
+      .addTransport(RNHidTransportFactory);
   }
   const dmk = builder
     .addLogger(new ConsoleLogger())
@@ -49,28 +52,31 @@ function buildDefaultDmk(mockServer: DmkMockServer | undefined) {
 }
 
 /**
- * Builds the DMK once: a provider for another mock server session is a new
- * one, so the host keys it by that session.
+ * Builds a DMK for each mock server session, and closes the one it replaces.
+ * The children stay mounted, so the screen the user is on stays open.
  */
 export const DmkProvider: React.FC<
   PropsWithChildren<{ mockServer?: DmkMockServer }>
 > = ({ mockServer, children }) => {
-  const state = useRef<ReturnType<typeof buildDefaultDmk>>();
-  state.current ??= buildDefaultDmk(mockServer);
+  const key = mockServer ? `${mockServer.url}#${mockServer.token}` : "none";
+  const state = useRef<{
+    key: string;
+    built: ReturnType<typeof buildDefaultDmk>;
+  }>();
+  if (state.current?.key !== key) {
+    state.current = { key, built: buildDefaultDmk(mockServer) };
+  }
+  const { dmk, inspector } = state.current.built;
 
-  useEffect(() => {
-    const { dmk, inspector } = state.current!;
-    return () => {
+  useEffect(
+    () => () => {
       inspector.destroy();
-      dmk.close();
-    };
-  }, []);
-
-  return (
-    <DmkContext.Provider value={state.current.dmk}>
-      {children}
-    </DmkContext.Provider>
+      void dmk.close();
+    },
+    [dmk, inspector],
   );
+
+  return <DmkContext.Provider value={dmk}>{children}</DmkContext.Provider>;
 };
 
 export const useDmk = (): DeviceManagementKit => {

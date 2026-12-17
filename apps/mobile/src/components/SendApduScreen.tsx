@@ -1,6 +1,6 @@
 import React from "react";
-import { useDeviceSessionsContext } from "_providers/deviceSessionsProvider.tsx";
 import { useDmk } from "_providers/dmkProvider.tsx";
+import { useSession } from "_providers/sessionProvider";
 import { hexaStringToBuffer } from "@ledgerhq/device-management-kit";
 import { AnimatedInput, Box, Button, Flex, Text } from "@ledgerhq/native-ui";
 import styled from "styled-components/native";
@@ -17,18 +17,16 @@ export const SendApduScreen = () => {
   const [loading, setLoading] = React.useState(false);
   const [response, setResponse] = React.useState<string>("");
   const dmk = useDmk();
-  const {
-    state: { selectedId: deviceSessionId },
-  } = useDeviceSessionsContext();
+  const { sessionId } = useSession();
 
   const onSubmit = async () => {
     const buffer = hexaStringToBuffer(apdu);
-    if (buffer && deviceSessionId) {
+    if (buffer) {
       setResponse("");
       setLoading(true);
       await dmk.sendApdu({
         apdu: buffer,
-        sessionId: deviceSessionId,
+        sessionId,
       });
       setLoading(false);
     }

@@ -37,17 +37,23 @@ const createSession = async (client: MockClient): Promise<string> => {
 /**
  * The mock server session the app's transport and device screens share. The
  * transport would otherwise create a session of its own, whose token nothing
- * else could read.
+ * else could read. `off` means the app uses real devices.
  */
 export type MockServerSession =
+  | { status: "off" }
   | { status: "connecting"; url: string }
   | { status: "ready"; url: string; token: string }
   | { status: "error"; url: string; error: string };
+
+/** A session to join, or to create when there is no token. */
+export type MockServerRequest = { url: string; token?: string };
 
 type MockServerContextType = {
   session: MockServerSession;
   /** Joins the session of `token`, or creates a new one when it is empty. */
   selectSession: (url: string, token?: string) => void;
+  /** Goes back to real devices. */
+  turnOff: () => void;
 };
 
 const MockServerContext = createContext<MockServerContextType | null>(null);
@@ -55,18 +61,24 @@ const MockServerContext = createContext<MockServerContextType | null>(null);
 const describe = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-export const MockServerProvider: React.FC<PropsWithChildren> = ({
-  children,
-}) => {
-  const [request, setRequest] = useState<{ url: string; token?: string }>({
-    url: DEFAULT_MOCK_SERVER_URL,
-  });
-  const [session, setSession] = useState<MockServerSession>({
-    status: "connecting",
-    url: DEFAULT_MOCK_SERVER_URL,
-  });
+/** Starts on `initialRequest` if given, as the e2e tests do, else on real devices. */
+export const MockServerProvider: React.FC<
+  PropsWithChildren<{ initialRequest?: MockServerRequest }>
+> = ({ initialRequest, children }) => {
+  const [request, setRequest] = useState<MockServerRequest | null>(
+    initialRequest ?? null,
+  );
+  const [session, setSession] = useState<MockServerSession>(
+    initialRequest
+      ? { status: "connecting", url: initialRequest.url }
+      : { status: "off" },
+  );
 
   useEffect(() => {
+    if (request === null) {
+      setSession({ status: "off" });
+      return;
+    }
     const { url, token } = request;
     let cancelled = false;
     setSession({ status: "connecting", url });
@@ -89,8 +101,10 @@ export const MockServerProvider: React.FC<PropsWithChildren> = ({
     setRequest({ url: url.trim(), token: token?.trim() || undefined });
   }, []);
 
+  const turnOff = useCallback(() => setRequest(null), []);
+
   return (
-    <MockServerContext.Provider value={{ session, selectSession }}>
+    <MockServerContext.Provider value={{ session, selectSession, turnOff }}>
       {children}
     </MockServerContext.Provider>
   );

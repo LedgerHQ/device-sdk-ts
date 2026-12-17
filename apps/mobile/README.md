@@ -81,7 +81,7 @@ A case checks that each action completes, without comparing its output: the unit
 
 The harness serves a local endpoint on port 9753, where Maestro posts back what it reads on screen, such as the action output `lastResult()` parses.
 
-The context module's origin token comes from the `GATING_TOKEN` environment variable. It is passed to the app as a launch argument and read from the activity's launch options, so it is never built into the app. It does appear in Maestro's command line and logs, which the workflow scrubs before uploading them.
+The context module's origin token comes from the `GATING_TOKEN` environment variable. It is passed to the app as a launch argument and read from the activity's launch options, so it is never built into the app. It does appear in Maestro's command line and logs, which the workflow scrubs before uploading them. The mock server URL and session token are passed the same way, as `mockServerUrl` and `mockServerToken`: the app then starts on that session rather than on Bluetooth and USB devices. Without them, the Settings tab switches between the two.
 
 The app's Signers tab builds every SDK kit when it opens: Ethereum, Bitcoin, Litecoin, Dogecoin, Solana, XRP, the contacts kit, Ledger Wallet and the Ledger Keyring Protocol. `cases/smoke/signers-tab.spec.ts` checks they all load on Hermes.
 
