@@ -51,10 +51,10 @@ type ScanState =
 /**
  * Runs one native BLE scan for all the listeners of
  * `listenToAvailableDevices()`, with one rule: the native scan runs when there
- * is at least 1 listener and no connection in progress.
+ * is at least 1 listener and no active pause.
  * `_startOrStopScan()` applies this rule after every change.
  *
- * - A connection (`pause()`) stops the scan at once. The listener streams stay
+ * - A pause (for a connection) stops the scan at once. The listener streams stay
  *   open and keep their device list.
  * - When the last listener unsubscribes, the scan stops SCAN_STOP_DELAY later.
  *   A listener that subscribes within this delay reuses the running scan.
@@ -70,8 +70,11 @@ export class BleScanner {
    * is no listener and no scan.
    */
   private readonly _devicesById = new Map<string, ScannedDevice>();
-  /** The connections in progress. They can overlap. */
-  private _connections = 0;
+  /**
+   * The pause() calls that are not resumed yet. They can overlap, for example
+   * for 2 connections.
+   */
+  private _activePauses = 0;
   private _state: ScanState = {
     name: "stopped",
     lastStop: { promise: Promise.resolve(), isDone: true },
@@ -96,12 +99,12 @@ export class BleScanner {
   }
 
   /**
-   * Stops the native scan for a connection. Resolves when the native scan is
-   * stopped, with the function that ends the pause. This function can be
-   * called more than once.
+   * Stops the native scan until the pause ends, for example during a
+   * connection. Resolves when the native scan is stopped, with the function
+   * that ends the pause. This function can be called more than once.
    */
   async pause(): Promise<() => void> {
-    this._connections++;
+    this._activePauses++;
     this._startOrStopScan();
     if (this._state.name !== "running") await this._state.lastStop.promise;
 
@@ -109,7 +112,7 @@ export class BleScanner {
     return () => {
       if (isResumed) return;
       isResumed = true;
-      this._connections--;
+      this._activePauses--;
       this._startOrStopScan();
     };
   }
@@ -117,7 +120,7 @@ export class BleScanner {
   /** Applies the scan rule. Called after every change. */
   private _startOrStopScan(): void {
     const hasListeners = this._listeners.size > 0;
-    const shouldScan = hasListeners && this._connections === 0;
+    const shouldScan = hasListeners && this._activePauses === 0;
     const state = this._state;
 
     switch (state.name) {
@@ -131,8 +134,8 @@ export class BleScanner {
         if (shouldScan) {
           clearTimeout(state.stopTimer);
           state.stopTimer = undefined;
-        } else if (this._connections > 0) {
-          // A connection: stop at once.
+        } else if (this._activePauses > 0) {
+          // An active pause: stop at once.
           this._stopNativeScan("stopped");
         } else {
           // No listener: stop later, so that a listener that comes back

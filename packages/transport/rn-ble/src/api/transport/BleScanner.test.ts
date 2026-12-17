@@ -197,7 +197,7 @@ describe("BleScanner", () => {
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
-    it("should start the scan again only when all the overlapping connections are done", async () => {
+    it("should start the scan again only when all the overlapping pauses end", async () => {
       const { scanner, manager } = setup();
       track(listen(scanner));
 
@@ -211,7 +211,7 @@ describe("BleScanner", () => {
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
-    it("should start the scan when the connection ends, for a listener that subscribed during it", async () => {
+    it("should start the scan when the pause ends, for a listener that subscribed during it", async () => {
       const { scanner, manager } = setup();
       const resume = await scanner.pause();
 
@@ -223,7 +223,7 @@ describe("BleScanner", () => {
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
-    it("should not start the scan when the connection ends if the last listener left during it", async () => {
+    it("should not start the scan when the pause ends if the last listener left during it", async () => {
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
       lastScanCallback()(null, { id: "A" });
@@ -286,7 +286,7 @@ describe("BleScanner", () => {
       expect(next.lastIds()).toEqual(["A"]);
     });
 
-    it("should stop the scan at once for a connection during SCAN_STOP_DELAY", async () => {
+    it("should stop the scan at once for a pause during SCAN_STOP_DELAY", async () => {
       const { scanner, manager } = setup();
       listen(scanner).subscription.unsubscribe();
 
@@ -328,7 +328,7 @@ describe("BleScanner", () => {
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
-    it("should not start the scan during the Android scan throttle wait, even for a connection that ends", async () => {
+    it("should not start the scan during the Android scan throttle wait, even when a pause ends", async () => {
       const { scanner, manager, lastScanCallback } = setup();
       track(listen(scanner));
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
