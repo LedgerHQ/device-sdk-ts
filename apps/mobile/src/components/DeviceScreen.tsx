@@ -4,15 +4,11 @@ import { type DeviceScreenParams } from "_navigators/RootNavigator.constants";
 import { useConnectedDevice } from "_providers/deviceSessionsProvider";
 import { SessionProvider } from "_providers/sessionProvider";
 import {
-  createComponentForStaticNavigation,
   type StaticScreenProps,
   useNavigation,
 } from "@react-navigation/native";
 
-const DeviceTabs = createComponentForStaticNavigation(
-  DeviceNavigator,
-  "DeviceTabs",
-);
+const DeviceTabs = DeviceNavigator.getComponent();
 
 /**
  * The tools for the session the screen opens with. When that session closes,
