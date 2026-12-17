@@ -5,18 +5,18 @@ import {
   DeviceStatus,
   type TransportIdentifier,
 } from "@ledgerhq/device-management-kit";
-import { Flex, Text } from "@ledgerhq/native-ui";
+import { Box, Text } from "@ledgerhq/lumen-ui-rnative";
 
 /** As the desktop sample colors the device status. */
 const statusColor = (status: DeviceStatus) => {
   switch (status) {
     case DeviceStatus.CONNECTED:
-      return "success.c50";
+      return "success";
     case DeviceStatus.BUSY:
     case DeviceStatus.LOCKED:
-      return "warning.c60";
+      return "warning";
     case DeviceStatus.NOT_CONNECTED:
-      return "error.c60";
+      return "error";
   }
 };
 
@@ -28,13 +28,15 @@ const SessionStatus: React.FC<{ sessionId: DeviceSessionId }> = ({
 
   return (
     <>
-      <Text variant="small" color="neutral.c50" mx={2}>
+      <Text
+        typography="body3"
+        lx={{ color: "mutedSubtle", marginHorizontal: "s8" }}>
         •
       </Text>
       <Text
         testID="text_device-connection-status"
-        variant="small"
-        color={statusColor(status)}>
+        typography="body3"
+        lx={{ color: statusColor(status) }}>
         {status}
       </Text>
     </>
@@ -46,10 +48,10 @@ export const DeviceStatusLine: React.FC<{
   transport: TransportIdentifier;
   sessionId?: DeviceSessionId;
 }> = ({ transport, sessionId }) => (
-  <Flex flexDirection="row">
-    <Text variant="small" color="neutral.c80">
+  <Box lx={{ flexDirection: "row" }}>
+    <Text typography="body3" lx={{ color: "muted" }}>
       {transport}
     </Text>
     {sessionId !== undefined && <SessionStatus sessionId={sessionId} />}
-  </Flex>
+  </Box>
 );

@@ -7,11 +7,6 @@ import {
   type DmkError,
   type ExecuteDeviceActionReturnType,
 } from "@ledgerhq/device-management-kit";
-import { type DefaultTheme } from "styled-components/native";
-
-export type ThemeProps = {
-  theme: DefaultTheme;
-};
 
 export type CommandProps<
   CommandArgs extends Record<string, FieldType> | void,

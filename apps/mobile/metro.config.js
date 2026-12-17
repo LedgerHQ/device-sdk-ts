@@ -24,6 +24,7 @@ const APP_SINGLETONS = [
   "react-native-safe-area-context",
   "react-native-screens",
   "react-native-svg",
+  "react-native-worklets",
 ];
 const APP_ENTRY = path.resolve(__dirname, "index.js");
 

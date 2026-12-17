@@ -1,20 +1,17 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { type DeviceActionProps, type ThemeProps } from "_common/types.ts";
+import { type DeviceActionProps } from "_common/types.ts";
 import { getDeviceActions } from "_components/DeviceActions.tsx";
 import { SendDeviceActionModal } from "_components/SendDeviceActionModal.tsx";
 import { useDmk } from "_providers/dmkProvider.tsx";
 import { useSession } from "_providers/sessionProvider";
-import { Flex, SelectableList } from "@ledgerhq/native-ui";
-import styled from "styled-components/native";
+import {
+  MenuList,
+  MenuListItem,
+  useBottomSheetRef,
+} from "@ledgerhq/lumen-ui-rnative";
 
+import { DeviceTabLayout } from "./DeviceTabLayout";
 import { DisconnectButton } from "./DisconnectButton";
-
-const Container = styled(Flex)<ThemeProps>`
-  background-color: ${({ theme }) => theme.colors.background.main};
-  flex: 1;
-  padding: 16px;
-  justify-content: space-between;
-`;
 
 export const DeviceActionTesterScreen = () => {
   const dmk = useDmk();
@@ -26,40 +23,36 @@ export const DeviceActionTesterScreen = () => {
     () => getDeviceActions(dmk, sessionId, modelId),
     [dmk, sessionId, modelId],
   );
+  const sheetRef = useBottomSheetRef();
   const [selectedDeviceAction, selectDeviceAction] =
     useState<DeviceActionProps<any, any, any, any>>();
   const onSelect = useCallback(
     (deviceActionId: string) => {
       const deviceAction = deviceActions.find(da => da.id === deviceActionId);
       selectDeviceAction(deviceAction);
-      setDeviceActionModalVisibility(true);
+      sheetRef.current?.present();
     },
-    [deviceActions],
+    [deviceActions, sheetRef],
   );
-  const [isDeviceActionModalVisible, setDeviceActionModalVisibility] =
-    useState(false);
-  const onClose = useCallback(() => {
-    setDeviceActionModalVisibility(false);
-    selectDeviceAction(undefined);
-  }, []);
+  const onDismiss = useCallback(() => selectDeviceAction(undefined), []);
 
   return (
-    <Container>
-      <SelectableList
-        currentValue={selectedDeviceAction?.id}
-        onChange={onSelect}>
+    <DeviceTabLayout>
+      <MenuList>
         {deviceActions.map(deviceAction => (
-          <SelectableList.Element key={deviceAction.id} value={deviceAction.id}>
-            {deviceAction.title}
-          </SelectableList.Element>
+          <MenuListItem
+            key={deviceAction.id}
+            label={deviceAction.title}
+            onPress={() => onSelect(deviceAction.id)}
+          />
         ))}
-      </SelectableList>
+      </MenuList>
       <SendDeviceActionModal
         deviceAction={selectedDeviceAction}
-        onClose={onClose}
-        isOpen={isDeviceActionModalVisible}
+        sheetRef={sheetRef}
+        onDismiss={onDismiss}
       />
       <DisconnectButton sessionId={sessionId} />
-    </Container>
+    </DeviceTabLayout>
   );
 };

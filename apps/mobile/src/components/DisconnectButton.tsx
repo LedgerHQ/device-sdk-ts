@@ -1,6 +1,6 @@
 import React from "react";
 import { useDmk } from "_providers/dmkProvider";
-import { Button } from "@ledgerhq/native-ui";
+import { Button } from "@ledgerhq/lumen-ui-rnative";
 
 export const DisconnectButton: React.FC<{ sessionId: string }> = ({
   sessionId,
@@ -8,7 +8,10 @@ export const DisconnectButton: React.FC<{ sessionId: string }> = ({
   const dmk = useDmk();
 
   return (
-    <Button type="main" onPress={() => dmk.disconnect({ sessionId })}>
+    <Button
+      appearance="base"
+      isFull
+      onPress={() => dmk.disconnect({ sessionId })}>
       Disconnect
     </Button>
   );

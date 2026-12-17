@@ -1,16 +1,23 @@
 import React from "react";
-import { ScrollView, Switch } from "react-native";
+import { ScrollView } from "react-native";
 import { MockServerSessionPanel } from "_components/MockServerSessionPanel";
 import { RootScreens } from "_navigators/RootNavigator.constants";
 import { useSettings } from "_providers/settingsProvider";
-import { Button, Flex, Text } from "@ledgerhq/native-ui";
+import {
+  Box,
+  Button,
+  Subheader,
+  SubheaderTitle,
+  Switch,
+  Text,
+} from "@ledgerhq/lumen-ui-rnative";
 import { useNavigation } from "@react-navigation/native";
-import styled from "styled-components/native";
 
-const SectionTitle = styled(Text).attrs({ variant: "h5" })`
-  margin-top: 16px;
-  margin-bottom: 8px;
-`;
+const SectionTitle: React.FC<{ children: string }> = ({ children }) => (
+  <Subheader lx={{ marginTop: "s16", marginBottom: "s8" }}>
+    <SubheaderTitle>{children}</SubheaderTitle>
+  </Subheader>
+);
 
 export const SettingsScreen: React.FC = () => {
   const { navigate } = useNavigation();
@@ -25,24 +32,26 @@ export const SettingsScreen: React.FC = () => {
       <MockServerSessionPanel />
 
       <SectionTitle>Connection</SectionTitle>
-      <Flex flexDirection="row" alignItems="center" columnGap={8}>
-        <Flex flex={1}>
-          <Text>Poll the device state</Text>
-          <Text variant="small" color="neutral.c70">
+      <Box lx={{ flexDirection: "row", alignItems: "center", columnGap: "s8" }}>
+        <Box lx={{ flex: 1 }}>
+          <Text typography="body2" lx={{ color: "base" }}>
+            Poll the device state
+          </Text>
+          <Text typography="body3" lx={{ color: "muted" }}>
             For the next connections.
           </Text>
-        </Flex>
+        </Box>
         <Switch
           testID="input-switch_polling"
-          value={isPolling}
-          onValueChange={setIsPolling}
+          checked={isPolling}
+          onCheckedChange={setIsPolling}
         />
-      </Flex>
+      </Box>
 
       <SectionTitle>Developer tools</SectionTitle>
       <Button
-        type="color"
-        size="medium"
+        appearance="accent"
+        isFull
         onPress={() => navigate(RootScreens.DevToolsTest)}>
         DevTools test
       </Button>

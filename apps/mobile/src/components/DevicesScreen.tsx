@@ -5,9 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
-import { type Edge, SafeAreaView } from "react-native-safe-area-context";
-import { type ThemeProps } from "_common/types.ts";
+import { ScrollView } from "react-native";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
 import { useConnectedDevices } from "_providers/deviceSessionsProvider";
 import {
@@ -23,65 +21,38 @@ import {
   type DiscoveredDevice,
   type TransportIdentifier,
 } from "@ledgerhq/device-management-kit";
-import { Button, Flex, Icons, Text } from "@ledgerhq/native-ui";
+import {
+  Banner,
+  Button,
+  Pressable,
+  Spinner,
+  Subheader,
+  SubheaderCount,
+  SubheaderRow,
+  SubheaderTitle,
+  Text,
+  useBottomSheetRef,
+} from "@ledgerhq/lumen-ui-rnative";
+import { ChevronDown } from "@ledgerhq/lumen-ui-rnative/symbols";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { type Subscription } from "rxjs";
-import styled, { useTheme } from "styled-components/native";
 
 import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
 import { DiscoveredDeviceItem } from "./DiscoveredDeviceItem";
 import { ListenTransportDrawer } from "./ListenTransportDrawer";
-
-// The tab bar handles the bottom edge, and the header the top one.
-const Container = styled(SafeAreaView).attrs({
-  edges: ["left", "right"] as Edge[],
-})`
-  flex: 1;
-  background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
-`;
-
-const SectionLabel = styled(Text).attrs({
-  variant: "small",
-  fontWeight: "semiBold",
-  color: "neutral.c70",
-  uppercase: true,
-})``;
-
-const ErrorBanner = styled.View`
-  background-color: ${({ theme }: ThemeProps) => theme.colors.error.c60};
-  padding: 12px;
-  margin-top: 12px;
-  border-radius: 8px;
-`;
-
-const ErrorText = styled(Text)`
-  color: ${({ theme }: ThemeProps) => theme.colors.neutral.c00};
-  font-size: 14px;
-`;
-
-const ErrorTitle = styled(Text)`
-  color: ${({ theme }: ThemeProps) => theme.colors.neutral.c00};
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 8px;
-`;
 
 const ErrorMessage: React.FC<{
   title: string;
   error: unknown;
   onDismiss: () => void;
 }> = ({ title, error, onDismiss }) => (
-  <ErrorBanner>
-    <ErrorTitle>{title}</ErrorTitle>
-    <ErrorText>{JSON.stringify(error, null, 2)}</ErrorText>
-    <Button
-      type="shade"
-      size="small"
-      onPress={onDismiss}
-      style={{ marginTop: 12, alignSelf: "flex-start" }}>
-      Dismiss
-    </Button>
-  </ErrorBanner>
+  <Banner
+    appearance="error"
+    title={title}
+    description={JSON.stringify(error, null, 2)}
+    onClose={onDismiss}
+    closeAriaLabel="Dismiss"
+  />
 );
 
 /** Which devices the listening finds, from the transports it uses. */
@@ -117,7 +88,6 @@ export const DevicesScreen: React.FC = () => {
   const canListen = usesRealDevices || mockServerSession.status === "ready";
   const { isPolling } = useSettings();
   const { navigate } = useNavigation();
-  const { colors } = useTheme();
 
   const transportOptions = usesRealDevices
     ? REAL_DEVICE_TRANSPORTS
@@ -132,7 +102,7 @@ export const DevicesScreen: React.FC = () => {
         : undefined,
     [transportOptions, selectedTransport],
   );
-  const [isTransportDrawerOpen, setIsTransportDrawerOpen] = useState(false);
+  const transportSheetRef = useBottomSheetRef();
   // Shown until the next listening, to tell a completion from a manual stop.
   const [hasListeningCompleted, setHasListeningCompleted] = useState(false);
 
@@ -222,11 +192,16 @@ export const DevicesScreen: React.FC = () => {
   };
 
   return (
-    <Container>
+    <>
       <ScrollView contentContainerStyle={{ padding: 16, rowGap: 8 }}>
-        <SectionLabel>Connected</SectionLabel>
+        <Subheader>
+          <SubheaderRow>
+            <SubheaderTitle>Connected</SubheaderTitle>
+            <SubheaderCount value={connectedDevices.length} />
+          </SubheaderRow>
+        </Subheader>
         {connectedDevices.length === 0 ? (
-          <Text variant="paragraph" color="neutral.c70">
+          <Text typography="body2" lx={{ color: "muted" }}>
             No connected device.
           </Text>
         ) : (
@@ -239,34 +214,34 @@ export const DevicesScreen: React.FC = () => {
           ))
         )}
 
-        <Flex mt={8}>
-          <SectionLabel>Available</SectionLabel>
-        </Flex>
+        <Subheader lx={{ marginTop: "s24" }}>
+          <SubheaderTitle>Available</SubheaderTitle>
+        </Subheader>
         {canListen && (
-          <TouchableOpacity
+          <Pressable
             testID="CTA_listen-transport"
             accessibilityRole="button"
             accessibilityLabel="Choose the transports to listen on"
-            style={{ alignSelf: "flex-start" }}
-            onPress={() => setIsTransportDrawerOpen(true)}>
-            <Flex
-              flexDirection="row"
-              alignItems="center"
-              columnGap={2}
-              borderWidth={1}
-              borderColor="neutral.c40"
-              borderRadius={32}
-              px={4}
-              py={2}>
-              <Text variant="small" color="neutral.c100">
-                {transportsDescription(transportOptions, listenTransport)}
-              </Text>
-              <Icons.ChevronDown size="XS" color={colors.neutral.c70} />
-            </Flex>
-          </TouchableOpacity>
+            onPress={() => transportSheetRef.current?.present()}
+            lx={{
+              alignSelf: "flex-start",
+              flexDirection: "row",
+              alignItems: "center",
+              columnGap: "s8",
+              borderWidth: "s1",
+              borderColor: "muted",
+              borderRadius: "full",
+              paddingHorizontal: "s16",
+              paddingVertical: "s8",
+            }}>
+            <Text typography="body3" lx={{ color: "base" }}>
+              {transportsDescription(transportOptions, listenTransport)}
+            </Text>
+            <ChevronDown size={16} color="muted" />
+          </Pressable>
         )}
         {!canListen ? (
-          <Button testID="CTA_listen" type="shade" disabled>
+          <Button testID="CTA_listen" appearance="gray" isFull disabled>
             {mockServerSession.status === "error"
               ? `Mock server unavailable: ${mockServerSession.error}`
               : "Connecting to the mock server…"}
@@ -274,16 +249,17 @@ export const DevicesScreen: React.FC = () => {
         ) : isListening ? (
           <Button
             testID="CTA_listen"
-            type="shade"
-            Icon={<ActivityIndicator color={colors.neutral.c100} />}
-            iconPosition="left"
+            appearance="gray"
+            isFull
+            icon={Spinner}
             onPress={() => setListening(false)}>
             Stop listening
           </Button>
         ) : (
           <Button
             testID="CTA_listen"
-            type="color"
+            appearance="accent"
+            isFull
             onPress={() => setListening(true)}>
             Start listening
           </Button>
@@ -305,15 +281,15 @@ export const DevicesScreen: React.FC = () => {
         {hasListeningCompleted && (
           <Text
             testID="text_listen-completed"
-            variant="paragraph"
-            color="warning.c60">
+            typography="body2"
+            lx={{ color: "warning" }}>
             The listening completed.
           </Text>
         )}
         {availableDevices.length === 0
           ? isListening &&
             canListen && (
-              <Text variant="paragraph" color="neutral.c70">
+              <Text typography="body2" lx={{ color: "muted" }}>
                 Looking for devices…
               </Text>
             )
@@ -330,12 +306,11 @@ export const DevicesScreen: React.FC = () => {
             ))}
       </ScrollView>
       <ListenTransportDrawer
-        isOpen={isTransportDrawerOpen}
-        onClose={() => setIsTransportDrawerOpen(false)}
+        sheetRef={transportSheetRef}
         options={transportOptions}
         selected={listenTransport}
         onSelect={setSelectedTransport}
       />
-    </Container>
+    </>
   );
 };

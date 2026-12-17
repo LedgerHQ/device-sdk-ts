@@ -1,33 +1,21 @@
-import { type DefaultTheme } from "styled-components/native";
+import { type LumenStyleSheetTheme } from "@ledgerhq/lumen-ui-rnative/styles";
+import { DarkTheme, DefaultTheme } from "@react-navigation/native";
 
-export const getNavigationTheme: (
-  theme: DefaultTheme,
-) => ReactNavigation.Theme = theme => ({
-  dark: theme.theme === "dark",
-  colors: {
-    primary: theme.colors.primary.c100,
-    background: theme.colors.background.main,
-    card: theme.colors.background.main,
-    text: theme.colors.neutral.c100,
-    border: theme.colors.constant.purple,
-    notification: theme.colors.warning.c70,
-  },
-  fonts: {
-    regular: {
-      fontFamily: "System",
-      fontWeight: "400",
+/** React Navigation's colors, from the Lumen theme. */
+export const getNavigationTheme = (
+  theme: LumenStyleSheetTheme,
+  colorScheme: "light" | "dark",
+): ReactNavigation.Theme => {
+  const base = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: {
+      primary: theme.colors.text.base,
+      background: theme.colors.bg.canvas,
+      card: theme.colors.bg.canvas,
+      text: theme.colors.text.base,
+      border: theme.colors.border.muted,
+      notification: theme.colors.bg.error,
     },
-    medium: {
-      fontFamily: "System",
-      fontWeight: "500",
-    },
-    bold: {
-      fontFamily: "System",
-      fontWeight: "600",
-    },
-    heavy: {
-      fontFamily: "System",
-      fontWeight: "700",
-    },
-  },
-});
+  };
+};

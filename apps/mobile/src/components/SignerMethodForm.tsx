@@ -1,7 +1,7 @@
 import React from "react";
-import { Switch, View } from "react-native";
+import { View } from "react-native";
 import { type FieldValue, type MethodValues } from "_services/signers";
-import { LegendInput, Text } from "@ledgerhq/native-ui";
+import { Switch, Text, TextInput } from "@ledgerhq/lumen-ui-rnative";
 
 const parseNumber = (text: string) => {
   const value = Number(text);
@@ -26,23 +26,25 @@ export const SignerMethodForm: React.FC<{
             justifyContent: "space-between",
             alignItems: "center",
           }}>
-          <Text>{key}</Text>
+          <Text typography="body2" lx={{ color: "base" }}>
+            {key}
+          </Text>
           <Switch
             testID={`input-switch_${key}`}
-            value={value}
-            onValueChange={checked => onChange(key, checked)}
+            checked={value}
+            onCheckedChange={checked => onChange(key, checked)}
           />
         </View>
       ) : (
-        <LegendInput
+        <TextInput
           key={key}
           testID={`input-text_${key}`}
-          legend={key}
+          label={key}
           value={String(value)}
           keyboardType={typeof value === "number" ? "numeric" : "default"}
           autoCapitalize="none"
           autoCorrect={false}
-          onChange={text =>
+          onChangeText={text =>
             onChange(key, typeof value === "number" ? parseNumber(text) : text)
           }
         />

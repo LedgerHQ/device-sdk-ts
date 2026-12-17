@@ -5,33 +5,24 @@ import {
   useIsMockServerSession,
 } from "_components/SessionDeviceScreen";
 import { useForm } from "_hooks/useForm";
+import { SessionProvider, useSession } from "_providers/sessionProvider";
 import { DeviceActionStatus } from "@ledgerhq/device-management-kit";
-import { Icons, InfiniteLoader, Popin, Text } from "@ledgerhq/native-ui";
-import styled from "styled-components/native";
+import { Box } from "@ledgerhq/lumen-ui-rnative";
 // eslint-disable-next-line no-restricted-imports -- React Native provides a util.inspect polyfill.
 import { inspect } from "util";
 
+import { TryItSheet, type TryItSheetRef } from "./TryItSheet";
+
 type SendDeviceActionModalProps = {
   deviceAction?: DeviceActionProps<any, any, any, any>;
-  onClose: () => void;
-  isOpen: boolean;
+  sheetRef: TryItSheetRef;
+  onDismiss: () => void;
 };
-
-const OutputScrollView = styled.ScrollView`
-  max-height: 300px;
-`;
-
-/** Small enough for the popin, which a running action cannot leave. */
-const DeviceScreenContainer = styled.View`
-  width: 220px;
-  align-self: center;
-  margin-top: 12px;
-`;
 
 export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
   deviceAction,
-  onClose,
-  isOpen,
+  sheetRef,
+  onDismiss,
 }) => {
   const { formValues, setFormValue } = useForm(
     deviceAction?.initialValues || {},
@@ -39,10 +30,11 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState("");
   const hasDeviceScreen = useIsMockServerSession();
+  const { device } = useSession();
 
   useEffect(() => {
     setOutput("");
-  }, [isOpen]);
+  }, [deviceAction]);
 
   useEffect(() => {
     if (deviceAction && deviceAction.initialValues) {
@@ -78,34 +70,31 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
   }, [deviceAction, formValues]);
 
   return (
-    <Popin
-      Icon={<Icons.Experiment />}
-      isOpen={isOpen}
+    <TryItSheet
+      sheetRef={sheetRef}
+      onDismiss={onDismiss}
       title={deviceAction?.title}
-      subtitle="Try it"
       description={deviceAction?.description}
-      onClose={onClose}
-      onLeftButtonPress={onClose}
-      leftButtonText="Cancel"
-      onRightButtonPress={onSend}
-      rightButtonText="Send">
-      {loading && <InfiniteLoader />}
-      {loading && hasDeviceScreen && (
-        <DeviceScreenContainer>
-          <SessionDeviceScreen />
-        </DeviceScreenContainer>
-      )}
-      {deviceAction && !loading && (
+      sendLabel="Send"
+      onSend={onSend}
+      isLoading={loading}
+      loadingContent={
+        hasDeviceScreen && (
+          <Box lx={{ width: "s256", alignSelf: "center" }}>
+            {/* The sheet renders at the app root, outside this session. */}
+            <SessionProvider device={device}>
+              <SessionDeviceScreen />
+            </SessionProvider>
+          </Box>
+        )
+      }
+      output={output}>
+      {deviceAction && (
         <deviceAction.FormComponent
           values={formValues}
           setValue={setFormValue}
         />
       )}
-      {output && (
-        <OutputScrollView>
-          <Text testID="box_device-commands-responses">{output}</Text>
-        </OutputScrollView>
-      )}
-    </Popin>
+    </TryItSheet>
   );
 };

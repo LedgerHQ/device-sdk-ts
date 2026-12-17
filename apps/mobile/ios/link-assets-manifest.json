@@ -1,0 +1,17 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Inter-Bold.otf",
+      "sha1": "06bd2f3f22f04f129f86e3b5cea110b92e5f0541"
+    },
+    {
+      "path": "assets/fonts/Inter-Medium.otf",
+      "sha1": "f11d77db8ecf7a1431c1a930bf1ee24607e7b701"
+    },
+    {
+      "path": "assets/fonts/Inter-SemiBold.otf",
+      "sha1": "fc2440b278c9cc8254edb83384f6b604b71c0628"
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Keyboard, ScrollView } from "react-native";
-import { type ThemeProps } from "_common/types.ts";
 import {
   SessionDeviceScreen,
   useIsMockServerSession,
@@ -23,15 +22,15 @@ import {
   type DeviceManagementKit,
 } from "@ledgerhq/device-management-kit";
 import {
+  Box,
   Button,
-  Flex,
-  InfiniteLoader,
-  SelectableList,
+  MenuList,
+  MenuListItem,
+  Spinner,
   Text,
-} from "@ledgerhq/native-ui";
+} from "@ledgerhq/lumen-ui-rnative";
 import { useFocusEffect } from "@react-navigation/native";
 import { type Subscription } from "rxjs";
-import styled from "styled-components/native";
 // eslint-disable-next-line no-restricted-imports -- React Native provides a util.inspect polyfill.
 import { inspect } from "util";
 
@@ -39,20 +38,18 @@ type BuiltKit =
   | { title: string; methods: SignerMethod[] }
   | { title: string; error: string };
 
-const Container = styled(Flex)<ThemeProps>`
-  background-color: ${({ theme }) => theme.colors.background.main};
-  flex: 1;
-  padding: 16px;
-`;
+const Container: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Box lx={{ flex: 1, padding: "s16" }}>{children}</Box>
+);
 
 // Outside the scroll view, so it stays on screen.
 const BackButton: React.FC<{ onPress: () => void }> = ({ onPress }) => (
   <Button
-    type="shade"
-    size="small"
+    appearance="gray"
+    size="sm"
     testID="CTA_back"
     onPress={onPress}
-    style={{ alignSelf: "flex-start", marginBottom: 12 }}>
+    lx={{ alignSelf: "flex-start", marginBottom: "s12" }}>
     Back
   </Button>
 );
@@ -168,8 +165,12 @@ const MethodView: React.FC<{
       <ScrollView
         contentContainerStyle={{ rowGap: 12 }}
         keyboardShouldPersistTaps="handled">
-        <Text variant="h5">{method.title}</Text>
-        <Text color="neutral.c70">{method.description}</Text>
+        <Text typography="heading5SemiBold" lx={{ color: "base" }}>
+          {method.title}
+        </Text>
+        <Text typography="body2" lx={{ color: "muted" }}>
+          {method.description}
+        </Text>
         <SignerMethodForm
           values={values}
           onChange={(key, value) =>
@@ -177,16 +178,21 @@ const MethodView: React.FC<{
           }
         />
         <Button
-          type="color"
+          appearance="accent"
+          isFull
           testID="CTA_send-device-action"
           disabled={isRunning}
           onPress={send}>
           Send
         </Button>
-        {isRunning && <InfiniteLoader />}
+        {isRunning && <Spinner lx={{ alignSelf: "center" }} />}
         {isRunning && hasDeviceScreen && <SessionDeviceScreen />}
         {output !== "" && (
-          <Text testID="box_device-commands-responses" selectable>
+          <Text
+            testID="box_device-commands-responses"
+            typography="body3"
+            lx={{ color: "base" }}
+            selectable>
             {output}
           </Text>
         )}
@@ -228,20 +234,24 @@ export const SignersScreen: React.FC = () => {
       <Container>
         <BackButton onPress={() => setKitTitle(undefined)} />
         <ScrollView contentContainerStyle={{ rowGap: 12 }}>
-          <Text variant="h5">{kitTitle}</Text>
+          <Text typography="heading5SemiBold" lx={{ color: "base" }}>
+            {kitTitle}
+          </Text>
           {methods.length === 0 && (
-            <Text>No method is supported on this device.</Text>
+            <Text typography="body2" lx={{ color: "muted" }}>
+              No method is supported on this device.
+            </Text>
           )}
-          <SelectableList onChange={(index: number) => setMethodIndex(index)}>
+          <MenuList>
             {methods.map(({ title }, index) => (
-              <SelectableList.Element
+              <MenuListItem
                 key={title}
-                value={index}
-                testID={`CTA_command-${title}`}>
-                {title}
-              </SelectableList.Element>
+                label={title}
+                testID={`CTA_command-${title}`}
+                onPress={() => setMethodIndex(index)}
+              />
             ))}
-          </SelectableList>
+          </MenuList>
         </ScrollView>
       </Container>
     );
@@ -250,19 +260,22 @@ export const SignersScreen: React.FC = () => {
   return (
     <Container>
       <ScrollView contentContainerStyle={{ rowGap: 12 }}>
-        <Text testID="text_signer-kits-status" color="neutral.c70">
+        <Text
+          testID="text_signer-kits-status"
+          typography="body3"
+          lx={{ color: "muted" }}>
           {kitsStatus(kits)}
         </Text>
-        <SelectableList onChange={setKitTitle}>
+        <MenuList>
           {kits.map(({ title }) => (
-            <SelectableList.Element
+            <MenuListItem
               key={title}
-              value={title}
-              testID={`CTA_command-${title}`}>
-              {title}
-            </SelectableList.Element>
+              label={title}
+              testID={`CTA_command-${title}`}
+              onPress={() => setKitTitle(title)}
+            />
           ))}
-        </SelectableList>
+        </MenuList>
       </ScrollView>
     </Container>
   );

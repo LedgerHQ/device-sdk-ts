@@ -2,7 +2,7 @@ import React from "react";
 import { DevicesScreen } from "_components/DevicesScreen";
 import { SettingsScreen } from "_components/SettingsScreen";
 import { MainTabs } from "_navigators/RootNavigator.constants";
-import { Icons } from "@ledgerhq/native-ui";
+import { LedgerDevices, Settings } from "@ledgerhq/lumen-ui-rnative/symbols";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 export const MainNavigator = createBottomTabNavigator({
@@ -12,7 +12,9 @@ export const MainNavigator = createBottomTabNavigator({
       options: {
         title: "Devices",
         tabBarButtonTestID: "CTA_route-to-/devices",
-        tabBarIcon: ({ color }) => <Icons.LedgerDevices color={color} />,
+        tabBarIcon: ({ focused }) => (
+          <LedgerDevices color={focused ? "base" : "muted"} />
+        ),
       },
     },
     [MainTabs.Settings]: {
@@ -20,7 +22,9 @@ export const MainNavigator = createBottomTabNavigator({
       options: {
         title: "Settings",
         tabBarButtonTestID: "CTA_route-to-/settings",
-        tabBarIcon: ({ color }) => <Icons.Settings color={color} />,
+        tabBarIcon: ({ focused }) => (
+          <Settings color={focused ? "base" : "muted"} />
+        ),
       },
     },
   },

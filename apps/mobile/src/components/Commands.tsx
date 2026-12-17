@@ -19,7 +19,26 @@ import {
   OpenAppCommand,
   type OpenAppErrorCodes,
 } from "@ledgerhq/device-management-kit";
-import { BaseInput, SelectableList, Switch } from "@ledgerhq/native-ui";
+import {
+  Box,
+  SelectList,
+  SelectListContent,
+  SelectListItem,
+  SelectListItemContent,
+  SelectListItemText,
+  Switch,
+  Text,
+  TextInput,
+} from "@ledgerhq/lumen-ui-rnative";
+
+/** The list values are strings: the enum's numbers, as text. */
+const BATTERY_STATUS_TYPES = [
+  { type: BatteryStatusType.BATTERY_CURRENT, label: "Current" },
+  { type: BatteryStatusType.BATTERY_FLAGS, label: "Flags" },
+  { type: BatteryStatusType.BATTERY_PERCENTAGE, label: "Percentage" },
+  { type: BatteryStatusType.BATTERY_TEMPERATURE, label: "Temperature" },
+  { type: BatteryStatusType.BATTERY_VOLTAGE, label: "Voltage" },
+].map(({ type, label }) => ({ value: String(type), label }));
 
 export const getCommands = (
   dmk: DeviceManagementKit,
@@ -38,11 +57,20 @@ export const getCommands = (
     },
     initialValues: { isContinue: false },
     FormComponent: ({ setValue, values }) => (
-      <Switch
-        label="Continue"
-        checked={values.isContinue}
-        onChange={() => setValue("isContinue", !values.isContinue)}
-      />
+      <Box
+        lx={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}>
+        <Text typography="body2" lx={{ color: "base" }}>
+          Continue
+        </Text>
+        <Switch
+          checked={values.isContinue}
+          onCheckedChange={isContinue => setValue("isContinue", isContinue)}
+        />
+      </Box>
     ),
   } satisfies CommandProps<ListAppsArgs, ListAppsResponse, ListAppsErrorCodes>,
   {
@@ -58,10 +86,12 @@ export const getCommands = (
     },
     initialValues: { appName: "" },
     FormComponent: ({ values, setValue }) => (
-      <BaseInput
+      <TextInput
+        label="App name"
         value={values.appName}
-        onChange={appName => setValue("appName", appName)}
-        placeholder="App name"
+        onChangeText={appName => setValue("appName", appName)}
+        autoCapitalize="none"
+        autoCorrect={false}
       />
     ),
   } satisfies CommandProps<OpenAppArgs, void, OpenAppErrorCodes>,
@@ -122,25 +152,24 @@ export const getCommands = (
       statusType: BatteryStatusType.BATTERY_CURRENT,
     },
     FormComponent: ({ values, setValue }) => (
-      <SelectableList
-        currentValue={values.statusType}
-        onChange={statusType => setValue("statusType", statusType)}>
-        <SelectableList.Element value={BatteryStatusType.BATTERY_CURRENT}>
-          Current
-        </SelectableList.Element>
-        <SelectableList.Element value={BatteryStatusType.BATTERY_FLAGS}>
-          Flags
-        </SelectableList.Element>
-        <SelectableList.Element value={BatteryStatusType.BATTERY_PERCENTAGE}>
-          Percentage
-        </SelectableList.Element>
-        <SelectableList.Element value={BatteryStatusType.BATTERY_TEMPERATURE}>
-          Temperature
-        </SelectableList.Element>
-        <SelectableList.Element value={BatteryStatusType.BATTERY_VOLTAGE}>
-          Voltage
-        </SelectableList.Element>
-      </SelectableList>
+      <SelectList
+        items={BATTERY_STATUS_TYPES}
+        value={String(values.statusType)}
+        onValueChange={value => {
+          if (value !== null) {
+            setValue("statusType", Number(value) as BatteryStatusType);
+          }
+        }}>
+        <SelectListContent
+          renderItem={item => (
+            <SelectListItem value={item.value}>
+              <SelectListItemContent>
+                <SelectListItemText>{item.label}</SelectListItemText>
+              </SelectListItemContent>
+            </SelectListItem>
+          )}
+        />
+      </SelectList>
     ),
   } satisfies CommandProps<GetBatteryStatusArgs, GetBatteryStatusResponse>,
 ];

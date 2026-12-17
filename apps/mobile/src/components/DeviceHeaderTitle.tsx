@@ -1,7 +1,7 @@
 import React from "react";
 import { useConnectedDevice } from "_providers/deviceSessionsProvider";
 import { type DeviceSessionId } from "@ledgerhq/device-management-kit";
-import { Flex, Text } from "@ledgerhq/native-ui";
+import { Box, Text } from "@ledgerhq/lumen-ui-rnative";
 
 import { getConnectedDeviceLabel } from "./ConnectedDeviceItem";
 import { DeviceModelIcon } from "./DeviceModelIcon";
@@ -18,18 +18,23 @@ export const DeviceHeaderTitle: React.FC<{ sessionId: DeviceSessionId }> = ({
   if (!device) return null;
 
   return (
-    <Flex flexDirection="row" alignItems="center" columnGap={3} flexShrink={1}>
+    <Box
+      lx={{
+        flexDirection: "row",
+        alignItems: "center",
+        columnGap: "s12",
+        flexShrink: 1,
+      }}>
       <DeviceModelIcon modelId={device.modelId} />
-      <Flex flexShrink={1}>
+      <Box lx={{ flexShrink: 1 }}>
         <Text
-          variant="body"
-          fontWeight="semiBold"
-          color="neutral.c100"
+          typography="body2SemiBold"
+          lx={{ color: "base" }}
           numberOfLines={1}>
           {getConnectedDeviceLabel(device)}
         </Text>
         <DeviceStatusLine transport={device.transport} sessionId={sessionId} />
-      </Flex>
-    </Flex>
+      </Box>
+    </Box>
   );
 };
