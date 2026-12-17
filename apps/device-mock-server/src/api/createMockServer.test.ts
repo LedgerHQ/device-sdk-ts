@@ -287,6 +287,96 @@ describe("createMockServer (HTTP contract)", () => {
     });
   });
 
+  describe("disabled device", () => {
+    const setEnabled = (token: string, id: string, enabled: boolean) =>
+      api(
+        `/devices/${id}`,
+        { method: "PATCH", body: JSON.stringify({ enabled }) },
+        token,
+      );
+
+    const listIds = async (token: string) =>
+      (
+        (await (await api("/devices", {}, token)).json()) as { id: string }[]
+      ).map(({ id }) => id);
+
+    it("leaves a disabled device out of GET /devices and keeps it in the session", async () => {
+      const token = await authenticate();
+      const { id } = await addDevice(token);
+      await api(
+        `/devices/${id}/mocks`,
+        {
+          method: "POST",
+          body: JSON.stringify({ prefix: "b001", response: "5515" }),
+        },
+        token,
+      );
+
+      expect((await setEnabled(token, id, false)).status).toBe(200);
+
+      expect(await listIds(token)).toEqual([]);
+      const session = (await (
+        await api("/sessions/current", {}, token)
+      ).json()) as { devices: { id: string; enabled?: boolean }[] };
+      expect(session.devices).toEqual([
+        expect.objectContaining({ id, enabled: false }),
+      ]);
+      const mocks = (await (
+        await api(`/devices/${id}/mocks`, {}, token)
+      ).json()) as unknown[];
+      expect(mocks).toHaveLength(1);
+
+      await setEnabled(token, id, true);
+      expect(await listIds(token)).toEqual([id]);
+    });
+
+    it("disconnects a disabled device and refuses connect and APDUs (409)", async () => {
+      const token = await authenticate();
+      const { id } = await addDevice(token);
+      await api(`/devices/${id}/connect`, { method: "POST" }, token);
+
+      const disabled = await setEnabled(token, id, false);
+      expect(await disabled.json()).toMatchObject({ connected: false });
+
+      const connect = await api(
+        `/devices/${id}/connect`,
+        { method: "POST" },
+        token,
+      );
+      expect(connect.status).toBe(409);
+      expect(await connect.json()).toEqual({ error: "Device is disabled" });
+      const apdu = await api(
+        `/devices/${id}/apdu`,
+        { method: "POST", body: JSON.stringify({ apdu: "e001000000" }) },
+        token,
+      );
+      expect(apdu.status).toBe(409);
+    });
+
+    it("keeps a device disabled through an export and an import", async () => {
+      const token = await authenticate();
+      const { id } = await addDevice(token);
+      await setEnabled(token, id, false);
+
+      const snapshot = (await (
+        await api("/export", {}, token)
+      ).json()) as unknown;
+      await api(
+        "/import",
+        { method: "POST", body: JSON.stringify(snapshot) },
+        token,
+      );
+
+      expect(await listIds(token)).toEqual([]);
+      const device = (await (
+        await api(`/devices/${id}`, {}, token)
+      ).json()) as {
+        enabled?: boolean;
+      };
+      expect(device.enabled).toBe(false);
+    });
+  });
+
   describe("apdu resolution", () => {
     const sendApdu = async (token: string, id: string, apdu: string) => {
       const res = await api(

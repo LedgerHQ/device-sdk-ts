@@ -35,6 +35,7 @@ export interface SessionRepository {
   updateSeed(record: SessionRecord, seed: string): void;
 
   // --- Devices --------------------------------------------------------------
+  /** The devices apps can find: disabled ones are left out. */
   listDevices(record: SessionRecord): Device[];
   /**
    * Attach a device with `config.id`, or a random UUID when it is omitted. The
