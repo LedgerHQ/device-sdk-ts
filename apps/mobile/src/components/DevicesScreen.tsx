@@ -1,18 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  Switch,
-  TouchableOpacity,
-} from "react-native";
+import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import { type ThemeProps } from "_common/types.ts";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
 import { useConnectedDevices } from "_providers/deviceSessionsProvider";
 import { useDmk } from "_providers/dmkProvider.tsx";
-import {
-  type MockServerSession,
-  useMockServer,
-} from "_providers/mockServerProvider";
+import { useMockServer } from "_providers/mockServerProvider";
 import { useSettings } from "_providers/settingsProvider";
 import {
   type DeviceSessionId,
@@ -24,7 +16,6 @@ import { rnBleTransportIdentifier } from "@ledgerhq/device-transport-kit-react-n
 import { rnHidTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-hid";
 import { Button, Flex, Icons, Text } from "@ledgerhq/native-ui";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { first } from "rxjs/operators";
 import styled, { useTheme } from "styled-components/native";
 
 import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
@@ -36,7 +27,7 @@ import {
 
 /** The transports the DMK has in each mode: see `buildDefaultDmk`. */
 const REAL_DEVICE_TRANSPORTS: ListenTransportOption[] = [
-  { transport: rnBleTransportIdentifier, label: "Bluetooth" },
+  { transport: rnBleTransportIdentifier, label: "BLE" },
   { transport: rnHidTransportIdentifier, label: "USB" },
 ];
 const MOCK_SERVER_TRANSPORTS: ListenTransportOption[] = [
@@ -92,18 +83,17 @@ const ErrorMessage: React.FC<{
   </ErrorBanner>
 );
 
-/** Where the devices come from: see the mock server setting. */
-const sourceDescription = (session: MockServerSession) => {
-  switch (session.status) {
-    case "off":
-      return "Bluetooth and USB devices.";
-    case "connecting":
-      return "Connecting to the mock server…";
-    case "ready":
-      return "Mock server session ready";
-    case "error":
-      return `Mock server unavailable: ${session.error}`;
-  }
+/** Which devices the listening finds, from the transports it uses. */
+const transportsDescription = (
+  options: ListenTransportOption[],
+  listenTransport: TransportIdentifier | undefined,
+) => {
+  const selected = options.find(
+    ({ transport }) => transport === listenTransport,
+  );
+  return selected
+    ? `${selected.label} devices only`
+    : `${options.map(({ label }) => label).join(" and ")} devices`;
 };
 
 /**
@@ -213,31 +203,6 @@ export const DevicesScreen: React.FC = () => {
     else if (connectingId === undefined) void onConnect(device);
   };
 
-  const [autoConnectingToFirstHidDevice, setAutoConnectingToFirstHidDevice] =
-    useState(false);
-
-  useEffect(() => {
-    if (autoConnectingToFirstHidDevice) {
-      let dead = false;
-      const subscription = dmk
-        .listenToAvailableDevices({ transport: rnHidTransportIdentifier })
-        .pipe(first(devices => devices.length > 0))
-        .subscribe({
-          next: devices => {
-            if (devices.length > 0 && !dead) {
-              void onConnect(devices[0]);
-              setAutoConnectingToFirstHidDevice(false);
-              subscription.unsubscribe();
-            }
-          },
-        });
-      return () => {
-        dead = true;
-        subscription.unsubscribe();
-      };
-    }
-  }, [onConnect, autoConnectingToFirstHidDevice, dmk]);
-
   return (
     <Container>
       <ScrollView contentContainerStyle={{ padding: 16, rowGap: 8 }}>
@@ -256,42 +221,55 @@ export const DevicesScreen: React.FC = () => {
           ))
         )}
 
-        <Flex flexDirection="row" alignItems="center" mt={8}>
-          <Flex flex={1}>
-            <SectionLabel>Available</SectionLabel>
-            <Text
-              testID="text_device-source"
-              variant="small"
-              color="neutral.c70">
-              {sourceDescription(mockServerSession)}
-            </Text>
-            <Text
-              testID="text_listen-transport"
-              variant="small"
-              color="neutral.c70">
-              {`Listen on: ${listenTransport ?? "all transports"}`}
-            </Text>
-          </Flex>
-          {isListening && canListen && <ActivityIndicator animating />}
+        <Flex mt={8}>
+          <SectionLabel>Available</SectionLabel>
+        </Flex>
+        {canListen && (
           <TouchableOpacity
             testID="CTA_listen-transport"
             accessibilityRole="button"
-            accessibilityLabel="Listen options"
-            hitSlop={12}
-            style={{ marginLeft: 12 }}
+            accessibilityLabel="Choose the transports to listen on"
+            style={{ alignSelf: "flex-start" }}
             onPress={() => setIsTransportDrawerOpen(true)}>
-            <Icons.Settings size="S" color={colors.neutral.c70} />
+            <Flex
+              flexDirection="row"
+              alignItems="center"
+              columnGap={2}
+              borderWidth={1}
+              borderColor="neutral.c40"
+              borderRadius={32}
+              px={4}
+              py={2}>
+              <Text variant="small" color="neutral.c100">
+                {transportsDescription(transportOptions, listenTransport)}
+              </Text>
+              <Icons.ChevronDown size="XS" color={colors.neutral.c70} />
+            </Flex>
           </TouchableOpacity>
-          <Text variant="paragraph" color="neutral.c100" ml={3}>
-            Listen
-          </Text>
-          <Switch
-            testID="input-switch_listen"
-            value={isListening}
-            disabled={!canListen}
-            onValueChange={setListening}
-          />
-        </Flex>
+        )}
+        {!canListen ? (
+          <Button testID="CTA_listen" type="shade" disabled>
+            {mockServerSession.status === "error"
+              ? `Mock server unavailable: ${mockServerSession.error}`
+              : "Connecting to the mock server…"}
+          </Button>
+        ) : isListening ? (
+          <Button
+            testID="CTA_listen"
+            type="shade"
+            Icon={<ActivityIndicator color={colors.neutral.c100} />}
+            iconPosition="left"
+            onPress={() => setListening(false)}>
+            Stop listening
+          </Button>
+        ) : (
+          <Button
+            testID="CTA_listen"
+            type="color"
+            onPress={() => setListening(true)}>
+            Start listening
+          </Button>
+        )}
         {listenError !== null && (
           <ErrorMessage
             title="Error while listening to available devices"
@@ -314,41 +292,24 @@ export const DevicesScreen: React.FC = () => {
             The listening completed.
           </Text>
         )}
-        {availableDevices.length === 0 ? (
-          <Text variant="paragraph" color="neutral.c70">
-            {isListening
-              ? "Looking for devices…"
-              : "Turn on Listen to find devices."}
-          </Text>
-        ) : (
-          availableDevices.map(device => (
-            <DiscoveredDeviceItem
-              key={device.id}
-              device={device}
-              isConnected={connectedDevices.some(({ id }) => id === device.id)}
-              isConnecting={connectingId === device.id}
-              onPress={onAvailableDevicePress}
-            />
-          ))
-        )}
-
-        {usesRealDevices && (
-          <Flex flexDirection="row" alignItems="center" columnGap={4} mt={8}>
-            <Button
-              type="shade"
-              size="small"
-              onPress={() =>
-                setAutoConnectingToFirstHidDevice(
-                  !autoConnectingToFirstHidDevice,
-                )
-              }>
-              {autoConnectingToFirstHidDevice
-                ? "Cancel auto connect"
-                : "Auto connect to first HID device"}
-            </Button>
-            {autoConnectingToFirstHidDevice && <ActivityIndicator animating />}
-          </Flex>
-        )}
+        {availableDevices.length === 0
+          ? isListening &&
+            canListen && (
+              <Text variant="paragraph" color="neutral.c70">
+                Looking for devices…
+              </Text>
+            )
+          : availableDevices.map(device => (
+              <DiscoveredDeviceItem
+                key={device.id}
+                device={device}
+                isConnected={connectedDevices.some(
+                  ({ id }) => id === device.id,
+                )}
+                isConnecting={connectingId === device.id}
+                onPress={onAvailableDevicePress}
+              />
+            ))}
       </ScrollView>
       <ListenTransportDrawer
         isOpen={isTransportDrawerOpen}

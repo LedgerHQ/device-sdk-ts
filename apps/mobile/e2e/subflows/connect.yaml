@@ -29,12 +29,13 @@ appId: com.ledger.dmk.samplern
           id: "input-switch_polling"
       - tapOn:
           id: "CTA_route-to-/devices"
-# Listening needs the app on the session first.
+# Listening needs the app on the session first: the transports chip then
+# names the mock server devices.
 - extendedWaitUntil:
-    visible: "Mock server session ready"
+    visible: "Mock server devices"
     timeout: 30000
 - tapOn:
-    id: "input-switch_listen"
+    id: "CTA_listen"
 - extendedWaitUntil:
     visible: "${DEVICE_NAME}.*"
     timeout: 30000
