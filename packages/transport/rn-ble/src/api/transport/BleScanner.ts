@@ -23,39 +23,59 @@ export type BleScannerOptions = {
   updateThrottleMs: number;
 };
 
+/** A stopDeviceScan() call. A new start waits until it is done. */
+type NativeStop = { promise: Promise<void>; isDone: boolean };
+
+/** A native scan in progress. */
+type NativeScan = {
+  /** Stops the scan. Its callbacks are ignored after this call. */
+  stop: () => NativeStop;
+};
+
+/** What the native scan is doing. */
+type ScanState =
+  /** No native scan. */
+  | { name: "stopped"; lastStop: NativeStop }
+  /** No native scan until the retry date of an Android scan throttle error. */
+  | { name: "throttled"; lastStop: NativeStop }
+  /**
+   * The native scan runs. `stopTimer` is set when no listener is left: the
+   * scan stops SCAN_STOP_DELAY later.
+   */
+  | {
+      name: "running";
+      scan: NativeScan;
+      stopTimer?: ReturnType<typeof setTimeout>;
+    };
+
 /**
  * Runs one native BLE scan for all the listeners of
  * `listenToAvailableDevices()`, with one rule: the native scan runs when there
- * is at least 1 listener, no connection in progress, and no Android scan
- * throttle wait. `_startOrStopScan()` applies this rule after every change.
+ * is at least 1 listener and no connection in progress.
+ * `_startOrStopScan()` applies this rule after every change.
  *
  * - A connection (`pause()`) stops the scan at once. The listener streams stay
  *   open and keep their device list.
  * - When the last listener unsubscribes, the scan stops SCAN_STOP_DELAY later.
  *   A listener that subscribes within this delay reuses the running scan.
- * - After an Android scan throttle error, the scan starts again at the retry
- *   date of the error. The listeners do not get this error.
+ * - After an Android scan throttle error, the scan stays stopped until the
+ *   retry date of the error. The listeners do not get this error.
  * - Any other scan error goes to all the listeners and ends their streams.
  */
 export class BleScanner {
+  /** The listeners of the device list. */
   private readonly _listeners = new Set<Subscriber<ScannedDevice[]>>();
   /**
-   * Devices found by the scan. Kept during a pause, forgotten when there is no
-   * listener and no scan.
+   * The devices found by the scan. Kept during a pause, forgotten when there
+   * is no listener and no scan.
    */
   private readonly _devicesById = new Map<string, ScannedDevice>();
-  /** Connections in progress. They can overlap. */
+  /** The connections in progress. They can overlap. */
   private _connections = 0;
-  private _isScanning = false;
-  /** Increases at each start: the callbacks of an older scan are ignored. */
-  private _scanId = 0;
-  /** The stopDeviceScan() call in progress. A new start waits for it. */
-  private _stopping: Promise<void> | undefined;
-  private _stopTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Set during an Android scan throttle wait. */
-  private _throttleTimer: ReturnType<typeof setTimeout> | undefined;
-  private _tickTimer: ReturnType<typeof setInterval> | undefined;
-  private _lastUpdateAt = -Infinity;
+  private _state: ScanState = {
+    name: "stopped",
+    lastStop: { promise: Promise.resolve(), isDone: true },
+  };
 
   constructor(private readonly _options: BleScannerOptions) {}
 
@@ -83,7 +103,7 @@ export class BleScanner {
   async pause(): Promise<() => void> {
     this._connections++;
     this._startOrStopScan();
-    await this._stopping;
+    if (this._state.name !== "running") await this._state.lastStop.promise;
 
     let isResumed = false;
     return () => {
@@ -97,142 +117,174 @@ export class BleScanner {
   /** Applies the scan rule. Called after every change. */
   private _startOrStopScan(): void {
     const hasListeners = this._listeners.size > 0;
-    const shouldScan =
-      hasListeners &&
-      this._connections === 0 &&
-      this._throttleTimer === undefined;
+    const shouldScan = hasListeners && this._connections === 0;
+    const state = this._state;
 
-    if (shouldScan) {
-      this._cancelStopTimer();
-      if (!this._isScanning) this._startNativeScan();
-    } else if (this._isScanning) {
-      if (this._connections > 0) {
-        // A connection: stop at once.
-        this._stopNativeScan();
-      } else {
-        // No listener: stop later, so that a listener that comes back reuses
-        // the running scan.
-        this._stopTimer ??= setTimeout(() => {
-          this._stopTimer = undefined;
-          this._stopNativeScan();
-          this._startOrStopScan();
-        }, SCAN_STOP_DELAY);
-      }
+    switch (state.name) {
+      case "stopped":
+        if (shouldScan) this._startNativeScan(state.lastStop);
+        break;
+      case "throttled":
+        // The end of the throttle wait applies the rule again.
+        break;
+      case "running":
+        if (shouldScan) {
+          clearTimeout(state.stopTimer);
+          state.stopTimer = undefined;
+        } else if (this._connections > 0) {
+          // A connection: stop at once.
+          this._stopNativeScan("stopped");
+        } else {
+          // No listener: stop later, so that a listener that comes back
+          // reuses the running scan.
+          state.stopTimer ??= setTimeout(() => {
+            this._stopNativeScan("stopped");
+            this._startOrStopScan();
+          }, SCAN_STOP_DELAY);
+        }
+        break;
     }
 
-    if (!hasListeners && !this._isScanning) this._devicesById.clear();
+    if (!hasListeners && this._state.name !== "running") {
+      this._devicesById.clear();
+    }
   }
 
-  private _startNativeScan(): void {
-    this._logger.debug("[scan] start");
-    this._isScanning = true;
-    const scanId = ++this._scanId;
-    const isCurrentScan = () => this._isScanning && this._scanId === scanId;
-
+  private _startNativeScan(lastStop: NativeStop): void {
+    this._options.logger.debug("[scan] start");
     // The devices found before a pause did not advertise during it. Without
     // this, the listeners would drop them (CONNECTION_LOST_DELAY).
     const now = Date.now();
     this._devicesById.forEach((scannedDevice) => {
       scannedDevice.timestamp = now;
     });
-    this._lastUpdateAt = -Infinity;
-    // Without scan result, the listeners still get the list, so that a device
-    // that stopped advertising is removed (CONNECTION_LOST_DELAY).
-    this._tickTimer = setInterval(
-      () => this._sendThrottledUpdate(),
-      SCAN_TICK_INTERVAL,
-    );
 
-    const start = async () => {
-      if (!isCurrentScan()) return;
-      try {
-        await this._options.manager.startDeviceScan(
-          this._options.serviceUuids(),
-          { allowDuplicates: true },
-          (error, device) => {
-            if (!isCurrentScan()) return;
-            if (error) this._onScanError(error);
-            else if (device) this._onScanResult(device);
-            else
-              this._onScanError(
-                new Error("Null device in startDeviceScan callback"),
-              );
-          },
-        );
-      } catch (error) {
-        if (isCurrentScan()) this._onScanError(error);
-      }
-    };
-    if (this._stopping) void this._stopping.then(start);
-    else void start();
-  }
-
-  private _stopNativeScan(): void {
-    this._logger.debug("[scan] stop");
-    this._isScanning = false;
-    this._cancelStopTimer();
-    clearInterval(this._tickTimer);
-    const stopping = (async () => {
-      try {
-        await this._options.manager.stopDeviceScan();
-      } catch (error) {
-        this._logger.error("[scan] Error while stopping the scan", {
-          data: { error },
-        });
-      }
-    })();
-    this._stopping = stopping;
-    void stopping.then(() => {
-      if (this._stopping === stopping) this._stopping = undefined;
+    const scan = startNativeScan({
+      ...this._options,
+      lastStop,
+      onDevice: (device) => {
+        this._devicesById.set(device.id, { device, timestamp: Date.now() });
+      },
+      onUpdate: () => {
+        const devices = this._knownDevices();
+        this._listeners.forEach((listener) => listener.next(devices));
+      },
+      onError: (error) => this._onScanError(error),
     });
+    this._state = { name: "running", scan };
   }
 
-  private _onScanResult(device: Device): void {
-    this._devicesById.set(device.id, { device, timestamp: Date.now() });
-    this._sendThrottledUpdate();
+  private _stopNativeScan(next: "stopped" | "throttled"): void {
+    const state = this._state;
+    if (state.name !== "running") return;
+    this._options.logger.debug(`[scan] stop (${next})`);
+    clearTimeout(state.stopTimer);
+    this._state = { name: next, lastStop: state.scan.stop() };
   }
 
   private _onScanError(error: unknown): void {
-    this._stopNativeScan();
     const throttleWait = getScanThrottleWait(error);
-    if (throttleWait !== undefined) {
-      this._logger.warn(
-        `[scan] Android scan throttle: the scan starts again in ${throttleWait}ms`,
-        { data: { error } },
-      );
-      this._throttleTimer = setTimeout(() => {
-        this._throttleTimer = undefined;
-        this._startOrStopScan();
-      }, throttleWait);
-    } else {
-      this._logger.error("[scan] Scan error", { data: { error } });
+    if (throttleWait === undefined) {
+      this._options.logger.error("[scan] Scan error", { data: { error } });
+      this._stopNativeScan("stopped");
       const listeners = [...this._listeners];
       this._listeners.clear();
       listeners.forEach((listener) => listener.error(error));
+    } else {
+      this._options.logger.warn(
+        `[scan] Android scan throttle: the scan starts again in ${throttleWait}ms`,
+        { data: { error } },
+      );
+      this._stopNativeScan("throttled");
+      setTimeout(() => {
+        if (this._state.name !== "throttled") return;
+        this._state = { name: "stopped", lastStop: this._state.lastStop };
+        this._startOrStopScan();
+      }, throttleWait);
     }
     this._startOrStopScan();
-  }
-
-  private _sendThrottledUpdate(): void {
-    const now = Date.now();
-    if (now - this._lastUpdateAt < this._options.updateThrottleMs) return;
-    this._lastUpdateAt = now;
-    const devices = this._knownDevices();
-    this._listeners.forEach((listener) => listener.next(devices));
-  }
-
-  private _cancelStopTimer(): void {
-    clearTimeout(this._stopTimer);
-    this._stopTimer = undefined;
   }
 
   private _knownDevices(): ScannedDevice[] {
     return Array.from(this._devicesById.values());
   }
+}
 
-  private get _logger(): LoggerPublisherService {
-    return this._options.logger;
-  }
+/**
+ * Starts the native scan when `lastStop` is done. Calls `onDevice` for each
+ * scan result, and `onUpdate` after a result and every SCAN_TICK_INTERVAL, at
+ * most once every `updateThrottleMs`. The ticks let the listeners drop a device
+ * that stopped advertising (CONNECTION_LOST_DELAY).
+ */
+function startNativeScan(params: {
+  manager: BleScannerOptions["manager"];
+  serviceUuids: () => string[];
+  logger: LoggerPublisherService;
+  updateThrottleMs: number;
+  lastStop: NativeStop;
+  onDevice: (device: Device) => void;
+  onUpdate: () => void;
+  onError: (error: unknown) => void;
+}): NativeScan {
+  let isStopped = false;
+  let lastUpdateAt = -Infinity;
+  const update = () => {
+    const now = Date.now();
+    if (now - lastUpdateAt < params.updateThrottleMs) return;
+    lastUpdateAt = now;
+    params.onUpdate();
+  };
+  const tick = setInterval(update, SCAN_TICK_INTERVAL);
+
+  const start = async () => {
+    if (isStopped) return;
+    try {
+      await params.manager.startDeviceScan(
+        params.serviceUuids(),
+        { allowDuplicates: true },
+        (error, device) => {
+          if (isStopped) return;
+          if (error) {
+            params.onError(error);
+          } else if (device) {
+            params.onDevice(device);
+            update();
+          } else {
+            params.onError(
+              new Error("Null device in startDeviceScan callback"),
+            );
+          }
+        },
+      );
+    } catch (error) {
+      if (!isStopped) params.onError(error);
+    }
+  };
+  if (params.lastStop.isDone) void start();
+  else void params.lastStop.promise.then(start);
+
+  return {
+    stop: () => {
+      isStopped = true;
+      clearInterval(tick);
+      const stop: NativeStop = {
+        promise: (async () => {
+          try {
+            await params.manager.stopDeviceScan();
+          } catch (error) {
+            params.logger.error("[scan] Error while stopping the scan", {
+              data: { error },
+            });
+          }
+        })(),
+        isDone: false,
+      };
+      void stop.promise.then(() => {
+        stop.isDone = true;
+      });
+      return stop;
+    },
+  };
 }
 
 /**
