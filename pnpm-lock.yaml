@@ -268,8 +268,8 @@ catalogs:
       specifier: 0.76.6
       version: 0.76.6
     react-native-ble-plx:
-      specifier: 3.4.0
-      version: 3.4.0
+      specifier: 3.5.1
+      version: 3.5.1
     react-native-get-random-values:
       specifier: ^1.11.0
       version: 1.11.0
@@ -942,7 +942,7 @@ importers:
         version: 0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10)
       react-native-ble-plx:
         specifier: 'catalog:'
-        version: 3.4.0(react-native@0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4)
+        version: 3.5.1(react-native@0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4)
       react-native-gesture-handler:
         specifier: 2.28.0
         version: 2.28.0(react-native@0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4)
@@ -2781,7 +2781,7 @@ importers:
         version: 0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10)
       react-native-ble-plx:
         specifier: 'catalog:'
-        version: 3.4.0(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4)
+        version: 3.5.1(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4)
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
@@ -12913,8 +12913,8 @@ packages:
   react-native-animatable@1.4.0:
     resolution: {integrity: sha512-DZwaDVWm2NBvBxf7I0wXKXLKb/TxDnkV53sWhCvei1pRyTX3MVFpkvdYBknNBqPrxYuAIlPxEp7gJOidIauUkw==}
 
-  react-native-ble-plx@3.4.0:
-    resolution: {integrity: sha512-ou/PtbDVU0TP9+Wt0N8NUCKjp1rTVRAsAbFRhDkaCuTdnkaouN5g8kfyhgN+2bRiROI7HhdVi4XUnWmt7vQP7g==}
+  react-native-ble-plx@3.5.1:
+    resolution: {integrity: sha512-SxksmrUt9jG6DOarrrdkb5c/HBLSfZOKauo/9VQSSi3WJA4bmF78GkrtXrgSoGNk0m1ksacFTjB5DuL39xZq/g==}
     engines: {node: '>= 18.0.0'}
     peerDependencies:
       react: '*'
@@ -27202,12 +27202,12 @@ snapshots:
     dependencies:
       prop-types: 15.8.1
 
-  react-native-ble-plx@3.4.0(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4):
+  react-native-ble-plx@3.5.1(react-native@0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4):
     dependencies:
       react: 19.1.4
       react-native: 0.76.6(@babel/core@7.28.3)(@babel/preset-env@7.26.9(@babel/core@7.28.3))(@react-native-community/cli-server-api@20.0.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@18.3.12)(bufferutil@4.0.9)(encoding@0.1.13)(react@19.1.4)(utf-8-validate@5.0.10)
 
-  react-native-ble-plx@3.4.0(react-native@0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4):
+  react-native-ble-plx@3.5.1(react-native@0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10))(react@19.1.4):
     dependencies:
       react: 19.1.4
       react-native: 0.81.6(@babel/core@7.28.3)(@react-native-community/cli@20.0.0(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(@react-native/metro-config@0.81.6(@babel/core@7.28.3)(bufferutil@4.0.9)(utf-8-validate@5.0.10))(@types/react@19.3.4)(bufferutil@4.0.9)(react@19.1.4)(utf-8-validate@5.0.10)
