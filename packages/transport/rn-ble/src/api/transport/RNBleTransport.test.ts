@@ -1639,49 +1639,70 @@ describe("RNBleTransport", () => {
       return { state, sub, lastIds };
     }
 
-    it("should keep the listener stream open during a connection, and start the scan again after it", async () => {
-      // GIVEN
+    /** A listener that found device A, and a connection to B that waits for `connection`. */
+    async function listenThenConnect() {
       vi.useFakeTimers();
       const connection = deferred<Device>();
-      const { transport, startDeviceScan, stopDeviceScan, lastScanListener } =
-        buildTransport(vi.fn().mockReturnValue(connection.promise));
-      const listener = listen(transport);
+      const built = buildTransport(vi.fn().mockReturnValue(connection.promise));
+      const listener = listen(built.transport);
       subscription = listener.sub;
       await vi.advanceTimersByTimeAsync(100);
-      lastScanListener()(null, scannedDevice("A"));
+      built.lastScanListener()(null, scannedDevice("A"));
       await vi.advanceTimersByTimeAsync(1100);
-      expect(listener.lastIds()).toEqual(["A"]);
-      expect(startDeviceScan).toHaveBeenCalledTimes(1);
-
-      // WHEN a connection starts
-      const result = transport.connect({
+      const result = built.transport.connect({
         deviceId: "B",
         onDisconnect: vi.fn(),
       });
       await vi.advanceTimersByTimeAsync(0);
-      const emissionsBeforeConnection = listener.state.emissions.length;
+      return { ...built, listener, connection, result };
+    }
+
+    it("should stop the scan and keep the listener stream open and silent during a connection", async () => {
+      // GIVEN
+      const { listener, startDeviceScan, stopDeviceScan } =
+        await listenThenConnect();
+      const emissionsAtConnection = listener.state.emissions.length;
+
+      // WHEN
       await vi.advanceTimersByTimeAsync(5000);
 
-      // THEN the scan stops, and the stream stays open and emits nothing
+      // THEN
       expect(stopDeviceScan).toHaveBeenCalled();
-      expect(listener.state.isCompleted).toBe(false);
-      expect(listener.state.emissions.length).toBe(emissionsBeforeConnection);
       expect(startDeviceScan).toHaveBeenCalledTimes(1);
+      expect(listener.state.isCompleted).toBe(false);
+      expect(listener.state.emissions.length).toBe(emissionsAtConnection);
+    });
 
-      // WHEN the connection is done
+    it("should start the scan again after a connection, with the devices found before", async () => {
+      // GIVEN
+      const { listener, startDeviceScan, connection, result } =
+        await listenThenConnect();
+
+      // WHEN
       connection.resolve(connectedMockDevice("B"));
-      expect((await result).isRight()).toBe(true);
+      await result;
       await vi.advanceTimersByTimeAsync(100);
 
-      // THEN the scan starts again, and the device found before is still listed
+      // THEN
+      expect((await result).isRight()).toBe(true);
       expect(startDeviceScan).toHaveBeenCalledTimes(2);
       expect(listener.lastIds()).toEqual(["A"]);
+      expect(listener.state.isCompleted).toBe(false);
+    });
 
-      // WHEN the new scan finds a device
+    it("should send the new scan results to the same listener after a connection", async () => {
+      // GIVEN
+      const { listener, lastScanListener, connection, result } =
+        await listenThenConnect();
+      connection.resolve(connectedMockDevice("B"));
+      await result;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
       lastScanListener()(null, scannedDevice("C"));
       await vi.advanceTimersByTimeAsync(1100);
 
-      // THEN it goes to the same listener
+      // THEN
       expect(listener.lastIds()).toEqual(expect.arrayContaining(["A", "C"]));
       expect(listener.state.isCompleted).toBe(false);
     });
@@ -1811,32 +1832,35 @@ describe("RNBleTransport", () => {
       expect(listener.state.isCompleted).toBe(false);
     });
 
-    it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes, and reuse it within this delay", async () => {
+    it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, stopDeviceScan } = buildTransport();
+      const listener = listen(transport);
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      listener.sub.unsubscribe();
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY);
+
+      // THEN
+      expect(stopDeviceScan).toHaveBeenCalledTimes(1);
+    });
+
+    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY", async () => {
       // GIVEN
       vi.useFakeTimers();
       const { transport, startDeviceScan, stopDeviceScan } = buildTransport();
-      const first = listen(transport);
-      await vi.advanceTimersByTimeAsync(100);
-      expect(startDeviceScan).toHaveBeenCalledTimes(1);
-
-      // WHEN the last listener leaves, and a new one comes within the delay
-      first.sub.unsubscribe();
-      await vi.advanceTimersByTimeAsync(500);
-      const second = listen(transport);
-      await vi.advanceTimersByTimeAsync(100);
-
-      // THEN the scan is reused
-      expect(stopDeviceScan).not.toHaveBeenCalled();
-      expect(startDeviceScan).toHaveBeenCalledTimes(1);
-
-      // WHEN the last listener leaves
-      second.sub.unsubscribe();
+      listen(transport).sub.unsubscribe();
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
 
-      // THEN the scan stops after the delay
+      // WHEN
+      subscription = listen(transport).sub;
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+
+      // THEN
       expect(stopDeviceScan).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
-      expect(stopDeviceScan).toHaveBeenCalledTimes(1);
+      expect(startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
     it("should keep the scan running for the other listeners when one listener unsubscribes", async () => {

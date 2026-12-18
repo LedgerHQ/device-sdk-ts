@@ -123,7 +123,7 @@ describe("BleScanner", () => {
     expect(second.lastIds()).toEqual(["A"]);
   });
 
-  it("should send the list at every tick while the scan runs, and not during a radio claim", async () => {
+  it("should send the list at every tick while the scan runs", async () => {
     // GIVEN
     const { scanner } = setup();
     const listener = track(listen(scanner));
@@ -133,30 +133,43 @@ describe("BleScanner", () => {
 
     // THEN
     expect(listener.state.emissions).toHaveLength(4);
+  });
+
+  it("should not send the list during a radio claim", async () => {
+    // GIVEN
+    const { scanner } = setup();
+    const listener = track(listen(scanner));
+    await scanner.claimRadio();
 
     // WHEN
-    await scanner.claimRadio();
     await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL * 3);
 
     // THEN
-    expect(listener.state.emissions).toHaveLength(4);
+    expect(listener.state.emissions).toHaveLength(1);
   });
 
   describe("claimRadio", () => {
-    it("should stop the scan, and start it again with the known devices when it ends", async () => {
+    it("should stop the scan", async () => {
+      // GIVEN
+      const { scanner, manager } = setup();
+      track(listen(scanner));
+
+      // WHEN
+      await scanner.claimRadio();
+
+      // THEN
+      expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+    });
+
+    it("should start the scan again with the known devices when the claim is released", async () => {
       // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = track(listen(scanner));
       lastScanCallback()(null, { id: "A" });
-
-      // WHEN
       const release = await scanner.claimRadio();
-
-      // THEN
-      expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(10e3);
 
       // WHEN
-      await vi.advanceTimersByTimeAsync(10e3);
       release();
       await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
 
@@ -168,7 +181,7 @@ describe("BleScanner", () => {
       expect(listener.state.error).toBeUndefined();
     });
 
-    it("should resolve only when the native scan is stopped, and start the next scan after it", async () => {
+    it("should resolve only when the native scan is stopped", async () => {
       // GIVEN
       const { scanner, manager } = setup();
       let endStop = () => {};
@@ -192,11 +205,9 @@ describe("BleScanner", () => {
       // WHEN
       endStop();
       await vi.advanceTimersByTimeAsync(0);
-      release!();
-      await vi.advanceTimersByTimeAsync(0);
 
       // THEN
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
+      expect(release).toBeDefined();
     });
 
     it("should not start a new scan before the last native stop is done", async () => {
@@ -446,7 +457,7 @@ describe("BleScanner", () => {
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
-    it("should send any other scan error to all the listeners, and start a new scan for the next listener", async () => {
+    it("should send any other scan error to all the listeners", () => {
       // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const first = listen(scanner);
@@ -460,14 +471,21 @@ describe("BleScanner", () => {
       expect(first.state.error).toBe(scanError);
       expect(second.state.error).toBe(scanError);
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+    });
+
+    it("should start a new scan for the next listener after any other scan error", async () => {
+      // GIVEN
+      const { scanner, manager, lastScanCallback } = setup();
+      listen(scanner);
+      lastScanCallback()(new Error("scan error"), null);
 
       // WHEN
-      const third = track(listen(scanner));
+      const next = track(listen(scanner));
       await vi.advanceTimersByTimeAsync(0);
 
       // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
-      expect(third.state.emissions).toEqual([[]]);
+      expect(next.state.emissions).toEqual([[]]);
     });
 
     it("should send an error to the listeners for a null device", () => {
