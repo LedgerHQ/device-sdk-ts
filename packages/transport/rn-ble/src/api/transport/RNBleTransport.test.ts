@@ -1036,6 +1036,37 @@ describe("RNBleTransport", () => {
         });
       });
 
+      it("should list a connected device once, as connected, when the scan also finds it", async () => {
+        const transport = buildTransport({
+          // The connected device is still in the scan results, for example
+          // because it was found just before its connection.
+          startDeviceScan: scanThat((listener) =>
+            setInterval(() => {
+              listener(null, {
+                id: CONNECTED_DEVICE.id,
+                localName: CONNECTED_DEVICE.name,
+                serviceUUIDs: ["ledgerId"],
+                rssi: 2,
+              });
+              reportScannedDevice(listener);
+            }, 100),
+          ),
+          connectedDevices: [connectedDevice()],
+        });
+
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(3 * UPDATE_INTERVAL_MS);
+
+        emissions.forEach(({ devices }) => {
+          const ids = devices.map(({ id }) => id);
+          expect(ids).toEqual([...new Set(ids)]);
+        });
+        expect(emissions.at(-1)?.devices).toEqual([
+          CONNECTED_DEVICE,
+          SCANNED_DEVICE,
+        ]);
+      });
+
       it("should then emit at most one update per second", async () => {
         const transport = buildTransport({
           // A nearby device advertises every 10 ms.

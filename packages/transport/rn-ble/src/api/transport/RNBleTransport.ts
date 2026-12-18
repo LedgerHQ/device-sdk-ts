@@ -280,8 +280,14 @@ export class RNBleTransport implements Transport {
           },
         });
 
-        /** We return both connected and scanned devices, as scanned devices don't include connected devices */
-        return [...connectedDevices, ...scannedDevices];
+        // The scan can still list a connected device: for example, a device
+        // found just before its connection is kept for CONNECTION_LOST_DELAY.
+        // Its connected entry is the one to keep.
+        const connectedIds = new Set(connectedDevices.map(({ id }) => id));
+        return [
+          ...connectedDevices,
+          ...scannedDevices.filter(({ id }) => !connectedIds.has(id)),
+        ];
       }),
     );
   }
