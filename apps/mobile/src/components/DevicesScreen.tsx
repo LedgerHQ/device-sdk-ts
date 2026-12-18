@@ -87,7 +87,7 @@ export const DevicesScreen: React.FC = () => {
   const usesRealDevices = mockServerSession.status === "off";
   // A mock server session that is not ready leaves the DMK on the old devices.
   const canListen = usesRealDevices || mockServerSession.status === "ready";
-  const { isPolling } = useSettings();
+  const { isPolling, isOpeningConnectedDevice } = useSettings();
   const { navigate } = useNavigation();
 
   const transportOptions = usesRealDevices
@@ -175,7 +175,7 @@ export const DevicesScreen: React.FC = () => {
           device,
           sessionRefresherOptions: { isRefresherDisabled: !isPolling },
         });
-        openDevice(sessionId);
+        if (isOpeningConnectedDevice) openDevice(sessionId);
       } catch (error) {
         setConnectionError(error);
         console.error(error);
@@ -183,7 +183,7 @@ export const DevicesScreen: React.FC = () => {
         setConnectingId(undefined);
       }
     },
-    [dmk, isPolling, openDevice],
+    [dmk, isPolling, isOpeningConnectedDevice, openDevice],
   );
 
   const onAvailableDevicePress = (device: DiscoveredDevice) => {
