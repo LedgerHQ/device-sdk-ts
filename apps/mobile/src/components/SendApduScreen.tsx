@@ -1,4 +1,5 @@
 import React from "react";
+import { DeviceTabLayout } from "_components/DeviceTabLayout";
 import { useDmk } from "_providers/dmkProvider.tsx";
 import { useSession } from "_providers/sessionProvider";
 import { hexaStringToBuffer } from "@ledgerhq/device-management-kit";
@@ -24,7 +25,7 @@ export const SendApduScreen = () => {
     }
   };
   return (
-    <Box lx={{ flex: 1, padding: "s16", justifyContent: "space-between" }}>
+    <DeviceTabLayout>
       <Box lx={{ rowGap: "s16" }}>
         <TextInput
           label="APDU"
@@ -43,6 +44,6 @@ export const SendApduScreen = () => {
       <Button appearance="accent" isFull onPress={onSubmit}>
         Send
       </Button>
-    </Box>
+    </DeviceTabLayout>
   );
 };
