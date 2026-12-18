@@ -57,6 +57,10 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
             setOutput(JSON.stringify(response, null, 2));
           }
         },
+        error: (error: unknown) => {
+          setOutput(inspect(error, { depth: null }));
+          setLoading(false);
+        },
         complete: () => {
           setLoading(false);
         },

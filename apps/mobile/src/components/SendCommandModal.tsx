@@ -38,12 +38,18 @@ export const SendCommandModal: React.FC<SendCommandModalProps> = ({
     if (command) {
       setOutput("");
       setLoading(true);
-      const response = await command.sendCommand(formValues);
-      setLoading(false);
-      if (response.status === CommandResultStatus.Error) {
-        setOutput(inspect(response, { depth: null })); // Same output as console.log plus it works as well for objects with many nested properties.
-      } else {
-        setOutput(JSON.stringify(response, null, 2));
+      try {
+        const response = await command.sendCommand(formValues);
+        if (response.status === CommandResultStatus.Error) {
+          setOutput(inspect(response, { depth: null })); // Same output as console.log plus it works as well for objects with many nested properties.
+        } else {
+          setOutput(JSON.stringify(response, null, 2));
+        }
+      } catch (error) {
+        // A rejection, as when the session closes, must not leave the sheet loading.
+        setOutput(inspect(error, { depth: null }));
+      } finally {
+        setLoading(false);
       }
     }
   }, [command, formValues]);
