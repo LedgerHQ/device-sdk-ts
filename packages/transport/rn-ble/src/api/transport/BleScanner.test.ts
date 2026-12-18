@@ -28,10 +28,8 @@ const logger: LoggerPublisherService = {
   subscribers: [],
 };
 
-/** Local time of the tests: 14 Dec 2026, 15:58:30. */
 const NOW = new Date(2026, 11, 14, 15, 58, 30);
 
-/** The error that react-native-ble-plx sends for the Android scan throttle. */
 const throttleError = (retryDate: string) => ({
   errorCode: 600,
   message: "Cannot start scanning operation",

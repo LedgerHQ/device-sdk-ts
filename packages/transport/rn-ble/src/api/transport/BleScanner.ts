@@ -11,7 +11,6 @@ import {
 
 export type ScannedDevice = {
   device: Device;
-  /** Time of the last advertisement received from the device. */
   timestamp: number;
 };
 
@@ -19,29 +18,16 @@ export type BleScannerOptions = {
   manager: Pick<BleManager, "startDeviceScan" | "stopDeviceScan">;
   serviceUuids: () => string[];
   logger: LoggerPublisherService;
-  /** Minimum time between two device list updates caused by the scan. */
   updateThrottleMs: number;
 };
 
-/** A stopDeviceScan() call. A new start waits until it is done. */
 type NativeStop = { promise: Promise<void>; isDone: boolean };
 
-/** A native scan in progress. */
-type NativeScan = {
-  /** Stops the scan. Its callbacks are ignored after this call. */
-  stop: () => NativeStop;
-};
+type NativeScan = { stop: () => NativeStop };
 
-/** What the native scan is doing. */
 type ScanState =
-  /** No native scan. */
   | { name: "stopped"; lastStop: NativeStop }
-  /** No native scan until the retry date of an Android scan throttle error. */
   | { name: "throttled"; lastStop: NativeStop }
-  /**
-   * The native scan runs. `stopTimer` is set when no listener is left: the
-   * scan stops SCAN_STOP_DELAY later.
-   */
   | {
       name: "running";
       scan: NativeScan;
@@ -49,31 +35,12 @@ type ScanState =
     };
 
 /**
- * Runs one native BLE scan for all the listeners of
- * `listenToAvailableDevices()`, with one rule: the native scan runs when there
- * is at least 1 listener and no radio claim.
- * `_startOrStopScan()` applies this rule after every change.
- *
- * - A radio claim (for a connection) stops the scan at once. The listener
- *   streams stay open and keep their device list.
- * - When the last listener unsubscribes, the scan stops SCAN_STOP_DELAY later.
- *   A listener that subscribes within this delay reuses the running scan.
- * - After an Android scan throttle error, the scan stays stopped until the
- *   retry date of the error. The listeners do not get this error.
- * - Any other scan error goes to all the listeners and ends their streams.
+ * One native BLE scan shared by all the listeners. It runs when there is at
+ * least 1 listener and no radio claim (a connection in progress).
  */
 export class BleScanner {
-  /** The listeners of the device list. */
   private readonly _listeners = new Set<Subscriber<ScannedDevice[]>>();
-  /**
-   * The devices found by the scan. Kept during a radio claim, forgotten when
-   * there is no listener and no scan.
-   */
   private readonly _devicesById = new Map<string, ScannedDevice>();
-  /**
-   * The radio claims that are not released yet: 1 token for each
-   * claimRadio() call. They can overlap, for example for 2 connections.
-   */
   private readonly _radioClaims = new Set<symbol>();
   private _state: ScanState = {
     name: "stopped",
@@ -82,10 +49,6 @@ export class BleScanner {
 
   constructor(private readonly _options: BleScannerOptions) {}
 
-  /**
-   * The devices found by the scan. Subscribing adds a listener, which gets the
-   * known devices at once. Unsubscribing removes it.
-   */
   devices(): Observable<ScannedDevice[]> {
     return new Observable<ScannedDevice[]>((subscriber) => {
       this._listeners.add(subscriber);
@@ -98,12 +61,7 @@ export class BleScanner {
     });
   }
 
-  /**
-   * Claims the radio, for example for a connection: the native scan stops
-   * until the claim is released. Resolves when the native scan is stopped,
-   * with the function that releases the claim. This function can be called
-   * more than once.
-   */
+  /** Stops the scan until the returned function is called. */
   async claimRadio(): Promise<() => void> {
     const claim = Symbol("radio claim");
     this._radioClaims.add(claim);
@@ -115,7 +73,6 @@ export class BleScanner {
     };
   }
 
-  /** Applies the scan rule. Called after every change. */
   private _startOrStopScan(): void {
     const hasListeners = this._listeners.size > 0;
     const shouldScan = hasListeners && this._radioClaims.size === 0;
@@ -133,11 +90,9 @@ export class BleScanner {
           clearTimeout(state.stopTimer);
           state.stopTimer = undefined;
         } else if (this._radioClaims.size > 0) {
-          // A radio claim: stop at once.
           this._stopNativeScan("stopped");
         } else {
-          // No listener: stop later, so that a listener that comes back
-          // reuses the running scan.
+          // A listener that comes back within the delay reuses the scan.
           state.stopTimer ??= setTimeout(() => {
             this._stopNativeScan("stopped");
             this._startOrStopScan();
@@ -153,8 +108,7 @@ export class BleScanner {
 
   private _startNativeScan(lastStop: NativeStop): void {
     this._options.logger.debug("[scan] start");
-    // The devices found before a radio claim did not advertise during it.
-    // Without this, the listeners would drop them (CONNECTION_LOST_DELAY).
+    // Else the devices seen before a radio claim are dropped as lost.
     const now = Date.now();
     this._devicesById.forEach((scannedDevice) => {
       scannedDevice.timestamp = now;
@@ -211,12 +165,7 @@ export class BleScanner {
   }
 }
 
-/**
- * Starts the native scan when `lastStop` is done. Calls `onDevice` for each
- * scan result, and `onUpdate` after a result and every SCAN_TICK_INTERVAL, at
- * most once every `updateThrottleMs`. The ticks let the listeners drop a device
- * that stopped advertising (CONNECTION_LOST_DELAY).
- */
+/** The ticks let the listeners drop a device that stopped advertising. */
 function startNativeScan(params: {
   manager: BleScannerOptions["manager"];
   serviceUuids: () => string[];
@@ -289,14 +238,8 @@ function startNativeScan(params: {
 }
 
 /**
- * Android allows an app to start 5 scans in 30 seconds. RxAndroidBle (used by
- * react-native-ble-plx) refuses the next start with an error whose reason
- * gives the time when a start is allowed again, in the local time of the
- * phone, for example:
+ * Android allows 5 scan starts in 30 s. The error reason looks like:
  * "Undocumented scan throttle (code 2147483646), suggested retry date is Wed Dec 17 18:42:05 GMT+01:00 2026"
- *
- * @returns The time to wait before the next start, or undefined if the error
- * is not a scan throttle error.
  */
 export function getScanThrottleWait(
   error: unknown,
@@ -316,7 +259,7 @@ export function getScanThrottleWait(
   const retryDate = new Date(now);
   retryDate.setHours(Number(time[1]), Number(time[2]), Number(time[3]), 0);
   let wait = retryDate.getTime() - now.getTime();
-  // The retry date can be on the next day (or the previous day) of `now`.
+  // The retry date can be on the next or previous day.
   const halfDay = 12 * 3600e3;
   if (wait < -halfDay) wait += 2 * halfDay;
   if (wait > halfDay) wait -= 2 * halfDay;

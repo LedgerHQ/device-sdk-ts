@@ -145,11 +145,7 @@ export class RNBleTransport implements Transport {
     return from([]);
   }
 
-  /**
-   * Does nothing. To stop the discovery, unsubscribe from
-   * `listenToAvailableDevices()`: the native scan stops SCAN_STOP_DELAY after
-   * the last listener unsubscribes.
-   */
+  /** Does nothing: unsubscribe from listenToAvailableDevices() instead. */
   stopDiscovering(): Promise<void> {
     this._logger.debug("[stopDiscovering] no-op: unsubscribe to stop");
     return Promise.resolve();
@@ -280,9 +276,7 @@ export class RNBleTransport implements Transport {
           },
         });
 
-        // The scan can still list a connected device: for example, a device
-        // found just before its connection is kept for CONNECTION_LOST_DELAY.
-        // Its connected entry is the one to keep.
+        // The scan can still list a device that just connected.
         const connectedIds = new Set(connectedDevices.map(({ id }) => id));
         return [
           ...connectedDevices,
@@ -374,8 +368,6 @@ export class RNBleTransport implements Transport {
       },
     );
 
-    // The connection claims the radio: the scan stops until the connection
-    // succeeds or fails. The open listenToAvailableDevices() streams stay open.
     const releaseRadio = await this._scanner.claimRadio();
     try {
       return await this._establishConnection(params);
@@ -629,10 +621,8 @@ export class RNBleTransport implements Transport {
     });
     let reconnectionTryCount = 0;
 
-    // The reconnection claims the radio for all its attempts. The scan starts
-    // again only once, when the reconnection succeeds, fails or is cancelled.
-    // Restarting it between attempts could reach the Android limit of scan
-    // starts. The open listenToAvailableDevices() streams stay open.
+    // One claim for all the attempts: a restart between attempts could reach
+    // the Android limit of scan starts.
     const releaseRadio = await this._scanner.claimRadio();
     try {
       await this._safeCancel(deviceId);

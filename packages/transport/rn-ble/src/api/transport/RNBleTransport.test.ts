@@ -1038,8 +1038,6 @@ describe("RNBleTransport", () => {
 
       it("should list a connected device once, as connected, when the scan also finds it", async () => {
         const transport = buildTransport({
-          // The connected device is still in the scan results, for example
-          // because it was found just before its connection.
           startDeviceScan: scanThat((listener) =>
             setInterval(() => {
               listener(null, {
@@ -1552,13 +1550,6 @@ describe("RNBleTransport", () => {
       return device;
     }
 
-    /**
-     * Builds a transport where:
-     * - each startDeviceScan call stores its listener in `scanListeners`,
-     * - connectToDevice is given by the test,
-     * - the tryToReconnect callback of each connection is stored in
-     *   `tryToReconnectByDeviceId`.
-     */
     function buildTransport(
       connectToDevice: ReturnType<typeof vi.fn> = vi
         .fn()
@@ -1675,8 +1666,7 @@ describe("RNBleTransport", () => {
       expect((await result).isRight()).toBe(true);
       await vi.advanceTimersByTimeAsync(100);
 
-      // THEN the scan starts again, and the device found before the pause is
-      // still in the list
+      // THEN the scan starts again, and the device found before is still listed
       expect(startDeviceScan).toHaveBeenCalledTimes(2);
       expect(listener.lastIds()).toEqual(["A"]);
 
