@@ -98,51 +98,70 @@ describe("BleScanner", () => {
   });
 
   it("should start the scan with the first listener and send the known devices at once", () => {
+    // GIVEN
     const { scanner, manager } = setup();
 
+    // WHEN
     const listener = track(listen(scanner));
 
+    // THEN
     expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     expect(listener.state.emissions).toEqual([[]]);
   });
 
   it("should give a new listener the known devices without a new scan start", () => {
+    // GIVEN
     const { scanner, manager, lastScanCallback } = setup();
     track(listen(scanner));
     lastScanCallback()(null, { id: "A" });
 
+    // WHEN
     const second = track(listen(scanner));
 
+    // THEN
     expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     expect(second.lastIds()).toEqual(["A"]);
   });
 
   it("should send the list at every tick while the scan runs, and not during a radio claim", async () => {
+    // GIVEN
     const { scanner } = setup();
     const listener = track(listen(scanner));
 
+    // WHEN
     await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL * 3);
+
+    // THEN
     expect(listener.state.emissions).toHaveLength(4);
 
+    // WHEN
     await scanner.claimRadio();
     await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL * 3);
+
+    // THEN
     expect(listener.state.emissions).toHaveLength(4);
   });
 
   describe("claimRadio", () => {
     it("should stop the scan, and start it again with the known devices when it ends", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = track(listen(scanner));
       lastScanCallback()(null, { id: "A" });
 
+      // WHEN
       const release = await scanner.claimRadio();
-      expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(10e3);
 
+      // THEN
+      expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+
+      // WHEN
+      await vi.advanceTimersByTimeAsync(10e3);
       release();
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
       await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
-      // The timestamp is refreshed, so that the device is not dropped as lost.
+
+      // THEN the timestamp is refreshed, so the device is not dropped as lost
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
       expect(listener.state.emissions.at(-1)).toEqual([
         { device: { id: "A" }, timestamp: NOW.getTime() + 10e3 },
       ]);
@@ -150,6 +169,7 @@ describe("BleScanner", () => {
     });
 
     it("should resolve only when the native scan is stopped, and start the next scan after it", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       let endStop = () => {};
       manager.stopDeviceScan.mockReturnValueOnce(
@@ -159,22 +179,28 @@ describe("BleScanner", () => {
       );
       track(listen(scanner));
 
+      // WHEN
       let release: (() => void) | undefined;
       void scanner.claimRadio().then((r) => {
         release = r;
       });
       await vi.advanceTimersByTimeAsync(0);
+
+      // THEN
       expect(release).toBeUndefined();
 
+      // WHEN
       endStop();
       await vi.advanceTimersByTimeAsync(0);
-      expect(release).toBeDefined();
       release!();
       await vi.advanceTimersByTimeAsync(0);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
     it("should not start a new scan before the last native stop is done", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       let endStop = () => {};
       manager.stopDeviceScan.mockReturnValueOnce(
@@ -186,68 +212,93 @@ describe("BleScanner", () => {
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY);
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
 
+      // WHEN
       track(listen(scanner));
       await vi.advanceTimersByTimeAsync(0);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
 
+      // WHEN
       endStop();
       await vi.advanceTimersByTimeAsync(0);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
     it("should start the scan again only when all the overlapping radio claims are released", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       track(listen(scanner));
-
       const releaseFirst = await scanner.claimRadio();
       const releaseSecond = await scanner.claimRadio();
+
+      // WHEN
       releaseFirst();
       releaseFirst();
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
 
+      // WHEN
       releaseSecond();
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
     it("should start the scan when the radio claim is released, for a listener that subscribed during it", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       const release = await scanner.claimRadio();
 
+      // WHEN
       const listener = track(listen(scanner));
+
+      // THEN
       expect(manager.startDeviceScan).not.toHaveBeenCalled();
       expect(listener.state.emissions).toEqual([[]]);
 
+      // WHEN
       release();
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
     it("should not start the scan when the radio claim is released if the last listener left during it", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
       lastScanCallback()(null, { id: "A" });
       const release = await scanner.claimRadio();
 
+      // WHEN
       listener.subscription.unsubscribe();
       release();
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
-      expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
 
-      // The devices are forgotten: there was no listener and no scan.
+      // THEN the scan stays stopped and the devices are forgotten
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
       const next = track(listen(scanner));
       expect(next.state.emissions).toEqual([[]]);
     });
 
     it("should ignore the results and errors of a stopped scan", async () => {
+      // GIVEN
       const { scanner, lastScanCallback } = setup();
       const listener = track(listen(scanner));
       const oldScanCallback = lastScanCallback();
       const release = await scanner.claimRadio();
       release();
 
+      // WHEN
       oldScanCallback(null, { id: "late" });
       oldScanCallback(new Error("late error"), null);
       await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
 
+      // THEN
       expect(listener.lastIds()).toEqual([]);
       expect(listener.state.error).toBeUndefined();
     });
@@ -255,44 +306,61 @@ describe("BleScanner", () => {
 
   describe("last listener", () => {
     it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes, and forget the devices", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
       lastScanCallback()(null, { id: "A" });
 
+      // WHEN
       listener.subscription.unsubscribe();
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
+
+      // THEN
       expect(manager.stopDeviceScan).not.toHaveBeenCalled();
 
+      // WHEN
       await vi.advanceTimersByTimeAsync(1);
+
+      // THEN
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
       const next = track(listen(scanner));
       expect(next.state.emissions[0]).toEqual([]);
     });
 
     it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
       lastScanCallback()(null, { id: "A" });
 
+      // WHEN
       listener.subscription.unsubscribe();
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
       const next = track(listen(scanner));
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
 
+      // THEN
       expect(manager.stopDeviceScan).not.toHaveBeenCalled();
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
       expect(next.lastIds()).toEqual(["A"]);
     });
 
     it("should stop the scan at once for a radio claim during SCAN_STOP_DELAY", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       listen(scanner).subscription.unsubscribe();
 
+      // WHEN
       const release = await scanner.claimRadio();
+
+      // THEN
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
+
+      // WHEN
       release();
       await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
 
+      // THEN
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
@@ -300,85 +368,117 @@ describe("BleScanner", () => {
 
   describe("scan errors", () => {
     it("should not send the Android scan throttle error to the listeners, and retry the start every second", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = track(listen(scanner));
       lastScanCallback()(null, { id: "A" });
 
+      // WHEN
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
+      await vi.advanceTimersByTimeAsync(RETRY - 1);
 
+      // THEN
       expect(listener.state.error).toBeUndefined();
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(RETRY - 1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
+
+      // WHEN
       await vi.advanceTimersByTimeAsync(1);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
 
+      // WHEN the retry is refused too
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
       await vi.advanceTimersByTimeAsync(RETRY);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(3);
       expect(listener.lastIds()).toEqual(["A"]);
     });
 
     it("should handle the Android scan throttle error when startDeviceScan rejects", async () => {
+      // GIVEN
       const { scanner, manager } = setup();
       manager.startDeviceScan.mockRejectedValueOnce(SCAN_THROTTLE_ERROR);
-      const listener = track(listen(scanner));
-      await vi.advanceTimersByTimeAsync(0);
 
-      expect(listener.state.error).toBeUndefined();
+      // WHEN
+      const listener = track(listen(scanner));
       await vi.advanceTimersByTimeAsync(RETRY);
+
+      // THEN
+      expect(listener.state.error).toBeUndefined();
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
     it("should not start the scan during the Android scan throttle wait, even when a radio claim is released", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       track(listen(scanner));
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
 
+      // WHEN
       const release = await scanner.claimRadio();
       release();
       track(listen(scanner));
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
 
+      // WHEN
       await vi.advanceTimersByTimeAsync(RETRY);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
     it("should not start the scan after the Android scan throttle wait when no listener is left", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       listen(scanner).subscription.unsubscribe();
 
+      // WHEN
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
       await vi.advanceTimersByTimeAsync(RETRY * 30);
 
+      // THEN
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
     });
 
     it("should send any other scan error to all the listeners, and start a new scan for the next listener", async () => {
+      // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const first = listen(scanner);
       const second = listen(scanner);
       const scanError = new Error("scan error");
 
+      // WHEN
       lastScanCallback()(scanError, null);
 
+      // THEN
       expect(first.state.error).toBe(scanError);
       expect(second.state.error).toBe(scanError);
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
 
+      // WHEN
       const third = track(listen(scanner));
       await vi.advanceTimersByTimeAsync(0);
+
+      // THEN
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
       expect(third.state.emissions).toEqual([[]]);
     });
 
     it("should send an error to the listeners for a null device", () => {
+      // GIVEN
       const { scanner, lastScanCallback } = setup();
       const listener = listen(scanner);
 
+      // WHEN
       lastScanCallback()(null, null);
 
+      // THEN
       expect(listener.state.error).toEqual(
         new Error("Null device in startDeviceScan callback"),
       );
@@ -388,14 +488,22 @@ describe("BleScanner", () => {
 
 describe("isScanThrottleError", () => {
   it("should detect the Android scan throttle error", () => {
-    expect(isScanThrottleError(SCAN_THROTTLE_ERROR)).toBe(true);
+    // WHEN
+    const result = isScanThrottleError(SCAN_THROTTLE_ERROR);
+
+    // THEN
+    expect(result).toBe(true);
   });
 
-  it("should not detect other errors", () => {
-    expect(isScanThrottleError(new Error("scan throttle"))).toBe(false);
-    expect(isScanThrottleError({ errorCode: 600, reason: "Other" })).toBe(
-      false,
-    );
-    expect(isScanThrottleError(undefined)).toBe(false);
+  it.each([
+    ["an Error", new Error("scan throttle")],
+    ["another ScanStartFailed reason", { errorCode: 600, reason: "Other" }],
+    ["undefined", undefined],
+  ])("should not detect %s", (_, error) => {
+    // WHEN
+    const result = isScanThrottleError(error);
+
+    // THEN
+    expect(result).toBe(false);
   });
 });
