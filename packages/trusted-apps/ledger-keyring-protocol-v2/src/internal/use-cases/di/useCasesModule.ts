@@ -14,6 +14,10 @@ import { GetMembersWithDeviceUseCase } from "@internal/use-cases/members/GetMemb
 import { GetMembersWithKeyPairUseCase } from "@internal/use-cases/members/GetMembersWithKeyPairUseCase";
 import { RemoveMembersWithDeviceUseCase } from "@internal/use-cases/members/RemoveMembersWithDeviceUseCase";
 import { RemoveMembersWithKeyPairUseCase } from "@internal/use-cases/members/RemoveMembersWithKeyPairUseCase";
+import { AcceptMembershipRequestWithDeviceUseCase } from "@internal/use-cases/pairing/AcceptMembershipRequestWithDeviceUseCase";
+import { AcceptMembershipRequestWithKeyPairUseCase } from "@internal/use-cases/pairing/AcceptMembershipRequestWithKeyPairUseCase";
+import { RequestMembershipWithDeviceUseCase } from "@internal/use-cases/pairing/RequestMembershipWithDeviceUseCase";
+import { RequestMembershipWithKeyPairUseCase } from "@internal/use-cases/pairing/RequestMembershipWithKeyPairUseCase";
 import { CloseStreamWithDeviceUseCase } from "@internal/use-cases/stream/CloseStreamWithDeviceUseCase";
 import { CloseStreamWithKeyPairUseCase } from "@internal/use-cases/stream/CloseStreamWithKeyPairUseCase";
 import { CreateTreeWithDeviceUseCase } from "@internal/use-cases/tree/CreateTreeWithDeviceUseCase";
@@ -38,6 +42,12 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
         GetEncryptionKeyWithDeviceUseCase,
       );
       bind(useCasesTypes.DeleteTreeUseCase).to(DeleteTreeWithDeviceUseCase);
+      bind(useCasesTypes.RequestMembershipUseCase).to(
+        RequestMembershipWithDeviceUseCase,
+      );
+      bind(useCasesTypes.AcceptMembershipRequestUseCase).to(
+        AcceptMembershipRequestWithDeviceUseCase,
+      );
     } else {
       bind(useCasesTypes.AuthenticateUseCase).to(
         AuthenticateWithKeyPairUseCase,
@@ -53,5 +63,11 @@ export const useCasesModuleFactory = (mode: LKRPV2Mode["mode"]) =>
         GetEncryptionKeyWithKeyPairUseCase,
       );
       bind(useCasesTypes.DeleteTreeUseCase).to(DeleteTreeWithKeyPairUseCase);
+      bind(useCasesTypes.RequestMembershipUseCase).to(
+        RequestMembershipWithKeyPairUseCase,
+      );
+      bind(useCasesTypes.AcceptMembershipRequestUseCase).to(
+        AcceptMembershipRequestWithKeyPairUseCase,
+      );
     }
   });
