@@ -20,7 +20,7 @@ import { Left, Right } from "purify-ts";
 import { firstValueFrom, Subject, Subscription } from "rxjs";
 import { beforeEach, expect } from "vitest";
 
-import { CONNECTION_LOST_DELAY } from "@api/model/Const";
+import { CONNECTION_LOST_DELAY, SCAN_STOP_DELAY } from "@api/model/Const";
 import {
   BleNotSupported,
   BlePermissionsNotGranted,
@@ -473,7 +473,8 @@ describe("RNBleTransport", () => {
   });
 
   describe("stopDiscovering", () => {
-    it("should call ble manager stop scan on stop discovering", () => {
+    it("should do nothing: unsubscribing is what stops the scan", async () => {
+      // GIVEN
       const stopDeviceScan = vi.fn();
       const bleManager = createMockBleManager({
         stopDeviceScan,
@@ -488,9 +489,11 @@ describe("RNBleTransport", () => {
         )
         .build();
 
-      transport.stopDiscovering();
+      // WHEN
+      await transport.stopDiscovering();
 
-      expect(stopDeviceScan).toHaveBeenCalled();
+      // THEN
+      expect(stopDeviceScan).not.toHaveBeenCalled();
     });
   });
 
@@ -1036,6 +1039,38 @@ describe("RNBleTransport", () => {
         });
       });
 
+      it("should list a connected device once, as connected, when the scan also finds it", async () => {
+        // GIVEN
+        const transport = buildTransport({
+          startDeviceScan: scanThat((listener) =>
+            setInterval(() => {
+              listener(null, {
+                id: CONNECTED_DEVICE.id,
+                localName: CONNECTED_DEVICE.name,
+                serviceUUIDs: ["ledgerId"],
+                rssi: 2,
+              });
+              reportScannedDevice(listener);
+            }, 100),
+          ),
+          connectedDevices: [connectedDevice()],
+        });
+
+        // WHEN
+        const emissions = recordEmissions(transport);
+        await vi.advanceTimersByTimeAsync(3 * UPDATE_INTERVAL_MS);
+
+        // THEN
+        emissions.forEach(({ devices }) => {
+          const ids = devices.map(({ id }) => id);
+          expect(ids).toEqual([...new Set(ids)]);
+        });
+        expect(emissions.at(-1)?.devices).toEqual([
+          CONNECTED_DEVICE,
+          SCANNED_DEVICE,
+        ]);
+      });
+
       it("should then emit at most one update per second", async () => {
         const transport = buildTransport({
           // A nearby device advertises every 10 ms.
@@ -1488,6 +1523,383 @@ describe("RNBleTransport", () => {
 
       expect(res).toEqual(Right(undefined));
       expect(fakeOnDisconnect).toHaveBeenCalled();
+    });
+  });
+
+  describe("scan lifecycle", () => {
+    type ScanListener = (
+      error: unknown,
+      device: Partial<Device> | null,
+    ) => void;
+
+    function deferred<T>() {
+      let resolve!: (value: T) => void;
+      let reject!: (reason: unknown) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    function scannedDevice(id: string): Partial<Device> {
+      return { id, localName: id, serviceUUIDs: ["ledgerId"], rssi: 1 };
+    }
+
+    function connectedMockDevice(id: string): Device {
+      const device = createMockDevice({ id, localName: id });
+      Object.assign(device, {
+        discoverAllServicesAndCharacteristics: vi
+          .fn()
+          .mockResolvedValue(device),
+      });
+      return device;
+    }
+
+    function buildTransport(
+      connectToDevice: ReturnType<typeof vi.fn> = vi
+        .fn()
+        .mockImplementation((id: string) =>
+          Promise.resolve(connectedMockDevice(id)),
+        ),
+    ) {
+      const scanListeners: ScanListener[] = [];
+      const startDeviceScan = vi
+        .fn()
+        .mockImplementation(
+          (_uuids: string[], _options: unknown, listener: ScanListener) => {
+            scanListeners.push(listener);
+            return Promise.resolve();
+          },
+        );
+      const stopDeviceScan = vi.fn().mockResolvedValue(undefined);
+      const tryToReconnectByDeviceId = new Map<string, () => Promise<void>>();
+
+      const bleManager = createMockBleManager({
+        startDeviceScan,
+        stopDeviceScan,
+        connectToDevice,
+        connectedDevices: vi.fn().mockResolvedValue([]),
+        discoverAllServicesAndCharacteristicsForDevice: vi
+          .fn()
+          .mockImplementation((id: string) =>
+            Promise.resolve(connectedMockDevice(id)),
+          ),
+        onDeviceDisconnected: vi.fn().mockReturnValue({ remove: vi.fn() }),
+      });
+
+      const transport = new TestTransportBuilder()
+        .withBleManager(bleManager)
+        .withDeviceConnectionStateMachineFactory(
+          (args) =>
+            ({
+              sendApdu: vi.fn(),
+              setDependencies: vi.fn(),
+              setupConnection: vi.fn().mockResolvedValue(undefined),
+              eventDeviceConnected: vi.fn(),
+              closeConnection: vi.fn(),
+              ...(tryToReconnectByDeviceId.set(
+                args.deviceId,
+                args.tryToReconnect as () => Promise<void>,
+              ) && {}),
+            }) as unknown as DeviceConnectionStateMachine<RNBleApduSenderDependencies>,
+        )
+        .withDeviceApduSenderFactory(() => ({
+          setupConnection: vi.fn().mockResolvedValue(undefined),
+        }))
+        .build();
+
+      const lastScanListener = () => scanListeners[scanListeners.length - 1]!;
+
+      return {
+        transport,
+        startDeviceScan,
+        stopDeviceScan,
+        lastScanListener,
+        tryToReconnectByDeviceId,
+      };
+    }
+
+    function listen(transport: RNBleTransport) {
+      const state = {
+        emissions: [] as TransportDiscoveredDevice[][],
+        isCompleted: false,
+        error: undefined as unknown,
+      };
+      const sub = transport.listenToAvailableDevices().subscribe({
+        next: (devices) => state.emissions.push(devices),
+        complete: () => {
+          state.isCompleted = true;
+        },
+        error: (error) => {
+          state.error = error;
+        },
+      });
+      const lastIds = () => (state.emissions.at(-1) ?? []).map((d) => d.id);
+      return { state, sub, lastIds };
+    }
+
+    /** A listener that found device A, and a connection to B that waits for `connection`. */
+    async function listenThenConnect() {
+      vi.useFakeTimers();
+      const connection = deferred<Device>();
+      const built = buildTransport(vi.fn().mockReturnValue(connection.promise));
+      const listener = listen(built.transport);
+      subscription = listener.sub;
+      await vi.advanceTimersByTimeAsync(100);
+      built.lastScanListener()(null, scannedDevice("A"));
+      await vi.advanceTimersByTimeAsync(1100);
+      const result = built.transport.connect({
+        deviceId: "B",
+        onDisconnect: vi.fn(),
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      return { ...built, listener, connection, result };
+    }
+
+    it("should stop the scan and keep the listener stream open and silent during a connection", async () => {
+      // GIVEN
+      const { listener, startDeviceScan, stopDeviceScan } =
+        await listenThenConnect();
+      const emissionsAtConnection = listener.state.emissions.length;
+
+      // WHEN
+      await vi.advanceTimersByTimeAsync(5000);
+
+      // THEN
+      expect(stopDeviceScan).toHaveBeenCalled();
+      expect(startDeviceScan).toHaveBeenCalledTimes(1);
+      expect(listener.state.isCompleted).toBe(false);
+      expect(listener.state.emissions.length).toBe(emissionsAtConnection);
+    });
+
+    it("should start the scan again after a connection, with the devices found before", async () => {
+      // GIVEN
+      const { listener, startDeviceScan, connection, result } =
+        await listenThenConnect();
+
+      // WHEN
+      connection.resolve(connectedMockDevice("B"));
+      await result;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // THEN
+      expect((await result).isRight()).toBe(true);
+      expect(startDeviceScan).toHaveBeenCalledTimes(2);
+      expect(listener.lastIds()).toEqual(["A"]);
+      expect(listener.state.isCompleted).toBe(false);
+    });
+
+    it("should send the new scan results to the same listener after a connection", async () => {
+      // GIVEN
+      const { listener, lastScanListener, connection, result } =
+        await listenThenConnect();
+      connection.resolve(connectedMockDevice("B"));
+      await result;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      lastScanListener()(null, scannedDevice("C"));
+      await vi.advanceTimersByTimeAsync(1100);
+
+      // THEN
+      expect(listener.lastIds()).toEqual(expect.arrayContaining(["A", "C"]));
+      expect(listener.state.isCompleted).toBe(false);
+    });
+
+    it("should start the scan again after a failed connection", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, startDeviceScan } = buildTransport(
+        vi.fn().mockRejectedValue(new Error("connection failed")),
+      );
+      const listener = listen(transport);
+      subscription = listener.sub;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      const result = await transport.connect({
+        deviceId: "B",
+        onDisconnect: vi.fn(),
+      });
+      await vi.advanceTimersByTimeAsync(100);
+
+      // THEN
+      expect(result.isLeft()).toBe(true);
+      expect(startDeviceScan).toHaveBeenCalledTimes(2);
+      expect(listener.state.isCompleted).toBe(false);
+    });
+
+    it("should start the scan again only when all the overlapping connections are done", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const connections = {
+        B: deferred<Device>(),
+        C: deferred<Device>(),
+      };
+      const { transport, startDeviceScan } = buildTransport(
+        vi
+          .fn()
+          .mockImplementation(
+            (id: "B" | "C") => connections[id].promise as Promise<Device>,
+          ),
+      );
+      subscription = listen(transport).sub;
+      await vi.advanceTimersByTimeAsync(100);
+      const resultB = transport.connect({
+        deviceId: "B",
+        onDisconnect: vi.fn(),
+      });
+      const resultC = transport.connect({
+        deviceId: "C",
+        onDisconnect: vi.fn(),
+      });
+      await vi.advanceTimersByTimeAsync(0);
+
+      // WHEN the first connection is done
+      connections.B.resolve(connectedMockDevice("B"));
+      await resultB;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // THEN
+      expect(startDeviceScan).toHaveBeenCalledTimes(1);
+
+      // WHEN the second connection is done
+      connections.C.resolve(connectedMockDevice("C"));
+      await resultC;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // THEN
+      expect(startDeviceScan).toHaveBeenCalledTimes(2);
+    });
+
+    it("should keep the listener stream open during a reconnection, and start the scan again only once after the failed attempts", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const connectToDevice = vi
+        .fn()
+        .mockImplementationOnce((id: string) =>
+          Promise.resolve(connectedMockDevice(id)),
+        )
+        .mockRejectedValueOnce(new Error("attempt 1 failed"))
+        .mockRejectedValueOnce(new Error("attempt 2 failed"))
+        .mockImplementation((id: string) =>
+          Promise.resolve(connectedMockDevice(id)),
+        );
+      const { transport, startDeviceScan, tryToReconnectByDeviceId } =
+        buildTransport(connectToDevice);
+      const listener = listen(transport);
+      subscription = listener.sub;
+      await vi.advanceTimersByTimeAsync(100);
+      await transport.connect({ deviceId: "B", onDisconnect: vi.fn() });
+      await vi.advanceTimersByTimeAsync(100);
+      expect(startDeviceScan).toHaveBeenCalledTimes(2);
+
+      // WHEN the device disconnects and the transport reconnects to it
+      await tryToReconnectByDeviceId.get("B")!();
+      await vi.advanceTimersByTimeAsync(1000);
+
+      // THEN 3 attempts, 1 scan restart, and the stream stays open
+      expect(connectToDevice).toHaveBeenCalledTimes(4);
+      expect(startDeviceScan).toHaveBeenCalledTimes(3);
+      expect(listener.state.isCompleted).toBe(false);
+    });
+
+    it("should start the scan again when all the reconnection attempts fail", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const connectToDevice = vi
+        .fn()
+        .mockImplementationOnce((id: string) =>
+          Promise.resolve(connectedMockDevice(id)),
+        )
+        .mockRejectedValue(new Error("attempt failed"));
+      const { transport, startDeviceScan, tryToReconnectByDeviceId } =
+        buildTransport(connectToDevice);
+      const listener = listen(transport);
+      subscription = listener.sub;
+      await vi.advanceTimersByTimeAsync(100);
+      await transport.connect({ deviceId: "B", onDisconnect: vi.fn() });
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      await tryToReconnectByDeviceId.get("B")!();
+      await vi.advanceTimersByTimeAsync(1000);
+
+      // THEN 1 connection + 1 attempt + 5 retries, then 1 scan restart
+      expect(connectToDevice).toHaveBeenCalledTimes(7);
+      expect(startDeviceScan).toHaveBeenCalledTimes(3);
+      expect(listener.state.isCompleted).toBe(false);
+    });
+
+    it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, stopDeviceScan } = buildTransport();
+      const listener = listen(transport);
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      listener.sub.unsubscribe();
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY);
+
+      // THEN
+      expect(stopDeviceScan).toHaveBeenCalledTimes(1);
+    });
+
+    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, startDeviceScan, stopDeviceScan } = buildTransport();
+      listen(transport).sub.unsubscribe();
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
+
+      // WHEN
+      subscription = listen(transport).sub;
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+
+      // THEN
+      expect(stopDeviceScan).not.toHaveBeenCalled();
+      expect(startDeviceScan).toHaveBeenCalledTimes(1);
+    });
+
+    it("should keep the scan running for the other listeners when one listener unsubscribes", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, stopDeviceScan, lastScanListener } = buildTransport();
+      const first = listen(transport);
+      const second = listen(transport);
+      subscription = second.sub;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      first.sub.unsubscribe();
+      await vi.advanceTimersByTimeAsync(2000);
+      lastScanListener()(null, scannedDevice("A"));
+      await vi.advanceTimersByTimeAsync(1100);
+
+      // THEN
+      expect(stopDeviceScan).not.toHaveBeenCalled();
+      expect(second.lastIds()).toEqual(["A"]);
+    });
+
+    it("should keep the streams open and the scan running on stopDiscovering", async () => {
+      // GIVEN
+      vi.useFakeTimers();
+      const { transport, stopDeviceScan, lastScanListener } = buildTransport();
+      const listener = listen(transport);
+      subscription = listener.sub;
+      await vi.advanceTimersByTimeAsync(100);
+
+      // WHEN
+      await transport.stopDiscovering();
+      lastScanListener()(null, scannedDevice("A"));
+      await vi.advanceTimersByTimeAsync(1100);
+
+      // THEN
+      expect(listener.state.isCompleted).toBe(false);
+      expect(stopDeviceScan).not.toHaveBeenCalled();
+      expect(listener.lastIds()).toEqual(["A"]);
     });
   });
 });

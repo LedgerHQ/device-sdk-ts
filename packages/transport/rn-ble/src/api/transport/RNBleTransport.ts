@@ -35,12 +35,10 @@ import {
   first,
   from,
   type Observable,
-  ReplaySubject,
   retry,
   type Subscription,
   switchMap,
   tap,
-  throttleTime,
 } from "rxjs";
 
 import {
@@ -58,6 +56,7 @@ import {
   PeerRemovedPairingError,
 } from "@api/model/Errors";
 import { type PermissionsService } from "@api/permissions/PermissionsService";
+import { BleScanner } from "@api/transport/BleScanner";
 import {
   RNBleApduSender,
   type RNBleApduSenderConstructorArgs,
@@ -66,11 +65,6 @@ import {
 } from "@api/transport/RNBleApduSender";
 
 export const rnBleTransportIdentifier = "RN_BLE";
-
-type InternalScannedDevice = {
-  device: Device;
-  timestamp: number;
-};
 
 export class RNBleTransport implements Transport {
   private _logger: LoggerPublisherService;
@@ -83,6 +77,7 @@ export class RNBleTransport implements Transport {
   private _reconnectionSubscription: Maybe<Subscription>;
   private readonly _bleStateSubject: BehaviorSubject<State> =
     new BehaviorSubject<State>(State.Unknown);
+  private readonly _scanner: BleScanner;
 
   constructor(
     private readonly _deviceModelDataSource: DeviceModelDataSource,
@@ -108,6 +103,12 @@ export class RNBleTransport implements Transport {
     this._logger = _loggerServiceFactory("ReactNativeBleTransport");
     this._deviceConnectionsById = new Map();
     this._reconnectionSubscription = Maybe.zero();
+    this._scanner = new BleScanner({
+      manager: this._manager,
+      serviceUuids: () => this._deviceModelDataSource.getBluetoothServices(),
+      logger: this._logger,
+      updateThrottleMs: this._scanThrottleDelayMs,
+    });
     // FIXME: we should have a destroy method to unregister the onStateChange listener
     let lastBleStateIsUnknown = false;
     this._manager.onStateChange((state) => {
@@ -144,18 +145,11 @@ export class RNBleTransport implements Transport {
     return from([]);
   }
 
-  /**
-   * Stops the device scanning operation currently in progress.
-   *
-   * @return {Promise<void>} A promise that resolves once the device scanning has been successfully stopped.
-   */
-  async stopDiscovering(): Promise<void> {
-    await this._stopScanning();
+  /** Does nothing: unsubscribe from listenToAvailableDevices() instead. */
+  stopDiscovering(): Promise<void> {
+    this._logger.debug("[stopDiscovering] no-op: unsubscribe to stop");
+    return Promise.resolve();
   }
-
-  private _scannedDevicesSubject: BehaviorSubject<InternalScannedDevice[]> =
-    new BehaviorSubject<InternalScannedDevice[]>([]);
-  private _startedScanningSubscriber: Subscription | undefined = undefined;
 
   /**
    * Returns an observable that emits a value when the prerequisites for scanning are met.
@@ -208,118 +202,6 @@ export class RNBleTransport implements Transport {
     );
   }
 
-  private _startScanning() {
-    if (this._startedScanningSubscriber != undefined) {
-      this._logger.info("[startScanning] !! startScanning already started");
-      return;
-    }
-
-    //Reset the scanned devices list as new scan will start
-    this._scannedDevicesSubject.next([]);
-
-    this._logger.info("[startScanning] startScanning");
-
-    this._startedScanningSubscriber = from([true])
-      .pipe(
-        switchMap(() => {
-          const subject = new ReplaySubject<InternalScannedDevice[]>(1);
-          const devicesById = new Map<string, InternalScannedDevice>();
-
-          this._logger.info("[startScanning] startDeviceScan");
-          this._manager
-            .startDeviceScan(
-              this._deviceModelDataSource.getBluetoothServices(),
-              { allowDuplicates: true },
-              (error, rnDevice) => {
-                if (error) {
-                  this._logger.error(
-                    "[startScanning] Error in startDeviceScan callback",
-                    {
-                      data: { error, rnDevice },
-                    },
-                  );
-                  subject.error(error);
-                  return;
-                }
-                if (!rnDevice) {
-                  this._logger.warn(
-                    "[startScanning] Null Device in startDeviceScan callback",
-                    {
-                      data: { rnDevice },
-                    },
-                  );
-                  subject.error(
-                    new Error("Null device in startDeviceScan callback"),
-                  );
-                  return;
-                }
-                devicesById.set(rnDevice.id, {
-                  device: rnDevice,
-                  timestamp: Date.now(),
-                });
-                subject.next(Array.from(devicesById.values()));
-              },
-            )
-            .catch((e) => {
-              subject.error(e);
-              this._logger.error(
-                "[startScanning] Error while calling startDeviceScan",
-                {
-                  data: { error: e },
-                },
-              );
-            });
-
-          this._logger.debug("[startScanning] after startDeviceScan");
-
-          /**
-           * In case there is no update from startDeviceScan, we still emit the
-           * list of devices. This is useful for instance if there is only 1 device
-           * in the vicinity and it just got turned off. It will not "advertise"
-           * anymore so startDeviceScan won't trigger.
-           */
-          const interval = setInterval(() => {
-            subject.next(Array.from(devicesById.values()));
-          }, 1000);
-
-          return subject.pipe(
-            finalize(() => {
-              this._logger.debug("[startScanning] finalize");
-              subject.complete();
-              clearInterval(interval);
-              this._stopScanning();
-            }),
-          );
-        }),
-        throttleTime(this._scanThrottleDelayMs),
-      )
-      .subscribe({
-        next: (devices) => {
-          this._scannedDevicesSubject.next(devices);
-        },
-        error: (error) => {
-          this._logger.error("[startScanning] Error while scanning", {
-            data: { error },
-          });
-          this._scannedDevicesSubject.error(error);
-        },
-      });
-  }
-
-  private async _stopScanning(): Promise<void> {
-    this._logger.debug("[stopScanning] stopScanning");
-    await this._manager.stopDeviceScan();
-    //Stop listening the observable from this._startScanning()
-    this._startedScanningSubscriber?.unsubscribe();
-    this._startedScanningSubscriber = undefined;
-    this._scannedDevicesSubject.complete();
-    this._scannedDevicesSubject = new BehaviorSubject<InternalScannedDevice[]>(
-      [],
-    );
-
-    return;
-  }
-
   /**
    * Listens to known devices and emits updates when new devices are discovered or when properties of existing devices are updated.
    *
@@ -327,8 +209,7 @@ export class RNBleTransport implements Transport {
    */
   listenToAvailableDevices(): Observable<TransportDiscoveredDevice[]> {
     return this._waitForScanningPrerequisites().pipe(
-      tap(() => this._startScanning()),
-      switchMap(() => this._scannedDevicesSubject),
+      switchMap(() => this._scanner.devices()),
       switchMap(async (internalScannedDevices) => {
         const eitherScannedDevices = internalScannedDevices
           .filter(
@@ -395,8 +276,12 @@ export class RNBleTransport implements Transport {
           },
         });
 
-        /** We return both connected and scanned devices, as scanned devices don't include connected devices */
-        return [...connectedDevices, ...scannedDevices];
+        // The scan can still list a device that just connected.
+        const connectedIds = new Set(connectedDevices.map(({ id }) => id));
+        return [
+          ...connectedDevices,
+          ...scannedDevices.filter(({ id }) => !connectedIds.has(id)),
+        ];
       }),
     );
   }
@@ -483,7 +368,18 @@ export class RNBleTransport implements Transport {
       },
     );
 
-    await this._stopScanning();
+    const releaseRadio = await this._scanner.claimRadio();
+    try {
+      return await this._establishConnection(params);
+    } finally {
+      releaseRadio();
+    }
+  }
+
+  private async _establishConnection(params: {
+    deviceId: DeviceId;
+    onDisconnect: DisconnectHandler;
+  }): Promise<Either<ConnectError, TransportConnectedDevice>> {
     await this._safeCancel(params.deviceId);
 
     return EitherAsync<ConnectError, TransportConnectedDevice>(
@@ -725,8 +621,15 @@ export class RNBleTransport implements Transport {
     });
     let reconnectionTryCount = 0;
 
-    await this._stopScanning();
-    await this._safeCancel(deviceId);
+    // One claim for all the attempts: a restart between attempts could reach
+    // the Android limit of scan starts.
+    const releaseRadio = await this._scanner.claimRadio();
+    try {
+      await this._safeCancel(deviceId);
+    } catch (e) {
+      releaseRadio();
+      throw e;
+    }
 
     const reconnect$ = defer(async () => {
       let disconnectionSubscription: BleSubscription | null = null;
@@ -765,11 +668,10 @@ export class RNBleTransport implements Transport {
           },
         );
         disconnectionSubscription?.remove();
-        await this._stopScanning();
         await this._safeCancel(deviceId);
         throw e;
       }
-    }).pipe(retry(5));
+    }).pipe(retry(5), finalize(releaseRadio));
 
     this._reconnectionSubscription = Maybe.of(
       reconnect$.subscribe({
