@@ -448,7 +448,7 @@ export class RestoreBackupDeviceAction extends XStateDeviceAction<
                   contextBackup.clsHexImage === undefined,
                 appNumber: contextBackup.installedApps.length,
                 appStorageNumber: contextBackup.installedApps.filter(
-                  (app) => app.data === undefined,
+                  (app) => app.data !== undefined,
                 ).length,
               };
             },

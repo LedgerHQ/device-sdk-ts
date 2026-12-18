@@ -1,93 +1,58 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { type DeviceActionProps, type ThemeProps } from "_common/types.ts";
+import React, { useCallback, useMemo, useState } from "react";
+import { type DeviceActionProps } from "_common/types.ts";
 import { getDeviceActions } from "_components/DeviceActions.tsx";
-import { DeviceStateView } from "_components/DeviceStateView.tsx";
 import { SendDeviceActionModal } from "_components/SendDeviceActionModal.tsx";
-import { useDeviceSessionsContext } from "_providers/deviceSessionsProvider.tsx";
 import { useDmk } from "_providers/dmkProvider.tsx";
-import { Flex, SelectableList } from "@ledgerhq/native-ui";
-import { useNavigation } from "@react-navigation/native";
-import styled from "styled-components/native";
+import { useSession } from "_providers/sessionProvider";
+import {
+  MenuList,
+  MenuListItem,
+  useBottomSheetRef,
+} from "@ledgerhq/lumen-ui-rnative";
 
+import { DeviceTabLayout } from "./DeviceTabLayout";
 import { DisconnectButton } from "./DisconnectButton";
-
-const SafeView = styled.SafeAreaView`
-  flex: 1;
-`;
-const Container = styled(Flex)<ThemeProps>`
-  background-color: ${({ theme }) => theme.colors.background.main};
-  flex: 1;
-  padding: 16px;
-  justify-content: space-between;
-`;
 
 export const DeviceActionTesterScreen = () => {
   const dmk = useDmk();
   const {
-    state: { selectedId: deviceSessionId, deviceById },
-  } = useDeviceSessionsContext();
-  const navigation = useNavigation();
-
-  useEffect(() => {
-    if (!deviceSessionId) {
-      navigation.goBack();
-    }
-  }, [deviceSessionId, navigation]);
-  const deviceActions = useMemo(() => {
-    if (deviceSessionId) {
-      return getDeviceActions(
-        dmk,
-        deviceSessionId,
-        deviceById[deviceSessionId].modelId,
-      );
-    }
-    return [];
-  }, [deviceById, deviceSessionId, dmk]);
+    sessionId,
+    device: { modelId },
+  } = useSession();
+  const deviceActions = useMemo(
+    () => getDeviceActions(dmk, sessionId, modelId),
+    [dmk, sessionId, modelId],
+  );
+  const sheetRef = useBottomSheetRef();
   const [selectedDeviceAction, selectDeviceAction] =
     useState<DeviceActionProps<any, any, any, any>>();
   const onSelect = useCallback(
     (deviceActionId: string) => {
       const deviceAction = deviceActions.find(da => da.id === deviceActionId);
       selectDeviceAction(deviceAction);
-      setDeviceActionModalVisibility(true);
+      sheetRef.current?.present();
     },
-    [deviceActions],
+    [deviceActions, sheetRef],
   );
-  const [isDeviceActionModalVisible, setDeviceActionModalVisibility] =
-    useState(false);
-  const onClose = useCallback(() => {
-    setDeviceActionModalVisibility(false);
-    selectDeviceAction(undefined);
-  }, []);
-
-  if (!deviceSessionId) {
-    return null;
-  }
+  const onDismiss = useCallback(() => selectDeviceAction(undefined), []);
 
   return (
-    <SafeView>
-      <Container>
-        <SelectableList
-          currentValue={selectedDeviceAction?.id}
-          onChange={onSelect}>
-          {deviceActions.map(deviceAction => (
-            <SelectableList.Element
-              key={deviceAction.id}
-              value={deviceAction.id}>
-              {deviceAction.title}
-            </SelectableList.Element>
-          ))}
-        </SelectableList>
-        <SendDeviceActionModal
-          deviceAction={selectedDeviceAction}
-          onClose={onClose}
-          isOpen={isDeviceActionModalVisible}
-        />
-        <Flex rowGap={6}>
-          <DeviceStateView sessionId={deviceSessionId} />
-          <DisconnectButton sessionId={deviceSessionId} />
-        </Flex>
-      </Container>
-    </SafeView>
+    <DeviceTabLayout>
+      <MenuList>
+        {deviceActions.map(deviceAction => (
+          <MenuListItem
+            key={deviceAction.id}
+            label={deviceAction.title}
+            onPress={() => onSelect(deviceAction.id)}
+          />
+        ))}
+      </MenuList>
+      <SendDeviceActionModal
+        deviceAction={selectedDeviceAction}
+        sheetRef={sheetRef}
+        onDismiss={onDismiss}
+      />
+      <DisconnectButton sessionId={sessionId} />
+    </DeviceTabLayout>
   );
 };

@@ -20,7 +20,6 @@ catalog:
   '@eslint/js': 9.34.0
   '@inquirer/prompts': ^7.3.3
   '@ledgerhq/crypto-icons': ^1.4.0
-  '@ledgerhq/native-ui': ^0.27.1
   '@ledgerhq/react-ui': ^0.54.0
   '@playwright/test': ^1.49.0
   '@react-native-community/cli': 15.0.1
@@ -32,11 +31,11 @@ catalog:
   '@react-native/gradle-plugin': ^0.76.6
   '@react-native/metro-config': 0.86.2
   '@react-native/typescript-config': 0.76.6
-  '@react-navigation/bottom-tabs': ^7.2.0
-  '@react-navigation/material-top-tabs': ^7.1.0
-  '@react-navigation/native': ^7.0.14
-  '@react-navigation/native-stack': ^7.2.0
-  '@react-navigation/stack': ^7.1.1
+  '@react-navigation/bottom-tabs': ^7.23.0
+  '@react-navigation/material-top-tabs': ^7.8.4
+  '@react-navigation/native': ^7.5.4
+  '@react-navigation/native-stack': ^7.21.3
+  '@react-navigation/stack': ^7.12.4
   '@reduxjs/toolkit': ^2.11.2
   '@rozenite/plugin-bridge': 1.1.0
   '@rozenite/vite-plugin': 1.1.0
@@ -60,7 +59,6 @@ catalog:
   '@types/react-test-renderer': ^18.0.0
   '@types/semver': 7.7.0
   '@types/styled-components': ^5.1.25
-  '@types/styled-components-react-native': ^5.2.5
   '@types/uuid': ^10.0.0
   '@types/w3c-web-hid': ^1.0.6
   '@types/web-bluetooth': ^0.0.20
@@ -110,14 +108,15 @@ catalog:
   react-dom: 18.3.1
   react-medium-image-zoom: 5.1.8
   react-native: 0.76.6
-  react-native-ble-plx: 3.4.0
-  react-native-gesture-handler: 2.23.1
+  react-native-ble-plx: 3.5.1
+  react-native-gesture-handler: 2.28.0
   react-native-get-random-values: ^1.11.0
-  react-native-pager-view: ^6.7.0
-  react-native-reanimated: 3.16.1
-  react-native-safe-area-context: ^5.6.1
-  react-native-screens: 4.4.0
-  react-native-svg: ^15.11.1
+  react-native-pager-view: 6.9.1
+  react-native-reanimated: 4.3.4
+  react-native-safe-area-context: 5.7.0
+  react-native-screens: 4.24.0
+  react-native-svg: 15.15.4
+  react-native-worklets: 0.8.3
   react-redux: ^9.2.0
   react-test-renderer: 18.3.1
   reflect-metadata: 0.2.2

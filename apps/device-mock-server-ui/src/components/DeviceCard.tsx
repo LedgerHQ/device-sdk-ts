@@ -21,13 +21,6 @@ import { findModel } from "@/domain/devices";
 interface DeviceCardProps {
   readonly token: string;
   readonly device: Device;
-  /**
-   * A disabled device is not on the server: the UI deleted it and keeps its
-   * settings and mocks until it is enabled again with the same id.
-   */
-  readonly enabled: boolean;
-  /** The mocks a disabled device gets back when it is enabled. */
-  readonly savedMockCount: number;
   readonly interacting: boolean;
   readonly onEnabledChange: (enabled: boolean) => Promise<void>;
   readonly onChanged: () => void;
@@ -42,8 +35,6 @@ const describe = (cause: unknown): string =>
 export function DeviceCard({
   token,
   device,
-  enabled,
-  savedMockCount,
   interacting,
   onEnabledChange,
   onChanged,
@@ -55,23 +46,23 @@ export function DeviceCard({
   const [busy, setBusy] = useState(false);
   const [mocks, setMocks] = useState<Mock[]>([]);
 
+  const enabled = device.enabled !== false;
+
   const model = findModel(device.device_type);
   const apps = (device.apps ?? []).filter(
     (app) => app.name.toUpperCase() !== "BOLOS",
   );
 
   const refreshMocks = useCallback(() => {
-    // A disabled device is not on the server, so it has no mocks to list.
-    if (!enabled) return;
     api
       .listMocks(token, device.id)
       .then(setMocks)
       .catch((cause: unknown) => onError(describe(cause)));
-  }, [token, device.id, enabled, onError]);
+  }, [token, device.id, onError]);
 
   useEffect(refreshMocks, [refreshMocks]);
 
-  const mockCount = enabled ? mocks.length : savedMockCount;
+  const mockCount = mocks.length;
 
   const update = async (change: () => Promise<unknown>) => {
     setBusy(true);
@@ -171,19 +162,13 @@ export function DeviceCard({
 
       {mocksOpen ? (
         <div className="bg-canvas rounded-b-lg p-16">
-          {enabled ? (
-            <MocksPanel
-              token={token}
-              deviceId={device.id}
-              mocks={mocks}
-              onChanged={refreshMocks}
-              onError={onError}
-            />
-          ) : (
-            <p className="body-3 text-muted">
-              Enable the device to see and change its mocks.
-            </p>
-          )}
+          <MocksPanel
+            token={token}
+            deviceId={device.id}
+            mocks={mocks}
+            onChanged={refreshMocks}
+            onError={onError}
+          />
         </div>
       ) : null}
     </div>

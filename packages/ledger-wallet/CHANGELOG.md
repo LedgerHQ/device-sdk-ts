@@ -1,5 +1,17 @@
 # @ledgerhq/dmk-ledger-wallet
 
+## 0.11.0
+
+### Minor Changes
+
+- [#2313](https://github.com/LedgerHQ/device-sdk-ts/pull/2313) [`818bcc6`](https://github.com/LedgerHQ/device-sdk-ts/commit/818bcc65ea577ec40a3c4eb5f81c12e5d74e87ec) Thanks [@benruseau](https://github.com/benruseau)! - Add the GetDeprecatedApps device action returning the installed apps deprecated on the target OS version
+
+### Patch Changes
+
+- [#2312](https://github.com/LedgerHQ/device-sdk-ts/pull/2312) [`27712de`](https://github.com/LedgerHQ/device-sdk-ts/commit/27712de4165766c111012fe1f1f5fa5ec090d5d1) Thanks [@benruseau](https://github.com/benruseau)! - Temporarily bypass app storage backup during OS update backup
+
+- [#2311](https://github.com/LedgerHQ/device-sdk-ts/pull/2311) [`6257ed0`](https://github.com/LedgerHQ/device-sdk-ts/commit/6257ed0a02f0a99d68b72b25a0242e362153724f) Thanks [@benruseau](https://github.com/benruseau)! - Temporarily bypass master consent during OS update restore
+
 ## 0.10.0
 
 ### Minor Changes

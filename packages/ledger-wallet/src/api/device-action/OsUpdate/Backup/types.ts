@@ -23,6 +23,8 @@ import { type CreateBackupDeviceActionErrors } from "@api/device-action/OsUpdate
 
 export type CreateBackupDAInput = {
   unlockTimeout: number;
+  /** Names of the installed apps to leave out of the backup (e.g. deprecated by the OS update) */
+  skipDeprecatedApps: string[];
 };
 
 export type CreateBackupDAOutput = Backup;

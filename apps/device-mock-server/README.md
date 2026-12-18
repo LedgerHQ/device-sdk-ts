@@ -474,8 +474,8 @@ The skill uses a local server (`http://127.0.0.1:9752`) by default. For the host
 | `GET /health`                                          | Check that the server is up (no auth).                                                                            |
 | `GET` / `DELETE /sessions/current`                     | Read / delete the session.                                                                                        |
 | `PUT /sessions/current/seed`                           | Set the Speculos mnemonic of the session (`{ seed }`). ⚠️ Kept in plain text: test mnemonics only.                |
-| `GET` / `POST /devices`                                | List / add devices. `POST` takes an optional `id` (`409` if a device of the session has it).                      |
-| `GET` / `PATCH` / `DELETE /devices/:id`                | Read / edit / remove a device.                                                                                    |
+| `GET` / `POST /devices`                                | List the enabled devices / add one. `POST` takes an optional `id` (`409` if a device of the session has it).      |
+| `GET` / `PATCH` / `DELETE /devices/:id`                | Read / edit / remove a device. `PATCH { enabled: false }` disables it, `{ enabled: true }` brings it back.        |
 | `POST /devices/:id/connect` · `/disconnect`            | Connect / disconnect a device.                                                                                    |
 | `POST /devices/:id/apdu`                               | Send an APDU (`{ apdu }` → `{ response }`).                                                                       |
 | `GET` / `POST` / `DELETE /devices/:id/mocks`           | List / add / delete all mocks of a device.                                                                        |

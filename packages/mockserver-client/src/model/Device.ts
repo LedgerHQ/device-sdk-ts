@@ -63,6 +63,12 @@ export interface Device {
    * installed does. Installing a pack over the wire sets it.
    */
   readonly language?: string;
+  /**
+   * Omitted/`true` for a normal device. `false` keeps the device, its settings
+   * and its mocks on the server, but `GET /devices` leaves it out and it cannot
+   * connect or receive APDUs, so apps lose it until it is enabled again.
+   */
+  readonly enabled?: boolean;
 }
 
 export const deviceCodec = Codec.interface({
@@ -76,6 +82,7 @@ export const deviceCodec = Codec.interface({
   connected: optional(boolean),
   onboarded: optional(boolean),
   language: optional(string),
+  enabled: optional(boolean),
 });
 
 /**
@@ -106,6 +113,8 @@ export interface DeviceConfig {
   readonly onboarded?: boolean;
   /** The installed language pack, by name (`"french"`, `"german"`, …). */
   readonly language?: string;
+  /** `false` disables the device, `true` enables it again. */
+  readonly enabled?: boolean;
 }
 
 export const deviceConfigCodec = Codec.interface({
@@ -120,4 +129,5 @@ export const deviceConfigCodec = Codec.interface({
   catalog: optional(array(catalogAppCodec)),
   onboarded: optional(boolean),
   language: optional(string),
+  enabled: optional(boolean),
 });
