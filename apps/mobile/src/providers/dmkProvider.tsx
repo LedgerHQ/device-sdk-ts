@@ -3,27 +3,54 @@ import React, {
   type PropsWithChildren,
   useContext,
   useEffect,
-  useRef,
+  useMemo,
 } from "react";
 import { RuntimeErrorLogger } from "_services/runtimeErrors";
 import {
   ConsoleLogger,
   type DeviceManagementKit,
   DeviceManagementKitBuilder,
+  type TransportIdentifier,
 } from "@ledgerhq/device-management-kit";
 import {
   DevToolsDmkInspector,
   DevToolsLogger,
 } from "@ledgerhq/device-management-kit-devtools-core";
 import { RozeniteConnector } from "@ledgerhq/device-management-kit-devtools-rozenite";
-import { mockserverTransportFactory } from "@ledgerhq/device-transport-kit-mockserver";
-import { RNBleTransportFactory } from "@ledgerhq/device-transport-kit-react-native-ble";
-import { RNHidTransportFactory } from "@ledgerhq/device-transport-kit-react-native-hid";
+import {
+  mockserverIdentifier,
+  mockserverTransportFactory,
+} from "@ledgerhq/device-transport-kit-mockserver";
+import {
+  RNBleTransportFactory,
+  rnBleTransportIdentifier,
+} from "@ledgerhq/device-transport-kit-react-native-ble";
+import {
+  RNHidTransportFactory,
+  rnHidTransportIdentifier,
+} from "@ledgerhq/device-transport-kit-react-native-hid";
 
 const DmkContext = createContext<DeviceManagementKit | null>(null);
 
 /** The mock server session whose devices the DMK lists instead of real ones. */
 export type DmkMockServer = { url: string; token: string };
+
+/** A transport the DMK can listen on, with the name to show for it. */
+export type DmkTransportOption = {
+  transport: TransportIdentifier;
+  label: string;
+};
+
+/** The transports `buildDefaultDmk` adds for real devices. */
+export const REAL_DEVICE_TRANSPORTS: DmkTransportOption[] = [
+  { transport: rnBleTransportIdentifier, label: "BLE" },
+  { transport: rnHidTransportIdentifier, label: "USB" },
+];
+
+/** The transport `buildDefaultDmk` adds for a mock server session. */
+export const MOCK_SERVER_TRANSPORTS: DmkTransportOption[] = [
+  { transport: mockserverIdentifier, label: "Mock server" },
+];
 
 /** Real devices over Bluetooth and USB, or the devices of a mock server session. */
 function buildDefaultDmk(mockServer: DmkMockServer | undefined) {
@@ -58,15 +85,15 @@ function buildDefaultDmk(mockServer: DmkMockServer | undefined) {
 export const DmkProvider: React.FC<
   PropsWithChildren<{ mockServer?: DmkMockServer }>
 > = ({ mockServer, children }) => {
-  const key = mockServer ? `${mockServer.url}#${mockServer.token}` : "none";
-  const state = useRef<{
-    key: string;
-    built: ReturnType<typeof buildDefaultDmk>;
-  }>();
-  if (state.current?.key !== key) {
-    state.current = { key, built: buildDefaultDmk(mockServer) };
-  }
-  const { dmk, inspector } = state.current.built;
+  const url = mockServer?.url;
+  const token = mockServer?.token;
+  const { dmk, inspector } = useMemo(
+    () =>
+      buildDefaultDmk(
+        url !== undefined && token !== undefined ? { url, token } : undefined,
+      ),
+    [url, token],
+  );
 
   useEffect(
     () => () => {

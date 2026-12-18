@@ -1,19 +1,15 @@
 import React from "react";
+import { type DmkTransportOption } from "_providers/dmkProvider.tsx";
 import { type TransportIdentifier } from "@ledgerhq/device-management-kit";
 import { BottomDrawer, SelectableList } from "@ledgerhq/native-ui";
 
 /** The value for no transport argument: the DMK then listens on all of them. */
 const ALL_TRANSPORTS = "ALL_TRANSPORTS";
 
-export type ListenTransportOption = {
-  transport: TransportIdentifier;
-  label: string;
-};
-
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  options: ListenTransportOption[];
+  options: DmkTransportOption[];
   /** The transport passed to `listenToAvailableDevices`: all when unset. */
   selected: TransportIdentifier | undefined;
   onSelect: (transport: TransportIdentifier | undefined) => void;

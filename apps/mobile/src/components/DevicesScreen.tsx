@@ -9,7 +9,12 @@ import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import { type ThemeProps } from "_common/types.ts";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
 import { useConnectedDevices } from "_providers/deviceSessionsProvider";
-import { useDmk } from "_providers/dmkProvider.tsx";
+import {
+  type DmkTransportOption,
+  MOCK_SERVER_TRANSPORTS,
+  REAL_DEVICE_TRANSPORTS,
+  useDmk,
+} from "_providers/dmkProvider.tsx";
 import { useMockServer } from "_providers/mockServerProvider";
 import { useSettings } from "_providers/settingsProvider";
 import {
@@ -17,9 +22,6 @@ import {
   type DiscoveredDevice,
   type TransportIdentifier,
 } from "@ledgerhq/device-management-kit";
-import { mockserverIdentifier } from "@ledgerhq/device-transport-kit-mockserver";
-import { rnBleTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-ble";
-import { rnHidTransportIdentifier } from "@ledgerhq/device-transport-kit-react-native-hid";
 import { Button, Flex, Icons, Text } from "@ledgerhq/native-ui";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { type Subscription } from "rxjs";
@@ -27,19 +29,7 @@ import styled, { useTheme } from "styled-components/native";
 
 import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
 import { DiscoveredDeviceItem } from "./DiscoveredDeviceItem";
-import {
-  ListenTransportDrawer,
-  type ListenTransportOption,
-} from "./ListenTransportDrawer";
-
-/** The transports the DMK has in each mode: see `buildDefaultDmk`. */
-const REAL_DEVICE_TRANSPORTS: ListenTransportOption[] = [
-  { transport: rnBleTransportIdentifier, label: "BLE" },
-  { transport: rnHidTransportIdentifier, label: "USB" },
-];
-const MOCK_SERVER_TRANSPORTS: ListenTransportOption[] = [
-  { transport: mockserverIdentifier, label: "Mock server" },
-];
+import { ListenTransportDrawer } from "./ListenTransportDrawer";
 
 const Container = styled.SafeAreaView`
   flex: 1;
@@ -92,7 +82,7 @@ const ErrorMessage: React.FC<{
 
 /** Which devices the listening finds, from the transports it uses. */
 const transportsDescription = (
-  options: ListenTransportOption[],
+  options: DmkTransportOption[],
   listenTransport: TransportIdentifier | undefined,
 ) => {
   const selected = options.find(

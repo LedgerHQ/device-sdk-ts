@@ -79,15 +79,17 @@ function App({
 }: AppProps): React.JSX.Element {
   const isDarkMode = useColorScheme() === "dark";
   setOriginToken(originToken);
-  const [initialMockServer] = useState(() =>
-    mockServerUrl ? { url: mockServerUrl, token: mockServerToken } : undefined,
-  );
 
   return (
     <Container>
       <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
       <StyleProvider selectedPalette={isDarkMode ? "dark" : "light"}>
-        <MockServerProvider initialRequest={initialMockServer}>
+        <MockServerProvider
+          initialRequest={
+            mockServerUrl
+              ? { url: mockServerUrl, token: mockServerToken }
+              : undefined
+          }>
           <StyledApp />
         </MockServerProvider>
       </StyleProvider>
