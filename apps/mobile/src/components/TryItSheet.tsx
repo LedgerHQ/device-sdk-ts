@@ -1,4 +1,5 @@
 import React from "react";
+import { useDismissSheetOnBack } from "_hooks/useDismissSheetOnBack";
 import {
   BottomSheet,
   BottomSheetHeader,
@@ -41,10 +42,13 @@ export const TryItSheet: React.FC<Props> = ({
   children,
   output,
 }) => {
+  const { onChange } = useDismissSheetOnBack(sheetRef);
+
   return (
     <BottomSheet
       ref={sheetRef}
       snapPoints="fullWithOffset"
+      onChange={onChange}
       onDismiss={onDismiss}>
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"

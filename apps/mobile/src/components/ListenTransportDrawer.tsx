@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useDismissSheetOnBack } from "_hooks/useDismissSheetOnBack";
 import { type DmkTransportOption } from "_providers/dmkProvider.tsx";
 import { type TransportIdentifier } from "@ledgerhq/device-management-kit";
 import {
@@ -51,9 +52,14 @@ export const ListenTransportDrawer: React.FC<Props> = ({
     ],
     [options],
   );
+  const { onChange } = useDismissSheetOnBack(sheetRef);
 
   return (
-    <BottomSheet ref={sheetRef} enableDynamicSizing snapPoints={null}>
+    <BottomSheet
+      ref={sheetRef}
+      enableDynamicSizing
+      snapPoints={null}
+      onChange={onChange}>
       <BottomSheetView>
         <BottomSheetHeader
           title="Listen on"
