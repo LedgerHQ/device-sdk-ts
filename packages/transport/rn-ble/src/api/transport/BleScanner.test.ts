@@ -4,19 +4,20 @@ import { type Subscription } from "rxjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  ANDROID_SCAN_THROTTLE_MARGIN,
-  ANDROID_SCAN_THROTTLE_MAX_WAIT,
+  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
   SCAN_STOP_DELAY,
   SCAN_TICK_INTERVAL,
 } from "@api/model/Const";
 
 import {
   BleScanner,
-  getScanThrottleWait,
+  isScanThrottleError,
   type ScannedDevice,
 } from "./BleScanner";
 
-vi.mock("react-native-ble-plx", () => ({}));
+vi.mock("react-native-ble-plx", () => ({
+  BleErrorCode: { ScanStartFailed: 600 },
+}));
 
 type ScanCallback = (error: unknown, device: Partial<Device> | null) => void;
 
@@ -30,14 +31,13 @@ const logger: LoggerPublisherService = {
 
 const NOW = new Date(2026, 11, 14, 15, 58, 30);
 
-const throttleError = (retryDate: string) => ({
+const SCAN_THROTTLE_ERROR = {
   errorCode: 600,
   message: "Cannot start scanning operation",
-  reason: `Undocumented scan throttle (code 2147483646), suggested retry date is ${retryDate}`,
-});
-/** Retry date 13 seconds after NOW. */
-const SCAN_THROTTLE_ERROR = throttleError("Mon Dec 14 15:58:43 GMT+01:00 2026");
-const SCAN_THROTTLE_WAIT = 13e3 + ANDROID_SCAN_THROTTLE_MARGIN;
+  reason:
+    "Undocumented scan throttle (code 2147483646), suggested retry date is Mon Dec 14 15:58:43 GMT+01:00 2026",
+};
+const RETRY = ANDROID_SCAN_THROTTLE_RETRY_INTERVAL;
 
 function setup() {
   const scanCallbacks: ScanCallback[] = [];
@@ -299,7 +299,7 @@ describe("BleScanner", () => {
   });
 
   describe("scan errors", () => {
-    it("should not send the Android scan throttle error to the listeners, and start the scan again at the retry date", async () => {
+    it("should not send the Android scan throttle error to the listeners, and retry the start every second", async () => {
       const { scanner, manager, lastScanCallback } = setup();
       const listener = track(listen(scanner));
       lastScanCallback()(null, { id: "A" });
@@ -308,10 +308,14 @@ describe("BleScanner", () => {
 
       expect(listener.state.error).toBeUndefined();
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(SCAN_THROTTLE_WAIT - 1);
+      await vi.advanceTimersByTimeAsync(RETRY - 1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
+
+      lastScanCallback()(SCAN_THROTTLE_ERROR, null);
+      await vi.advanceTimersByTimeAsync(RETRY);
+      expect(manager.startDeviceScan).toHaveBeenCalledTimes(3);
       expect(listener.lastIds()).toEqual(["A"]);
     });
 
@@ -322,7 +326,7 @@ describe("BleScanner", () => {
       await vi.advanceTimersByTimeAsync(0);
 
       expect(listener.state.error).toBeUndefined();
-      await vi.advanceTimersByTimeAsync(SCAN_THROTTLE_WAIT);
+      await vi.advanceTimersByTimeAsync(RETRY);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
@@ -336,7 +340,7 @@ describe("BleScanner", () => {
       track(listen(scanner));
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
 
-      await vi.advanceTimersByTimeAsync(SCAN_THROTTLE_WAIT);
+      await vi.advanceTimersByTimeAsync(RETRY);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
     });
 
@@ -345,7 +349,7 @@ describe("BleScanner", () => {
       listen(scanner).subscription.unsubscribe();
 
       lastScanCallback()(SCAN_THROTTLE_ERROR, null);
-      await vi.advanceTimersByTimeAsync(ANDROID_SCAN_THROTTLE_MAX_WAIT * 2);
+      await vi.advanceTimersByTimeAsync(RETRY * 30);
 
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
@@ -382,63 +386,16 @@ describe("BleScanner", () => {
   });
 });
 
-describe("getScanThrottleWait", () => {
-  const at = (hours: number, minutes: number, seconds: number) =>
-    new Date(2026, 11, 14, hours, minutes, seconds);
-
-  it("should return undefined for an error that is not a scan throttle error", () => {
-    expect(getScanThrottleWait(new Error("scan error"))).toBeUndefined();
-    expect(
-      getScanThrottleWait({ errorCode: 600, reason: "Other" }),
-    ).toBeUndefined();
-    expect(getScanThrottleWait(undefined)).toBeUndefined();
+describe("isScanThrottleError", () => {
+  it("should detect the Android scan throttle error", () => {
+    expect(isScanThrottleError(SCAN_THROTTLE_ERROR)).toBe(true);
   });
 
-  it("should wait until the retry date, plus the margin", () => {
-    const error = throttleError("Mon Dec 14 15:58:43 GMT+01:00 2026");
-
-    expect(getScanThrottleWait(error, at(15, 58, 30))).toBe(
-      13e3 + ANDROID_SCAN_THROTTLE_MARGIN,
+  it("should not detect other errors", () => {
+    expect(isScanThrottleError(new Error("scan throttle"))).toBe(false);
+    expect(isScanThrottleError({ errorCode: 600, reason: "Other" })).toBe(
+      false,
     );
-  });
-
-  it("should read a date with a time zone name", () => {
-    const error = throttleError("Mon Dec 14 15:58:43 CET 2026");
-
-    expect(getScanThrottleWait(error, at(15, 58, 30))).toBe(
-      13e3 + ANDROID_SCAN_THROTTLE_MARGIN,
-    );
-  });
-
-  it("should handle a retry date on the next day", () => {
-    const error = throttleError("Tue Dec 15 00:00:05 GMT+01:00 2026");
-
-    expect(getScanThrottleWait(error, at(23, 59, 50))).toBe(
-      15e3 + ANDROID_SCAN_THROTTLE_MARGIN,
-    );
-  });
-
-  it("should wait only the margin when the retry date is past", () => {
-    const error = throttleError("Mon Dec 14 15:58:43 GMT+01:00 2026");
-
-    expect(getScanThrottleWait(error, at(15, 59, 0))).toBe(
-      ANDROID_SCAN_THROTTLE_MARGIN,
-    );
-  });
-
-  it(`should wait at most ${ANDROID_SCAN_THROTTLE_MAX_WAIT}ms, plus the margin`, () => {
-    const error = throttleError("Mon Dec 14 17:00:00 GMT+01:00 2026");
-
-    expect(getScanThrottleWait(error, at(15, 58, 30))).toBe(
-      ANDROID_SCAN_THROTTLE_MAX_WAIT + ANDROID_SCAN_THROTTLE_MARGIN,
-    );
-  });
-
-  it(`should wait ${ANDROID_SCAN_THROTTLE_MAX_WAIT}ms when the error has no retry date`, () => {
-    const error = { errorCode: 600, reason: "Undocumented scan throttle" };
-
-    expect(getScanThrottleWait(error, at(15, 58, 30))).toBe(
-      ANDROID_SCAN_THROTTLE_MAX_WAIT,
-    );
+    expect(isScanThrottleError(undefined)).toBe(false);
   });
 });

@@ -1,10 +1,13 @@
-import { type BleManager, type Device } from "react-native-ble-plx";
+import {
+  BleErrorCode,
+  type BleManager,
+  type Device,
+} from "react-native-ble-plx";
 import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 import { Observable, type Subscriber } from "rxjs";
 
 import {
-  ANDROID_SCAN_THROTTLE_MARGIN,
-  ANDROID_SCAN_THROTTLE_MAX_WAIT,
+  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
   SCAN_STOP_DELAY,
   SCAN_TICK_INTERVAL,
 } from "@api/model/Const";
@@ -138,24 +141,22 @@ export class BleScanner {
   }
 
   private _onScanError(error: unknown): void {
-    const throttleWait = getScanThrottleWait(error);
-    if (throttleWait === undefined) {
+    if (!isScanThrottleError(error)) {
       this._options.logger.error("[scan] Scan error", { data: { error } });
       this._stopNativeScan("stopped");
       const listeners = [...this._listeners];
       this._listeners.clear();
       listeners.forEach((listener) => listener.error(error));
     } else {
-      this._options.logger.warn(
-        `[scan] Android scan throttle: the scan starts again in ${throttleWait}ms`,
-        { data: { error } },
-      );
+      this._options.logger.debug("[scan] Android scan throttle: retry", {
+        data: { error },
+      });
       this._stopNativeScan("throttled");
       setTimeout(() => {
         if (this._state.name !== "throttled") return;
         this._state = { name: "stopped", lastStop: this._state.lastStop };
         this._startOrStopScan();
-      }, throttleWait);
+      }, ANDROID_SCAN_THROTTLE_RETRY_INTERVAL);
     }
     this._startOrStopScan();
   }
@@ -238,34 +239,17 @@ function startNativeScan(params: {
 }
 
 /**
- * Android allows 5 scan starts in 30 s. The error reason looks like:
- * "Undocumented scan throttle (code 2147483646), suggested retry date is Wed Dec 17 18:42:05 GMT+01:00 2026"
+ * Android allows 5 scan starts in 30 s. RxAndroidBle refuses the next starts
+ * without counting them, so a retry every second costs nothing.
  */
-export function getScanThrottleWait(
-  error: unknown,
-  now: Date = new Date(),
-): number | undefined {
-  const reason =
-    typeof error === "object" && error !== null && "reason" in error
-      ? error.reason
-      : undefined;
-  if (typeof reason !== "string" || !/scan throttle/i.test(reason)) {
-    return undefined;
-  }
-
-  const time = /retry date is .*?(\d{1,2}):(\d{2}):(\d{2})/.exec(reason);
-  if (!time) return ANDROID_SCAN_THROTTLE_MAX_WAIT;
-
-  const retryDate = new Date(now);
-  retryDate.setHours(Number(time[1]), Number(time[2]), Number(time[3]), 0);
-  let wait = retryDate.getTime() - now.getTime();
-  // The retry date can be on the next or previous day.
-  const halfDay = 12 * 3600e3;
-  if (wait < -halfDay) wait += 2 * halfDay;
-  if (wait > halfDay) wait -= 2 * halfDay;
-
+export function isScanThrottleError(error: unknown): boolean {
   return (
-    Math.min(Math.max(wait, 0), ANDROID_SCAN_THROTTLE_MAX_WAIT) +
-    ANDROID_SCAN_THROTTLE_MARGIN
+    typeof error === "object" &&
+    error !== null &&
+    "errorCode" in error &&
+    error.errorCode === BleErrorCode.ScanStartFailed &&
+    "reason" in error &&
+    typeof error.reason === "string" &&
+    /scan throttle/i.test(error.reason)
   );
 }
