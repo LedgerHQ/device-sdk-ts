@@ -6,13 +6,13 @@ import {
   CommandResultFactory,
   InvalidStatusWordError,
 } from "@ledgerhq/device-management-kit";
-import { Keypair } from "@solana/web3.js";
 
 import {
   EMPTY_SOLANA_ADDRESS_BOOK,
   type SolanaAddressBook,
 } from "@api/model/SolanaAddressBook";
 import { makeDeviceActionInternalApiMock } from "@internal/app-binder/device-action/__test-utils__/makeInternalApi";
+import { testPublicKey } from "@internal/app-binder/services/__test-utils__/testKeys";
 import {
   buildExternalContactPayload,
   buildOwnerContactPayload,
@@ -45,7 +45,7 @@ vi.mock(
 const MESSAGE_BYTES = new Uint8Array([0x01]);
 const RECIPIENT = {
   kind: "native",
-  address: Keypair.generate().publicKey,
+  address: testPublicKey(),
 } as const;
 const PAYLOAD = new Uint8Array([0xaa]);
 const ADDRESS_BOOK: SolanaAddressBook = {
@@ -147,7 +147,7 @@ describe("ProvideContactTask", () => {
   });
 
   describe("matching through attested token account owners", () => {
-    const TOKEN_ACCOUNT = Keypair.generate().publicKey;
+    const TOKEN_ACCOUNT = testPublicKey();
     const TOKEN_RECIPIENT: TransferRecipient = {
       kind: "token",
       tokenAccount: TOKEN_ACCOUNT,
@@ -155,7 +155,7 @@ describe("ProvideContactTask", () => {
       tokenProgram: TOKEN_PROGRAM_ID,
     };
     const tokenAccountOwners = {
-      [TOKEN_ACCOUNT.toBase58()]: Keypair.generate().publicKey.toBase58(),
+      [TOKEN_ACCOUNT.toBase58()]: testPublicKey().toBase58(),
     };
     const ownerArgs = {
       ...args,
