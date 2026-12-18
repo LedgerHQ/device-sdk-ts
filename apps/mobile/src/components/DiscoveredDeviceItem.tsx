@@ -1,7 +1,6 @@
 import React from "react";
-import { ActivityIndicator } from "react-native";
 import { type DiscoveredDevice } from "@ledgerhq/device-management-kit";
-import { Text } from "@ledgerhq/native-ui";
+import { Spinner, Tag } from "@ledgerhq/lumen-ui-rnative";
 
 import { DeviceRow } from "./DeviceRow";
 import { DeviceStatusLine } from "./DeviceStatusLine";
@@ -28,11 +27,9 @@ export const DiscoveredDeviceItem = ({
     onPress={() => onPress(device)}
     accessory={
       isConnecting ? (
-        <ActivityIndicator animating />
+        <Spinner size={20} />
       ) : isConnected ? (
-        <Text variant="small" color="neutral.c70">
-          Connected
-        </Text>
+        <Tag label="Connected" appearance="success" size="sm" />
       ) : null
     }
   />

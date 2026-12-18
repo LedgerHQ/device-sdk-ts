@@ -28,24 +28,46 @@ const importBuffer = ({ types: t }) => ({
   },
 });
 
-module.exports = {
-  presets: ["module:@react-native/babel-preset"],
-  plugins: [
-    [
-      "module-resolver",
-      {
-        alias: {
-          // This needs to be mirrored in tsconfig.json
-          _providers: "./src/providers",
-          _components: "./src/components",
-          _screens: "./src/screens",
-          _hooks: "./src/hooks",
-          _navigators: "./src/navigators",
-          _services: "./src/services",
-        },
+/**
+ * Expo modules read `process.env.EXPO_OS`, which babel-preset-expo inlines.
+ * The app keeps React Native's preset, so this plugin inlines it.
+ */
+const inlineExpoOs =
+  platform =>
+  ({ types: t }) => ({
+    visitor: {
+      MemberExpression(path) {
+        if (path.matchesPattern("process.env.EXPO_OS")) {
+          path.replaceWith(t.stringLiteral(platform));
+        }
       },
+    },
+  });
+
+module.exports = api => {
+  // The platform Metro bundles for: none for other tools, like ESLint.
+  const platform = api.caller(caller => caller && caller.platform);
+  return {
+    presets: ["module:@react-native/babel-preset"],
+    plugins: [
+      [
+        "module-resolver",
+        {
+          alias: {
+            // This needs to be mirrored in tsconfig.json
+            _providers: "./src/providers",
+            _components: "./src/components",
+            _screens: "./src/screens",
+            _hooks: "./src/hooks",
+            _navigators: "./src/navigators",
+            _services: "./src/services",
+          },
+        },
+      ],
+      ...(platform ? [inlineExpoOs(platform)] : []),
+      // Last, as react-native-worklets requires.
+      "react-native-worklets/plugin",
     ],
-    "react-native-reanimated/plugin",
-  ],
-  overrides: [{ test: BUFFER_USERS, plugins: [importBuffer] }],
+    overrides: [{ test: BUFFER_USERS, plugins: [importBuffer] }],
+  };
 };

@@ -1,16 +1,26 @@
 import React from "react";
-import { ScrollView, Switch } from "react-native";
+import { ScrollView } from "react-native";
 import { MockServerSessionPanel } from "_components/MockServerSessionPanel";
 import { RootScreens } from "_navigators/RootNavigator.constants";
 import { useSettings } from "_providers/settingsProvider";
-import { Button, Flex, Text } from "@ledgerhq/native-ui";
+import {
+  Button,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemTitle,
+  ListItemTrailing,
+  Subheader,
+  SubheaderTitle,
+  Switch,
+} from "@ledgerhq/lumen-ui-rnative";
 import { useNavigation } from "@react-navigation/native";
-import styled from "styled-components/native";
 
-const SectionTitle = styled(Text).attrs({ variant: "h5" })`
-  margin-top: 16px;
-  margin-bottom: 8px;
-`;
+const SectionTitle: React.FC<{ children: string }> = ({ children }) => (
+  <Subheader lx={{ marginTop: "s16", marginBottom: "s8" }}>
+    <SubheaderTitle>{children}</SubheaderTitle>
+  </Subheader>
+);
 
 export const SettingsScreen: React.FC = () => {
   const { navigate } = useNavigation();
@@ -25,24 +35,24 @@ export const SettingsScreen: React.FC = () => {
       <MockServerSessionPanel />
 
       <SectionTitle>Connection</SectionTitle>
-      <Flex flexDirection="row" alignItems="center" columnGap={8}>
-        <Flex flex={1}>
-          <Text>Poll the device state</Text>
-          <Text variant="small" color="neutral.c70">
-            For the next connections.
-          </Text>
-        </Flex>
-        <Switch
-          testID="input-switch_polling"
-          value={isPolling}
-          onValueChange={setIsPolling}
-        />
-      </Flex>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Poll the device state</ListItemTitle>
+          <ListItemDescription>For the next connections.</ListItemDescription>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            testID="input-switch_polling"
+            checked={isPolling}
+            onCheckedChange={setIsPolling}
+          />
+        </ListItemTrailing>
+      </ListItem>
 
       <SectionTitle>Developer tools</SectionTitle>
       <Button
-        type="color"
-        size="medium"
+        appearance="accent"
+        isFull
         onPress={() => navigate(RootScreens.DevToolsTest)}>
         DevTools test
       </Button>

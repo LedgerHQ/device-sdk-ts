@@ -20,7 +20,6 @@ catalog:
   '@eslint/js': 9.34.0
   '@inquirer/prompts': ^7.3.3
   '@ledgerhq/crypto-icons': ^1.4.0
-  '@ledgerhq/native-ui': ^0.27.1
   '@ledgerhq/react-ui': ^0.54.0
   '@playwright/test': ^1.49.0
   '@react-native-community/cli': 15.0.1
@@ -57,7 +56,6 @@ catalog:
   '@types/react-test-renderer': ^18.0.0
   '@types/semver': 7.7.0
   '@types/styled-components': ^5.1.25
-  '@types/styled-components-react-native': ^5.2.5
   '@types/uuid': ^10.0.0
   '@types/w3c-web-hid': ^1.0.6
   '@types/web-bluetooth': ^0.0.20
@@ -111,10 +109,11 @@ catalog:
   react-native-gesture-handler: 2.28.0
   react-native-get-random-values: ^1.11.0
   react-native-pager-view: 6.9.1
-  react-native-reanimated: 3.19.5
+  react-native-reanimated: 4.3.4
   react-native-safe-area-context: 5.7.0
   react-native-screens: 4.24.0
   react-native-svg: 15.15.4
+  react-native-worklets: 0.8.3
   react-redux: ^9.2.0
   react-test-renderer: 18.3.1
   reflect-metadata: 0.2.2
@@ -146,8 +145,3 @@ catalog:
 onlyBuiltDependencies:
   - esbuild
   - electron
-
-patchedDependencies:
-  # React Native 0.81 defines a global HTMLElement, which styled-components 5
-  # takes for a browser: its native build then reads `document` and crashes.
-  styled-components@5.3.11: patches/styled-components@5.3.11.patch

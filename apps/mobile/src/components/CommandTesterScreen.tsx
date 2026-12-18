@@ -1,56 +1,52 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { type CommandProps, type ThemeProps } from "_common/types.ts";
+import { type CommandProps } from "_common/types.ts";
 import { getCommands } from "_components/Commands.tsx";
 import { SendCommandModal } from "_components/SendCommandModal.tsx";
 import { useDmk } from "_providers/dmkProvider.tsx";
 import { useSession } from "_providers/sessionProvider";
-import { Flex, SelectableList } from "@ledgerhq/native-ui";
-import styled from "styled-components/native";
+import {
+  MenuList,
+  MenuListItem,
+  useBottomSheetRef,
+} from "@ledgerhq/lumen-ui-rnative";
 
+import { DeviceTabLayout } from "./DeviceTabLayout";
 import { DisconnectButton } from "./DisconnectButton";
-
-const Container = styled(Flex)<ThemeProps>`
-  background-color: ${({ theme }) => theme.colors.background.main};
-  flex: 1;
-  padding: 16px;
-  justify-content: space-between;
-`;
 
 export const CommandTesterScreen: React.FC = () => {
   const dmk = useDmk();
   const { sessionId } = useSession();
   const commands = useMemo(() => getCommands(dmk, sessionId), [sessionId, dmk]);
+  const sheetRef = useBottomSheetRef();
   const [selectedCommand, selectCommand] =
     useState<CommandProps<any, any, any>>();
   const onSelect = useCallback(
     (commandId: string) => {
       const command = commands.find(c => c.id === commandId);
       selectCommand(command);
-      setCommandModalVisibility(true);
+      sheetRef.current?.present();
     },
-    [commands],
+    [commands, sheetRef],
   );
-  const [isCommandModalVisible, setCommandModalVisibility] = useState(false);
-  const onClose = useCallback(() => {
-    setCommandModalVisibility(false);
-    selectCommand(undefined);
-  }, []);
+  const onDismiss = useCallback(() => selectCommand(undefined), []);
 
   return (
-    <Container>
-      <SelectableList currentValue={selectedCommand?.id} onChange={onSelect}>
+    <DeviceTabLayout>
+      <MenuList>
         {commands.map(command => (
-          <SelectableList.Element key={command.id} value={command.id}>
-            {command.title}
-          </SelectableList.Element>
+          <MenuListItem
+            key={command.id}
+            label={command.title}
+            onPress={() => onSelect(command.id)}
+          />
         ))}
-      </SelectableList>
+      </MenuList>
       <SendCommandModal
         command={selectedCommand}
-        onClose={onClose}
-        isOpen={isCommandModalVisible}
+        sheetRef={sheetRef}
+        onDismiss={onDismiss}
       />
       <DisconnectButton sessionId={sessionId} />
-    </Container>
+    </DeviceTabLayout>
   );
 };

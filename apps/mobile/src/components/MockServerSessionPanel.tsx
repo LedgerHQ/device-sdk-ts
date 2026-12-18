@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { Linking, Switch } from "react-native";
-import { type ThemeProps } from "_common/types.ts";
+import { Linking } from "react-native";
 import {
   DEFAULT_MOCK_SERVER_URL,
   useMockServer,
 } from "_providers/mockServerProvider";
-import { BaseInput, Button, Flex, Text } from "@ledgerhq/native-ui";
-import styled from "styled-components/native";
-
-const Panel = styled(Flex)<ThemeProps>`
-  width: 100%;
-  border-radius: 8px;
-  border-width: 1px;
-  border-color: ${({ theme }) => theme.colors.neutral.c40};
-  padding: 12px;
-  row-gap: 8px;
-`;
+import {
+  Box,
+  Button,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemTitle,
+  ListItemTrailing,
+  Switch,
+  Text,
+  TextInput,
+} from "@ledgerhq/lumen-ui-rnative";
 
 /** The mock server UI, signed into the session when a token is given. */
 const sessionUiUrl = (url: string, token: string) => {
@@ -50,66 +50,80 @@ export const MockServerSessionPanel: React.FC = () => {
           : `Unavailable: ${session.error}`;
 
   return (
-    <Panel>
-      <Flex flexDirection="row" alignItems="center" columnGap={8}>
-        <Flex flex={1}>
-          <Text>Use the mock server</Text>
-          <Text variant="small" color="neutral.c70">
-            {status}
-          </Text>
-        </Flex>
-        <Switch
-          testID="input-switch_mock-server"
-          value={isOn}
-          onValueChange={on => (on ? selectSession(url, token) : turnOff())}
-        />
-      </Flex>
+    <Box
+      lx={{
+        borderRadius: "md",
+        borderWidth: "s1",
+        borderColor: "muted",
+        padding: "s12",
+        rowGap: "s8",
+      }}>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Use the mock server</ListItemTitle>
+          <ListItemDescription>{status}</ListItemDescription>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            testID="input-switch_mock-server"
+            checked={isOn}
+            onCheckedChange={on => (on ? selectSession(url, token) : turnOff())}
+          />
+        </ListItemTrailing>
+      </ListItem>
       {isOn && (
         <>
-          <BaseInput
+          <TextInput
             testID="mock-server-url-input"
             value={url}
-            onChange={setUrl}
-            placeholder="Mock server URL"
+            onChangeText={setUrl}
+            label="Mock server URL"
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <BaseInput
+          <TextInput
             testID="mock-server-token-input"
             value={token}
-            onChange={setToken}
-            placeholder="Session token, or empty for a new session"
+            onChangeText={setToken}
+            label="Session token"
+            helperText="Empty for a new session."
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <Flex flexDirection="row" flexWrap="wrap" columnGap={8} rowGap={8}>
+          <Box
+            lx={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              columnGap: "s8",
+              rowGap: "s8",
+            }}>
             <Button
-              type="color"
-              size="small"
+              appearance="accent"
+              size="sm"
               onPress={() => selectSession(url, token)}>
               Use this session
             </Button>
             <Button
-              type="shade"
-              size="small"
+              appearance="gray"
+              size="sm"
               onPress={() => void Linking.openURL(sessionUiUrl(url, token))}>
               Open in browser
             </Button>
             <Button
-              type="shade"
-              size="small"
+              appearance="gray"
+              size="sm"
               onPress={() => selectSession(url)}>
               New session
             </Button>
-          </Flex>
+          </Box>
           {session.status === "ready" ? (
-            <Text variant="small" color="neutral.c70" selectable>
+            <Text typography="body3" lx={{ color: "muted" }} selectable>
               Add devices from the mock server UI:{"\n"}
               {session.url}/#token={session.token}
             </Text>
           ) : null}
         </>
       )}
-    </Panel>
+    </Box>
   );
 };

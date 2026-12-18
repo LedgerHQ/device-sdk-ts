@@ -1,14 +1,26 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { useDismissSheetOnBack } from "_hooks/useDismissSheetOnBack";
 import { type DmkTransportOption } from "_providers/dmkProvider.tsx";
 import { type TransportIdentifier } from "@ledgerhq/device-management-kit";
-import { BottomDrawer, SelectableList } from "@ledgerhq/native-ui";
+import {
+  BottomSheet,
+  BottomSheetHeader,
+  BottomSheetView,
+  SelectList,
+  SelectListContent,
+  SelectListItem,
+  SelectListItemContent,
+  SelectListItemDescription,
+  SelectListItemText,
+  type useBottomSheetRef,
+} from "@ledgerhq/lumen-ui-rnative";
 
 /** The value for no transport argument: the DMK then listens on all of them. */
 const ALL_TRANSPORTS = "ALL_TRANSPORTS";
 
 type Props = {
-  isOpen: boolean;
-  onClose: () => void;
+  /** Opens the sheet with `present()`. */
+  sheetRef: ReturnType<typeof useBottomSheetRef>;
   options: DmkTransportOption[];
   /** The transport passed to `listenToAvailableDevices`: all when unset. */
   selected: TransportIdentifier | undefined;
@@ -20,31 +32,62 @@ type Props = {
  * every transport, and the merged listening only ends once all of them end.
  */
 export const ListenTransportDrawer: React.FC<Props> = ({
-  isOpen,
-  onClose,
+  sheetRef,
   options,
   selected,
   onSelect,
-}) => (
-  <BottomDrawer
-    isOpen={isOpen}
-    onClose={onClose}
-    title="Listen on"
-    description="The transport passed to listenToAvailableDevices.">
-    <SelectableList
-      currentValue={selected ?? ALL_TRANSPORTS}
-      onChange={(value: string) => {
-        onSelect(value === ALL_TRANSPORTS ? undefined : value);
-        onClose();
-      }}>
-      <SelectableList.Element value={ALL_TRANSPORTS}>
-        All transports (no argument)
-      </SelectableList.Element>
-      {options.map(({ transport, label }) => (
-        <SelectableList.Element key={transport} value={transport}>
-          {`${label} (${transport})`}
-        </SelectableList.Element>
-      ))}
-    </SelectableList>
-  </BottomDrawer>
-);
+}) => {
+  const items = useMemo(
+    () => [
+      {
+        value: ALL_TRANSPORTS,
+        label: "All transports",
+        description: "No argument",
+      },
+      ...options.map(({ transport, label }) => ({
+        value: transport,
+        label,
+        description: transport,
+      })),
+    ],
+    [options],
+  );
+  const { onChange } = useDismissSheetOnBack(sheetRef);
+
+  return (
+    <BottomSheet
+      ref={sheetRef}
+      enableDynamicSizing
+      snapPoints={null}
+      onChange={onChange}>
+      <BottomSheetView>
+        <BottomSheetHeader
+          title="Listen on"
+          description="The transport passed to listenToAvailableDevices."
+        />
+        <SelectList
+          items={items}
+          value={selected ?? ALL_TRANSPORTS}
+          onValueChange={value => {
+            if (value === null) return;
+            onSelect(value === ALL_TRANSPORTS ? undefined : value);
+            sheetRef.current?.dismiss();
+          }}>
+          <SelectListContent
+            lx={{ marginBottom: "s24" }}
+            renderItem={item => (
+              <SelectListItem value={item.value}>
+                <SelectListItemContent>
+                  <SelectListItemText>{item.label}</SelectListItemText>
+                  <SelectListItemDescription>
+                    {item.description}
+                  </SelectListItemDescription>
+                </SelectListItemContent>
+              </SelectListItem>
+            )}
+          />
+        </SelectList>
+      </BottomSheetView>
+    </BottomSheet>
+  );
+};

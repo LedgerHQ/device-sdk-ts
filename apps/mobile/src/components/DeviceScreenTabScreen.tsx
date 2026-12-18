@@ -1,14 +1,7 @@
 import React from "react";
 import { ScrollView } from "react-native";
-import { type ThemeProps } from "_common/types.ts";
 import { SessionDeviceScreen } from "_components/SessionDeviceScreen";
 import { useIsFocused } from "@react-navigation/native";
-import styled from "styled-components/native";
-
-const Container = styled.View`
-  flex: 1;
-  background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
-`;
 
 /** Only in the tabs of a mock server device: see `DeviceNavigator`. */
 export const DeviceScreenTabScreen = () => {
@@ -16,10 +9,8 @@ export const DeviceScreenTabScreen = () => {
   const isFocused = useIsFocused();
 
   return (
-    <Container>
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        {isFocused ? <SessionDeviceScreen /> : null}
-      </ScrollView>
-    </Container>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+      {isFocused ? <SessionDeviceScreen /> : null}
+    </ScrollView>
   );
 };

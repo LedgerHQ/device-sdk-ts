@@ -1,9 +1,8 @@
 import React from "react";
-import { TouchableOpacity } from "react-native";
 import { useDmk } from "_providers/dmkProvider";
 import { type ConnectedDevice } from "@ledgerhq/device-management-kit";
-import { Icons } from "@ledgerhq/native-ui";
-import { useTheme } from "styled-components/native";
+import { IconButton } from "@ledgerhq/lumen-ui-rnative";
+import { Close } from "@ledgerhq/lumen-ui-rnative/symbols";
 
 import { DeviceRow } from "./DeviceRow";
 import { DeviceStatusLine } from "./DeviceStatusLine";
@@ -20,7 +19,6 @@ type Props = {
 /** A connected device: the row opens it, the cross disconnects it. */
 export const ConnectedDeviceItem = ({ device, onPress }: Props) => {
   const dmk = useDmk();
-  const { colors } = useTheme();
 
   return (
     <DeviceRow
@@ -34,14 +32,14 @@ export const ConnectedDeviceItem = ({ device, onPress }: Props) => {
       }
       onPress={() => onPress(device)}
       accessory={
-        <TouchableOpacity
+        <IconButton
           testID={`CTA_disconnect-${device.name}`}
-          accessibilityRole="button"
           accessibilityLabel="Disconnect"
-          hitSlop={12}
-          onPress={() => void dmk.disconnect({ sessionId: device.sessionId })}>
-          <Icons.Close size="S" color={colors.neutral.c70} />
-        </TouchableOpacity>
+          appearance="no-background"
+          size="sm"
+          icon={Close}
+          onPress={() => void dmk.disconnect({ sessionId: device.sessionId })}
+        />
       }
     />
   );

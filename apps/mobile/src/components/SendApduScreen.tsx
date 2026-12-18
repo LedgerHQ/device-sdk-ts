@@ -1,16 +1,9 @@
 import React from "react";
+import { DeviceTabLayout } from "_components/DeviceTabLayout";
 import { useDmk } from "_providers/dmkProvider.tsx";
 import { useSession } from "_providers/sessionProvider";
 import { hexaStringToBuffer } from "@ledgerhq/device-management-kit";
-import { AnimatedInput, Box, Button, Flex, Text } from "@ledgerhq/native-ui";
-import styled from "styled-components/native";
-
-const Container = styled(Flex)`
-  background-color: ${({ theme }) => theme.colors.background.main};
-  flex: 1;
-  padding: 16px;
-  justify-content: space-between;
-`;
+import { Box, Button, Text, TextInput } from "@ledgerhq/lumen-ui-rnative";
 
 export const SendApduScreen = () => {
   const [apdu, setApdu] = React.useState("");
@@ -32,20 +25,25 @@ export const SendApduScreen = () => {
     }
   };
   return (
-    <Container>
-      <Flex>
-        <Text>Send APDU</Text>
-        <AnimatedInput
+    <DeviceTabLayout>
+      <Box lx={{ rowGap: "s16" }}>
+        <TextInput
+          label="APDU"
           multiline
-          numberOfLines={10}
+          minLines={3}
+          maxLines={10}
           value={apdu}
           onChangeText={setApdu}
+          autoCapitalize="none"
+          autoCorrect={false}
         />
-        <Box backgroundColor="primary.c10" width="100%" height="50%">
-          {loading ? <Text>Loading...</Text> : <Text>{response}</Text>}
-        </Box>
-      </Flex>
-      <Button onPress={onSubmit}>Send</Button>
-    </Container>
+        <Text typography="body3" lx={{ color: "base" }} selectable>
+          {loading ? "Loading..." : response}
+        </Text>
+      </Box>
+      <Button appearance="accent" isFull onPress={onSubmit}>
+        Send
+      </Button>
+    </DeviceTabLayout>
   );
 };
