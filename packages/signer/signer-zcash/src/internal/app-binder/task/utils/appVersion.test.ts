@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isAppVersionAtLeast,
+  MIN_APP_VERSION_FOR_ACCOUNT_AND_USER_ADDRESS,
   MIN_APP_VERSION_FOR_OUTPUT_ACCOUNT,
   MIN_APP_VERSION_FOR_USER_ADDRESS,
 } from "./appVersion";
@@ -38,5 +39,9 @@ describe("isAppVersionAtLeast", () => {
 
   it("floors the user address receivers at 3.11.0", () => {
     expect(MIN_APP_VERSION_FOR_USER_ADDRESS).toBe("3.11.0");
+  });
+
+  it("floors the account and the user address on one output at 3.11.3", () => {
+    expect(MIN_APP_VERSION_FOR_ACCOUNT_AND_USER_ADDRESS).toBe("3.11.3");
   });
 });
