@@ -7,12 +7,8 @@ import { useSession } from "_providers/sessionProvider";
 import { Flex, SelectableList } from "@ledgerhq/native-ui";
 import styled from "styled-components/native";
 
-import { BottomSafeAreaView } from "./BottomSafeAreaView";
 import { DisconnectButton } from "./DisconnectButton";
 
-const SafeView = styled(BottomSafeAreaView)`
-  flex: 1;
-`;
 const Container = styled(Flex)<ThemeProps>`
   background-color: ${({ theme }) => theme.colors.background.main};
   flex: 1;
@@ -48,26 +44,22 @@ export const DeviceActionTesterScreen = () => {
   }, []);
 
   return (
-    <SafeView>
-      <Container>
-        <SelectableList
-          currentValue={selectedDeviceAction?.id}
-          onChange={onSelect}>
-          {deviceActions.map(deviceAction => (
-            <SelectableList.Element
-              key={deviceAction.id}
-              value={deviceAction.id}>
-              {deviceAction.title}
-            </SelectableList.Element>
-          ))}
-        </SelectableList>
-        <SendDeviceActionModal
-          deviceAction={selectedDeviceAction}
-          onClose={onClose}
-          isOpen={isDeviceActionModalVisible}
-        />
-        <DisconnectButton sessionId={sessionId} />
-      </Container>
-    </SafeView>
+    <Container>
+      <SelectableList
+        currentValue={selectedDeviceAction?.id}
+        onChange={onSelect}>
+        {deviceActions.map(deviceAction => (
+          <SelectableList.Element key={deviceAction.id} value={deviceAction.id}>
+            {deviceAction.title}
+          </SelectableList.Element>
+        ))}
+      </SelectableList>
+      <SendDeviceActionModal
+        deviceAction={selectedDeviceAction}
+        onClose={onClose}
+        isOpen={isDeviceActionModalVisible}
+      />
+      <DisconnectButton sessionId={sessionId} />
+    </Container>
   );
 };

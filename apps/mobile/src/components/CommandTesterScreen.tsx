@@ -7,12 +7,8 @@ import { useSession } from "_providers/sessionProvider";
 import { Flex, SelectableList } from "@ledgerhq/native-ui";
 import styled from "styled-components/native";
 
-import { BottomSafeAreaView } from "./BottomSafeAreaView";
 import { DisconnectButton } from "./DisconnectButton";
 
-const SafeView = styled(BottomSafeAreaView)`
-  flex: 1;
-`;
 const Container = styled(Flex)<ThemeProps>`
   background-color: ${({ theme }) => theme.colors.background.main};
   flex: 1;
@@ -41,22 +37,20 @@ export const CommandTesterScreen: React.FC = () => {
   }, []);
 
   return (
-    <SafeView>
-      <Container>
-        <SelectableList currentValue={selectedCommand?.id} onChange={onSelect}>
-          {commands.map(command => (
-            <SelectableList.Element key={command.id} value={command.id}>
-              {command.title}
-            </SelectableList.Element>
-          ))}
-        </SelectableList>
-        <SendCommandModal
-          command={selectedCommand}
-          onClose={onClose}
-          isOpen={isCommandModalVisible}
-        />
-        <DisconnectButton sessionId={sessionId} />
-      </Container>
-    </SafeView>
+    <Container>
+      <SelectableList currentValue={selectedCommand?.id} onChange={onSelect}>
+        {commands.map(command => (
+          <SelectableList.Element key={command.id} value={command.id}>
+            {command.title}
+          </SelectableList.Element>
+        ))}
+      </SelectableList>
+      <SendCommandModal
+        command={selectedCommand}
+        onClose={onClose}
+        isOpen={isCommandModalVisible}
+      />
+      <DisconnectButton sessionId={sessionId} />
+    </Container>
   );
 };

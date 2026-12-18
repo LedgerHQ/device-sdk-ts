@@ -5,9 +5,7 @@ import { SessionDeviceScreen } from "_components/SessionDeviceScreen";
 import { useIsFocused } from "@react-navigation/native";
 import styled from "styled-components/native";
 
-import { BottomSafeAreaView } from "./BottomSafeAreaView";
-
-const SafeView = styled(BottomSafeAreaView)`
+const Container = styled.View`
   flex: 1;
   background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
 `;
@@ -18,10 +16,10 @@ export const DeviceScreenTabScreen = () => {
   const isFocused = useIsFocused();
 
   return (
-    <SafeView>
+    <Container>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {isFocused ? <SessionDeviceScreen /> : null}
       </ScrollView>
-    </SafeView>
+    </Container>
   );
 };

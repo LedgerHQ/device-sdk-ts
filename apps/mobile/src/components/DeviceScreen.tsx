@@ -8,6 +8,8 @@ import {
   useNavigation,
 } from "@react-navigation/native";
 
+import { BottomSafeAreaView } from "./BottomSafeAreaView";
+
 const DeviceTabs = DeviceNavigator.getComponent();
 
 /**
@@ -29,7 +31,9 @@ export const DeviceScreen: React.FC<StaticScreenProps<DeviceScreenParams>> = ({
 
   return (
     <SessionProvider device={device}>
-      <DeviceTabs />
+      <BottomSafeAreaView style={{ flex: 1 }}>
+        <DeviceTabs />
+      </BottomSafeAreaView>
     </SessionProvider>
   );
 };
