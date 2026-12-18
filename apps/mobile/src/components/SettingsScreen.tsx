@@ -24,7 +24,12 @@ const SectionTitle: React.FC<{ children: string }> = ({ children }) => (
 
 export const SettingsScreen: React.FC = () => {
   const { navigate } = useNavigation();
-  const { isPolling, setIsPolling } = useSettings();
+  const {
+    isPolling,
+    setIsPolling,
+    isOpeningConnectedDevice,
+    setIsOpeningConnectedDevice,
+  } = useSettings();
 
   return (
     <ScrollView
@@ -45,6 +50,22 @@ export const SettingsScreen: React.FC = () => {
             testID="input-switch_polling"
             checked={isPolling}
             onCheckedChange={setIsPolling}
+          />
+        </ListItemTrailing>
+      </ListItem>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Open the device after connecting</ListItemTitle>
+          <ListItemDescription>
+            When off, the devices screen stays open. Tap a connected device to
+            open it.
+          </ListItemDescription>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            testID="input-switch_open-connected-device"
+            checked={isOpeningConnectedDevice}
+            onCheckedChange={setIsOpeningConnectedDevice}
           />
         </ListItemTrailing>
       </ListItem>
