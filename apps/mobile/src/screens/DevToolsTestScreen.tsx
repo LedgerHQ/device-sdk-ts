@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, TextInput } from "react-native";
+import { ScrollView } from "react-native";
 import { BottomSafeAreaView } from "_components/BottomSafeAreaView";
 import { useDevToolsConnector } from "_providers/devToolsConnectorProvider";
 import { type Connector } from "@ledgerhq/device-management-kit-devtools-core";
 import type { Message } from "@ledgerhq/device-management-kit-devtools-rozenite/src/shared/PluginEvents";
-import { Box, Button, Text } from "@ledgerhq/lumen-ui-rnative";
+import { Box, Button, Text, TextInput } from "@ledgerhq/lumen-ui-rnative";
 
 export function DevToolsTestScreen() {
   const connector = useDevToolsConnector();
@@ -113,26 +113,18 @@ const MessageSender: React.FC<MessageSenderProps> = ({ onSend }) => {
   return (
     <Box lx={{ flexDirection: "column", gap: "s8" }}>
       <TextInput
+        label="Type"
         value={type}
-        placeholder="Type"
         onChangeText={setType}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ddd",
-          padding: 8,
-          borderRadius: 4,
-        }}
+        autoCapitalize="none"
+        autoCorrect={false}
       />
       <TextInput
+        label="Payload"
         value={payload}
-        placeholder="Payload"
         onChangeText={setPayload}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ddd",
-          padding: 8,
-          borderRadius: 4,
-        }}
+        autoCapitalize="none"
+        autoCorrect={false}
       />
       <Button
         appearance="accent"
