@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
+import { type Edge, SafeAreaView } from "react-native-safe-area-context";
 import { type ThemeProps } from "_common/types.ts";
 import { RootScreens } from "_navigators/RootNavigator.constants.ts";
 import { useConnectedDevices } from "_providers/deviceSessionsProvider";
@@ -31,7 +32,10 @@ import { ConnectedDeviceItem } from "./ConnectedDeviceItem";
 import { DiscoveredDeviceItem } from "./DiscoveredDeviceItem";
 import { ListenTransportDrawer } from "./ListenTransportDrawer";
 
-const Container = styled.View`
+// The tab bar handles the bottom edge, and the header the top one.
+const Container = styled(SafeAreaView).attrs({
+  edges: ["left", "right"] as Edge[],
+})`
   flex: 1;
   background-color: ${({ theme }: ThemeProps) => theme.colors.background.main};
 `;
