@@ -1,4 +1,5 @@
 import React from "react";
+import { Platform } from "react-native";
 import { DeviceHeaderTitle } from "_components/DeviceHeaderTitle";
 import { DeviceScreen } from "_components/DeviceScreen";
 import {
@@ -23,13 +24,18 @@ const RootNavigationStack = createNativeStackNavigator({
     },
     [RootScreens.Device]: {
       screen: DeviceScreen,
-      options: ({ route }) => ({
-        headerTitle: () => (
+      options: ({ route }) => {
+        const title = () => (
           <DeviceHeaderTitle
             sessionId={(route.params as DeviceScreenParams).sessionId}
           />
-        ),
-      }),
+        );
+        // iOS always centers the header title: the title goes on the left,
+        // next to the back button.
+        return Platform.OS === "ios"
+          ? { headerLeft: title, headerBackVisible: true, headerTitle: "" }
+          : { headerTitle: title };
+      },
     },
     [RootScreens.DevToolsTest]: {
       screen: DevToolsTestScreen,

@@ -23,11 +23,12 @@ import {
 } from "@ledgerhq/device-management-kit";
 import {
   Banner,
+  Box,
   Button,
   Pressable,
   Spinner,
   Subheader,
-  SubheaderCount,
+  SubheaderDescription,
   SubheaderRow,
   SubheaderTitle,
   Text,
@@ -197,7 +198,6 @@ export const DevicesScreen: React.FC = () => {
         <Subheader>
           <SubheaderRow>
             <SubheaderTitle>Connected</SubheaderTitle>
-            <SubheaderCount value={connectedDevices.length} />
           </SubheaderRow>
         </Subheader>
         {connectedDevices.length === 0 ? (
@@ -214,56 +214,62 @@ export const DevicesScreen: React.FC = () => {
           ))
         )}
 
-        <Subheader lx={{ marginTop: "s24" }}>
-          <SubheaderTitle>Available</SubheaderTitle>
-        </Subheader>
-        {canListen && (
-          <Pressable
-            testID="CTA_listen-transport"
-            accessibilityRole="button"
-            accessibilityLabel="Choose the transports to listen on"
-            onPress={() => transportSheetRef.current?.present()}
-            lx={{
-              alignSelf: "flex-start",
-              flexDirection: "row",
-              alignItems: "center",
-              columnGap: "s8",
-              borderWidth: "s1",
-              borderColor: "muted",
-              borderRadius: "full",
-              paddingHorizontal: "s16",
-              paddingVertical: "s8",
-            }}>
-            <Text typography="body3" lx={{ color: "base" }}>
-              {transportsDescription(transportOptions, listenTransport)}
-            </Text>
-            <ChevronDown size={16} color="muted" />
-          </Pressable>
-        )}
-        {!canListen ? (
-          <Button testID="CTA_listen" appearance="gray" isFull disabled>
-            {mockServerSession.status === "error"
-              ? `Mock server unavailable: ${mockServerSession.error}`
-              : "Connecting to the mock server…"}
-          </Button>
-        ) : isListening ? (
-          <Button
-            testID="CTA_listen"
-            appearance="gray"
-            isFull
-            icon={Spinner}
-            onPress={() => setListening(false)}>
-            Stop listening
-          </Button>
-        ) : (
-          <Button
-            testID="CTA_listen"
-            appearance="accent"
-            isFull
-            onPress={() => setListening(true)}>
-            Start listening
-          </Button>
-        )}
+        <Box
+          lx={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            columnGap: "s8",
+            marginTop: "s24",
+          }}>
+          {/* Lumen's subheader takes the full width: it shares the row here. */}
+          <Subheader lx={{ flex: 1 }}>
+            <SubheaderTitle>Available</SubheaderTitle>
+            {canListen ? (
+              <Pressable
+                testID="CTA_listen-transport"
+                accessibilityRole="button"
+                accessibilityLabel="Choose the transports to listen on"
+                onPress={() => transportSheetRef.current?.present()}
+                lx={{
+                  alignSelf: "flex-start",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  columnGap: "s4",
+                }}>
+                <SubheaderDescription>
+                  {transportsDescription(transportOptions, listenTransport)}
+                </SubheaderDescription>
+                <ChevronDown size={16} color="muted" />
+              </Pressable>
+            ) : (
+              <SubheaderDescription>
+                {mockServerSession.status === "error"
+                  ? `Mock server unavailable: ${mockServerSession.error}`
+                  : "Connecting to the mock server…"}
+              </SubheaderDescription>
+            )}
+          </Subheader>
+          {isListening && canListen ? (
+            <Button
+              testID="CTA_listen"
+              appearance="gray"
+              size="sm"
+              icon={Spinner}
+              onPress={() => setListening(false)}>
+              Stop
+            </Button>
+          ) : (
+            <Button
+              testID="CTA_listen"
+              appearance="accent"
+              size="sm"
+              disabled={!canListen}
+              onPress={() => setListening(true)}>
+              Start
+            </Button>
+          )}
+        </Box>
         {listenError !== null && (
           <ErrorMessage
             title="Error while listening to available devices"
@@ -286,24 +292,15 @@ export const DevicesScreen: React.FC = () => {
             The listening completed.
           </Text>
         )}
-        {availableDevices.length === 0
-          ? isListening &&
-            canListen && (
-              <Text typography="body2" lx={{ color: "muted" }}>
-                Looking for devices…
-              </Text>
-            )
-          : availableDevices.map(device => (
-              <DiscoveredDeviceItem
-                key={device.id}
-                device={device}
-                isConnected={connectedDevices.some(
-                  ({ id }) => id === device.id,
-                )}
-                isConnecting={connectingId === device.id}
-                onPress={onAvailableDevicePress}
-              />
-            ))}
+        {availableDevices.map(device => (
+          <DiscoveredDeviceItem
+            key={device.id}
+            device={device}
+            isConnected={connectedDevices.some(({ id }) => id === device.id)}
+            isConnecting={connectingId === device.id}
+            onPress={onAvailableDevicePress}
+          />
+        ))}
       </ScrollView>
       <ListenTransportDrawer
         sheetRef={transportSheetRef}

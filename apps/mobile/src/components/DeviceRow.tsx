@@ -1,11 +1,12 @@
 import React from "react";
 import { type DeviceModelId } from "@ledgerhq/device-management-kit";
 import {
-  ListItem,
-  ListItemContent,
-  ListItemLeading,
-  ListItemTitle,
-  ListItemTrailing,
+  Card,
+  CardContent,
+  CardContentTitle,
+  CardHeader,
+  CardLeading,
+  CardTrailing,
 } from "@ledgerhq/lumen-ui-rnative";
 
 import { DeviceModelIcon } from "./DeviceModelIcon";
@@ -19,7 +20,7 @@ type Props = {
   onPress: () => void;
 };
 
-/** One device in a list, the whole row pressable. */
+/** One device in a list, as a card: the whole card is pressable. */
 export const DeviceRow: React.FC<Props> = ({
   modelId,
   title,
@@ -27,14 +28,16 @@ export const DeviceRow: React.FC<Props> = ({
   accessory,
   onPress,
 }) => (
-  <ListItem onPress={onPress} accessibilityRole="button">
-    <ListItemLeading>
-      <DeviceModelIcon modelId={modelId} />
-      <ListItemContent>
-        <ListItemTitle numberOfLines={1}>{title}</ListItemTitle>
-        {subtitle}
-      </ListItemContent>
-    </ListItemLeading>
-    {accessory ? <ListItemTrailing>{accessory}</ListItemTrailing> : null}
-  </ListItem>
+  <Card onPress={onPress}>
+    <CardHeader>
+      <CardLeading>
+        <DeviceModelIcon modelId={modelId} />
+        <CardContent>
+          <CardContentTitle>{title}</CardContentTitle>
+          {subtitle}
+        </CardContent>
+      </CardLeading>
+      {accessory ? <CardTrailing>{accessory}</CardTrailing> : null}
+    </CardHeader>
+  </Card>
 );
