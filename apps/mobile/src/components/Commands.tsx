@@ -20,14 +20,16 @@ import {
   type OpenAppErrorCodes,
 } from "@ledgerhq/device-management-kit";
 import {
-  Box,
+  ListItem,
+  ListItemContent,
+  ListItemTitle,
+  ListItemTrailing,
   SelectList,
   SelectListContent,
   SelectListItem,
   SelectListItemContent,
   SelectListItemText,
   Switch,
-  Text,
   TextInput,
 } from "@ledgerhq/lumen-ui-rnative";
 
@@ -57,20 +59,17 @@ export const getCommands = (
     },
     initialValues: { isContinue: false },
     FormComponent: ({ setValue, values }) => (
-      <Box
-        lx={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}>
-        <Text typography="body2" lx={{ color: "base" }}>
-          Continue
-        </Text>
-        <Switch
-          checked={values.isContinue}
-          onCheckedChange={isContinue => setValue("isContinue", isContinue)}
-        />
-      </Box>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Continue</ListItemTitle>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            checked={values.isContinue}
+            onCheckedChange={isContinue => setValue("isContinue", isContinue)}
+          />
+        </ListItemTrailing>
+      </ListItem>
     ),
   } satisfies CommandProps<ListAppsArgs, ListAppsResponse, ListAppsErrorCodes>,
   {

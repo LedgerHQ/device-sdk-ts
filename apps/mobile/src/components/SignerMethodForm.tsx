@@ -1,7 +1,14 @@
 import React from "react";
 import { View } from "react-native";
 import { type FieldValue, type MethodValues } from "_services/signers";
-import { Switch, Text, TextInput } from "@ledgerhq/lumen-ui-rnative";
+import {
+  ListItem,
+  ListItemContent,
+  ListItemTitle,
+  ListItemTrailing,
+  Switch,
+  TextInput,
+} from "@ledgerhq/lumen-ui-rnative";
 
 const parseNumber = (text: string) => {
   const value = Number(text);
@@ -19,22 +26,18 @@ export const SignerMethodForm: React.FC<{
   <View style={{ rowGap: 8 }}>
     {Object.entries(values).map(([key, value]) =>
       typeof value === "boolean" ? (
-        <View
-          key={key}
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}>
-          <Text typography="body2" lx={{ color: "base" }}>
-            {key}
-          </Text>
-          <Switch
-            testID={`input-switch_${key}`}
-            checked={value}
-            onCheckedChange={checked => onChange(key, checked)}
-          />
-        </View>
+        <ListItem key={key}>
+          <ListItemContent>
+            <ListItemTitle>{key}</ListItemTitle>
+          </ListItemContent>
+          <ListItemTrailing>
+            <Switch
+              testID={`input-switch_${key}`}
+              checked={value}
+              onCheckedChange={checked => onChange(key, checked)}
+            />
+          </ListItemTrailing>
+        </ListItem>
       ) : (
         <TextInput
           key={key}

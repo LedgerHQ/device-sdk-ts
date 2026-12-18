@@ -4,12 +4,15 @@ import { MockServerSessionPanel } from "_components/MockServerSessionPanel";
 import { RootScreens } from "_navigators/RootNavigator.constants";
 import { useSettings } from "_providers/settingsProvider";
 import {
-  Box,
   Button,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemTitle,
+  ListItemTrailing,
   Subheader,
   SubheaderTitle,
   Switch,
-  Text,
 } from "@ledgerhq/lumen-ui-rnative";
 import { useNavigation } from "@react-navigation/native";
 
@@ -32,21 +35,19 @@ export const SettingsScreen: React.FC = () => {
       <MockServerSessionPanel />
 
       <SectionTitle>Connection</SectionTitle>
-      <Box lx={{ flexDirection: "row", alignItems: "center", columnGap: "s8" }}>
-        <Box lx={{ flex: 1 }}>
-          <Text typography="body2" lx={{ color: "base" }}>
-            Poll the device state
-          </Text>
-          <Text typography="body3" lx={{ color: "muted" }}>
-            For the next connections.
-          </Text>
-        </Box>
-        <Switch
-          testID="input-switch_polling"
-          checked={isPolling}
-          onCheckedChange={setIsPolling}
-        />
-      </Box>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Poll the device state</ListItemTitle>
+          <ListItemDescription>For the next connections.</ListItemDescription>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            testID="input-switch_polling"
+            checked={isPolling}
+            onCheckedChange={setIsPolling}
+          />
+        </ListItemTrailing>
+      </ListItem>
 
       <SectionTitle>Developer tools</SectionTitle>
       <Button

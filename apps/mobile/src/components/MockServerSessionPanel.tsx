@@ -7,6 +7,11 @@ import {
 import {
   Box,
   Button,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemTitle,
+  ListItemTrailing,
   Switch,
   Text,
   TextInput,
@@ -53,21 +58,19 @@ export const MockServerSessionPanel: React.FC = () => {
         padding: "s12",
         rowGap: "s8",
       }}>
-      <Box lx={{ flexDirection: "row", alignItems: "center", columnGap: "s8" }}>
-        <Box lx={{ flex: 1 }}>
-          <Text typography="body2" lx={{ color: "base" }}>
-            Use the mock server
-          </Text>
-          <Text typography="body3" lx={{ color: "muted" }}>
-            {status}
-          </Text>
-        </Box>
-        <Switch
-          testID="input-switch_mock-server"
-          checked={isOn}
-          onCheckedChange={on => (on ? selectSession(url, token) : turnOff())}
-        />
-      </Box>
+      <ListItem>
+        <ListItemContent>
+          <ListItemTitle>Use the mock server</ListItemTitle>
+          <ListItemDescription>{status}</ListItemDescription>
+        </ListItemContent>
+        <ListItemTrailing>
+          <Switch
+            testID="input-switch_mock-server"
+            checked={isOn}
+            onCheckedChange={on => (on ? selectSession(url, token) : turnOff())}
+          />
+        </ListItemTrailing>
+      </ListItem>
       {isOn && (
         <>
           <TextInput
