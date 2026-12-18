@@ -107,7 +107,7 @@ export class SignTransactionTask {
     ) {
       return DmkResultFactory({
         error: new InvalidStatusWordError(
-          `Invalid nu8ActivationHeight ${nu8ActivationHeight}: expected an integer above the latest built-in activation height`,
+          `Invalid nu8ActivationHeight ${nu8ActivationHeight}: expected an integer above the NU7 activation height`,
         ),
       });
     }

@@ -29,10 +29,10 @@ describe("getZcashBranchId", () => {
 
   it("returns latest branch id when block height is unknown", () => {
     expect(getZcashBranchId(undefined)).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
     expect(getZcashBranchId(null)).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
   });
 
@@ -168,6 +168,7 @@ describe("getZcashBranchId per network", () => {
   const OVERWINTER = Uint8Array.of(0x19, 0x1b, 0xa8, 0x5b);
 
   it.each([
+    [3685000, [0x92, 0x30, 0xe1, 0x42]],
     [3543405, [0xd9, 0x0a, 0x19, 0x77]],
     [3428143, [0x5b, 0x16, 0xa5, 0x37]],
     [3364600, [0x30, 0xf3, 0x37, 0x54]],
@@ -188,6 +189,15 @@ describe("getZcashBranchId per network", () => {
     },
   );
 
+  it("mainnet NU8 activates at its height", () => {
+    expect(getZcashBranchId(3685000, "mainnet")).toEqual(
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
+    );
+    expect(getZcashBranchId(3684999, "mainnet")).toEqual(
+      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+    );
+  });
+
   it("mainnet NU7 activates at its height", () => {
     expect(getZcashBranchId(3543405, "mainnet")).toEqual(
       Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
@@ -198,6 +208,13 @@ describe("getZcashBranchId per network", () => {
   });
 
   it.each([
+    [
+      "NU8",
+      4726000,
+      [0x92, 0x30, 0xe1, 0x42],
+      4725999,
+      [0xd9, 0x0a, 0x19, 0x77],
+    ],
     [
       "NU7",
       4465026,
@@ -280,21 +297,21 @@ describe("getZcashBranchId per network", () => {
     },
   );
 
-  it("testnet null and undefined default to NU7", () => {
+  it("testnet null and undefined default to NU8", () => {
     expect(getZcashBranchId(null, "testnet")).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
     expect(getZcashBranchId(undefined, "testnet")).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
   });
 
-  it("mainnet null and undefined default to NU7", () => {
+  it("mainnet null and undefined default to NU8", () => {
     expect(getZcashBranchId(null, "mainnet")).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
     expect(getZcashBranchId(undefined, "mainnet")).toEqual(
-      Uint8Array.of(0xd9, 0x0a, 0x19, 0x77),
+      Uint8Array.of(0x92, 0x30, 0xe1, 0x42),
     );
   });
 
@@ -326,12 +343,23 @@ describe("getZcashBranchId with an NU8 activation height", () => {
   });
 
   it("does not apply without a block height", () => {
-    expect(getZcashBranchId(undefined, "mainnet", 3700000)).toEqual(NU7);
-    expect(getZcashBranchId(null, "testnet", 4726000)).toEqual(NU7);
+    expect(getZcashBranchId(undefined, "mainnet", 3700000)).toEqual(NU8);
+    expect(getZcashBranchId(null, "testnet", 4800000)).toEqual(NU8);
   });
 
-  it("stays on NU7 when no NU8 height is supplied", () => {
-    expect(getZcashBranchId(9000000, "mainnet")).toEqual(NU7);
+  it("holds NU7 past the built-in NU8 height until a later supplied one", () => {
+    expect(getZcashBranchId(3690000, "mainnet", 3700000)).toEqual(NU7);
+    expect(getZcashBranchId(4730000, "testnet", 4800000)).toEqual(NU7);
+  });
+
+  it("starts NU8 before the built-in height at an earlier supplied one", () => {
+    expect(getZcashBranchId(3600000, "mainnet", 3600000)).toEqual(NU8);
+    expect(getZcashBranchId(3599999, "mainnet", 3600000)).toEqual(NU7);
+  });
+
+  it("switches to NU8 at the built-in height when none is supplied", () => {
+    expect(getZcashBranchId(3685000, "mainnet")).toEqual(NU8);
+    expect(getZcashBranchId(4726000, "testnet")).toEqual(NU8);
   });
 });
 
