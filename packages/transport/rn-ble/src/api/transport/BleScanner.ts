@@ -51,11 +51,11 @@ type ScanState =
 /**
  * Runs one native BLE scan for all the listeners of
  * `listenToAvailableDevices()`, with one rule: the native scan runs when there
- * is at least 1 listener and no active pause.
+ * is at least 1 listener and no radio claim.
  * `_startOrStopScan()` applies this rule after every change.
  *
- * - A pause (for a connection) stops the scan at once. The listener streams stay
- *   open and keep their device list.
+ * - A radio claim (for a connection) stops the scan at once. The listener
+ *   streams stay open and keep their device list.
  * - When the last listener unsubscribes, the scan stops SCAN_STOP_DELAY later.
  *   A listener that subscribes within this delay reuses the running scan.
  * - After an Android scan throttle error, the scan stays stopped until the
@@ -66,15 +66,15 @@ export class BleScanner {
   /** The listeners of the device list. */
   private readonly _listeners = new Set<Subscriber<ScannedDevice[]>>();
   /**
-   * The devices found by the scan. Kept during a pause, forgotten when there
-   * is no listener and no scan.
+   * The devices found by the scan. Kept during a radio claim, forgotten when
+   * there is no listener and no scan.
    */
   private readonly _devicesById = new Map<string, ScannedDevice>();
   /**
-   * The pause() calls that are not resumed yet. They can overlap, for example
-   * for 2 connections.
+   * The radio claims that are not released yet: 1 token for each
+   * claimRadio() call. They can overlap, for example for 2 connections.
    */
-  private _activePauses = 0;
+  private readonly _radioClaims = new Set<symbol>();
   private _state: ScanState = {
     name: "stopped",
     lastStop: { promise: Promise.resolve(), isDone: true },
@@ -99,28 +99,26 @@ export class BleScanner {
   }
 
   /**
-   * Stops the native scan until the pause ends, for example during a
-   * connection. Resolves when the native scan is stopped, with the function
-   * that ends the pause. This function can be called more than once.
+   * Claims the radio, for example for a connection: the native scan stops
+   * until the claim is released. Resolves when the native scan is stopped,
+   * with the function that releases the claim. This function can be called
+   * more than once.
    */
-  async pause(): Promise<() => void> {
-    this._activePauses++;
+  async claimRadio(): Promise<() => void> {
+    const claim = Symbol("radio claim");
+    this._radioClaims.add(claim);
     this._startOrStopScan();
     if (this._state.name !== "running") await this._state.lastStop.promise;
 
-    let isResumed = false;
     return () => {
-      if (isResumed) return;
-      isResumed = true;
-      this._activePauses--;
-      this._startOrStopScan();
+      if (this._radioClaims.delete(claim)) this._startOrStopScan();
     };
   }
 
   /** Applies the scan rule. Called after every change. */
   private _startOrStopScan(): void {
     const hasListeners = this._listeners.size > 0;
-    const shouldScan = hasListeners && this._activePauses === 0;
+    const shouldScan = hasListeners && this._radioClaims.size === 0;
     const state = this._state;
 
     switch (state.name) {
@@ -134,8 +132,8 @@ export class BleScanner {
         if (shouldScan) {
           clearTimeout(state.stopTimer);
           state.stopTimer = undefined;
-        } else if (this._activePauses > 0) {
-          // An active pause: stop at once.
+        } else if (this._radioClaims.size > 0) {
+          // A radio claim: stop at once.
           this._stopNativeScan("stopped");
         } else {
           // No listener: stop later, so that a listener that comes back
@@ -155,8 +153,8 @@ export class BleScanner {
 
   private _startNativeScan(lastStop: NativeStop): void {
     this._options.logger.debug("[scan] start");
-    // The devices found before a pause did not advertise during it. Without
-    // this, the listeners would drop them (CONNECTION_LOST_DELAY).
+    // The devices found before a radio claim did not advertise during it.
+    // Without this, the listeners would drop them (CONNECTION_LOST_DELAY).
     const now = Date.now();
     this._devicesById.forEach((scannedDevice) => {
       scannedDevice.timestamp = now;

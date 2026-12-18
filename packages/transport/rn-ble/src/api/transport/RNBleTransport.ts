@@ -368,13 +368,13 @@ export class RNBleTransport implements Transport {
       },
     );
 
-    // The scan is paused until the connection succeeds or fails. The open
-    // listenToAvailableDevices() streams stay open.
-    const resumeScan = await this._scanner.pause();
+    // The connection claims the radio: the scan stops until the connection
+    // succeeds or fails. The open listenToAvailableDevices() streams stay open.
+    const releaseRadio = await this._scanner.claimRadio();
     try {
       return await this._establishConnection(params);
     } finally {
-      resumeScan();
+      releaseRadio();
     }
   }
 
@@ -623,15 +623,15 @@ export class RNBleTransport implements Transport {
     });
     let reconnectionTryCount = 0;
 
-    // The scan is paused during all the reconnection attempts, and starts
+    // The reconnection claims the radio for all its attempts. The scan starts
     // again only once, when the reconnection succeeds, fails or is cancelled.
     // Restarting it between attempts could reach the Android limit of scan
     // starts. The open listenToAvailableDevices() streams stay open.
-    const resumeScan = await this._scanner.pause();
+    const releaseRadio = await this._scanner.claimRadio();
     try {
       await this._safeCancel(deviceId);
     } catch (e) {
-      resumeScan();
+      releaseRadio();
       throw e;
     }
 
@@ -675,7 +675,7 @@ export class RNBleTransport implements Transport {
         await this._safeCancel(deviceId);
         throw e;
       }
-    }).pipe(retry(5), finalize(resumeScan));
+    }).pipe(retry(5), finalize(releaseRadio));
 
     this._reconnectionSubscription = Maybe.of(
       reconnect$.subscribe({
