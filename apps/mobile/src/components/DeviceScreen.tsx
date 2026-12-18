@@ -4,15 +4,13 @@ import { type DeviceScreenParams } from "_navigators/RootNavigator.constants";
 import { useConnectedDevice } from "_providers/deviceSessionsProvider";
 import { SessionProvider } from "_providers/sessionProvider";
 import {
-  createComponentForStaticNavigation,
   type StaticScreenProps,
   useNavigation,
 } from "@react-navigation/native";
 
-const DeviceTabs = createComponentForStaticNavigation(
-  DeviceNavigator,
-  "DeviceTabs",
-);
+import { BottomSafeAreaView } from "./BottomSafeAreaView";
+
+const DeviceTabs = DeviceNavigator.getComponent();
 
 /**
  * The tools for the session the screen opens with. When that session closes,
@@ -33,7 +31,9 @@ export const DeviceScreen: React.FC<StaticScreenProps<DeviceScreenParams>> = ({
 
   return (
     <SessionProvider device={device}>
-      <DeviceTabs />
+      <BottomSafeAreaView style={{ flex: 1 }}>
+        <DeviceTabs />
+      </BottomSafeAreaView>
     </SessionProvider>
   );
 };

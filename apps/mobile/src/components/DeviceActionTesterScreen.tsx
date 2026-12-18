@@ -9,9 +9,6 @@ import styled from "styled-components/native";
 
 import { DisconnectButton } from "./DisconnectButton";
 
-const SafeView = styled.SafeAreaView`
-  flex: 1;
-`;
 const Container = styled(Flex)<ThemeProps>`
   background-color: ${({ theme }) => theme.colors.background.main};
   flex: 1;
@@ -47,26 +44,22 @@ export const DeviceActionTesterScreen = () => {
   }, []);
 
   return (
-    <SafeView>
-      <Container>
-        <SelectableList
-          currentValue={selectedDeviceAction?.id}
-          onChange={onSelect}>
-          {deviceActions.map(deviceAction => (
-            <SelectableList.Element
-              key={deviceAction.id}
-              value={deviceAction.id}>
-              {deviceAction.title}
-            </SelectableList.Element>
-          ))}
-        </SelectableList>
-        <SendDeviceActionModal
-          deviceAction={selectedDeviceAction}
-          onClose={onClose}
-          isOpen={isDeviceActionModalVisible}
-        />
-        <DisconnectButton sessionId={sessionId} />
-      </Container>
-    </SafeView>
+    <Container>
+      <SelectableList
+        currentValue={selectedDeviceAction?.id}
+        onChange={onSelect}>
+        {deviceActions.map(deviceAction => (
+          <SelectableList.Element key={deviceAction.id} value={deviceAction.id}>
+            {deviceAction.title}
+          </SelectableList.Element>
+        ))}
+      </SelectableList>
+      <SendDeviceActionModal
+        deviceAction={selectedDeviceAction}
+        onClose={onClose}
+        isOpen={isDeviceActionModalVisible}
+      />
+      <DisconnectButton sessionId={sessionId} />
+    </Container>
   );
 };

@@ -9,9 +9,6 @@ import styled from "styled-components/native";
 
 import { DisconnectButton } from "./DisconnectButton";
 
-const SafeView = styled.SafeAreaView`
-  flex: 1;
-`;
 const Container = styled(Flex)<ThemeProps>`
   background-color: ${({ theme }) => theme.colors.background.main};
   flex: 1;
@@ -40,22 +37,20 @@ export const CommandTesterScreen: React.FC = () => {
   }, []);
 
   return (
-    <SafeView>
-      <Container>
-        <SelectableList currentValue={selectedCommand?.id} onChange={onSelect}>
-          {commands.map(command => (
-            <SelectableList.Element key={command.id} value={command.id}>
-              {command.title}
-            </SelectableList.Element>
-          ))}
-        </SelectableList>
-        <SendCommandModal
-          command={selectedCommand}
-          onClose={onClose}
-          isOpen={isCommandModalVisible}
-        />
-        <DisconnectButton sessionId={sessionId} />
-      </Container>
-    </SafeView>
+    <Container>
+      <SelectableList currentValue={selectedCommand?.id} onChange={onSelect}>
+        {commands.map(command => (
+          <SelectableList.Element key={command.id} value={command.id}>
+            {command.title}
+          </SelectableList.Element>
+        ))}
+      </SelectableList>
+      <SendCommandModal
+        command={selectedCommand}
+        onClose={onClose}
+        isOpen={isCommandModalVisible}
+      />
+      <DisconnectButton sessionId={sessionId} />
+    </Container>
   );
 };

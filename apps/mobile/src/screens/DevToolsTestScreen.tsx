@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, TextInput } from "react-native";
+import { BottomSafeAreaView } from "_components/BottomSafeAreaView";
 import { useDevToolsConnector } from "_providers/devToolsConnectorProvider";
 import { type Connector } from "@ledgerhq/device-management-kit-devtools-core";
 import type { Message } from "@ledgerhq/device-management-kit-devtools-rozenite/src/shared/PluginEvents";
@@ -11,10 +12,10 @@ export function DevToolsTestScreen() {
     return <Text>Connector loading...</Text>;
   }
   return (
-    <Flex flex={1}>
+    <BottomSafeAreaView style={{ flex: 1 }}>
       <Text>DevToolsTestScreen</Text>
       <Dashboard connector={connector} />
-    </Flex>
+    </BottomSafeAreaView>
   );
 }
 

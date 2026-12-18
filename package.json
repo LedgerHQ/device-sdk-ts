@@ -94,7 +94,10 @@
   },
   "pnpm": {
     "overrides": {
-      "zod@>=4.4.0": "4.3.6"
+      "zod@>=4.4.0": "4.3.6",
+      "react-native-modal": "13.0.2",
+      "@types/styled-components>@types/react": "18.3.12",
+      "@types/hoist-non-react-statics>@types/react": "18.3.12"
     }
   },
   "packageManager": "pnpm@10.34.9"

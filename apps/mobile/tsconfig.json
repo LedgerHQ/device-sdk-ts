@@ -10,7 +10,11 @@
       "_navigators/*": ["./src/navigators/*"],
       "_services/*": ["./src/services/*"],
       "_common/*": ["./src/common/*"],
-      "_screens/*": ["./src/screens/*"]
+      "_screens/*": ["./src/screens/*"],
+      // The app's React 19 types, also for the libraries that don't depend on
+      // @types/react: they'd otherwise find the repo's React 18 types.
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
     },
     "experimentalDecorators": true,
     "resolveJsonModule": true,

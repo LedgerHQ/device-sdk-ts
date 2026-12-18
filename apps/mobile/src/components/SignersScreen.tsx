@@ -110,8 +110,8 @@ const MethodView: React.FC<{
   const [values, setValues] = useState<MethodValues>(method.initialValues);
   const [output, setOutput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
-  const subscription = useRef<Subscription>();
-  const cancelAction = useRef<() => void>();
+  const subscription = useRef<Subscription>(undefined);
+  const cancelAction = useRef<(() => void) | undefined>(undefined);
   const hasDeviceScreen = useIsMockServerSession();
 
   // Leaving a running action pending would keep the device busy for the next.
