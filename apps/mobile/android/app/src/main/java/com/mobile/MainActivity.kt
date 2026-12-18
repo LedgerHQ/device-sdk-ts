@@ -20,12 +20,18 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
-        // The e2e tests pass the context module origin token as a launch
-        // argument, so it is never built into the app.
-        override fun getLaunchOptions(): Bundle? =
-            this@MainActivity.intent.getStringExtra("originToken")?.let {
-              Bundle().apply { putString("originToken", it) }
+        // The e2e tests pass launch arguments: the context module origin
+        // token, so it is never built into the app, and the mock server
+        // session to start on.
+        override fun getLaunchOptions(): Bundle? {
+          val options = Bundle()
+          for (key in listOf("originToken", "mockServerUrl", "mockServerToken")) {
+            this@MainActivity.intent.getStringExtra(key)?.let {
+              options.putString(key, it)
             }
+          }
+          return if (options.isEmpty) null else options
+        }
       }
 
 

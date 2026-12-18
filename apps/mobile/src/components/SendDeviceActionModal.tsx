@@ -5,7 +5,6 @@ import {
   useIsMockServerSession,
 } from "_components/SessionDeviceScreen";
 import { useForm } from "_hooks/useForm";
-import { useDeviceSessionsContext } from "_providers/deviceSessionsProvider";
 import { DeviceActionStatus } from "@ledgerhq/device-management-kit";
 import { Icons, InfiniteLoader, Popin, Text } from "@ledgerhq/native-ui";
 import styled from "styled-components/native";
@@ -39,10 +38,7 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
   );
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState("");
-  const {
-    state: { selectedId: deviceSessionId },
-  } = useDeviceSessionsContext();
-  const hasDeviceScreen = useIsMockServerSession(deviceSessionId);
+  const hasDeviceScreen = useIsMockServerSession();
 
   useEffect(() => {
     setOutput("");
@@ -94,9 +90,9 @@ export const SendDeviceActionModal: React.FC<SendDeviceActionModalProps> = ({
       onRightButtonPress={onSend}
       rightButtonText="Send">
       {loading && <InfiniteLoader />}
-      {loading && deviceSessionId && hasDeviceScreen && (
+      {loading && hasDeviceScreen && (
         <DeviceScreenContainer>
-          <SessionDeviceScreen sessionId={deviceSessionId} />
+          <SessionDeviceScreen />
         </DeviceScreenContainer>
       )}
       {deviceAction && !loading && (

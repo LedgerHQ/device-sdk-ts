@@ -1,12 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { type CommandProps, type ThemeProps } from "_common/types.ts";
 import { getCommands } from "_components/Commands.tsx";
-import { DeviceStateView } from "_components/DeviceStateView.tsx";
 import { SendCommandModal } from "_components/SendCommandModal.tsx";
-import { useDeviceSessionsContext } from "_providers/deviceSessionsProvider.tsx";
 import { useDmk } from "_providers/dmkProvider.tsx";
+import { useSession } from "_providers/sessionProvider";
 import { Flex, SelectableList } from "@ledgerhq/native-ui";
-import { useNavigation } from "@react-navigation/native";
 import styled from "styled-components/native";
 
 import { DisconnectButton } from "./DisconnectButton";
@@ -23,22 +21,8 @@ const Container = styled(Flex)<ThemeProps>`
 
 export const CommandTesterScreen: React.FC = () => {
   const dmk = useDmk();
-  const {
-    state: { selectedId: deviceSessionId },
-  } = useDeviceSessionsContext();
-  const navigation = useNavigation();
-
-  useEffect(() => {
-    if (!deviceSessionId) {
-      navigation.goBack();
-    }
-  }, [deviceSessionId, navigation]);
-  const commands = useMemo(() => {
-    if (deviceSessionId) {
-      return getCommands(dmk, deviceSessionId);
-    }
-    return [];
-  }, [deviceSessionId, dmk]);
+  const { sessionId } = useSession();
+  const commands = useMemo(() => getCommands(dmk, sessionId), [sessionId, dmk]);
   const [selectedCommand, selectCommand] =
     useState<CommandProps<any, any, any>>();
   const onSelect = useCallback(
@@ -55,10 +39,6 @@ export const CommandTesterScreen: React.FC = () => {
     selectCommand(undefined);
   }, []);
 
-  if (!deviceSessionId) {
-    return null;
-  }
-
   return (
     <SafeView>
       <Container>
@@ -74,10 +54,7 @@ export const CommandTesterScreen: React.FC = () => {
           onClose={onClose}
           isOpen={isCommandModalVisible}
         />
-        <Flex rowGap={6}>
-          <DeviceStateView sessionId={deviceSessionId} />
-          <DisconnectButton sessionId={deviceSessionId} />
-        </Flex>
+        <DisconnectButton sessionId={sessionId} />
       </Container>
     </SafeView>
   );
