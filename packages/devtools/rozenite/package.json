@@ -34,7 +34,7 @@
     "react-dom": "catalog:",
     "react-native": "catalog:",
     "@types/react": "catalog:",
-    "@ledgerhq/lumen-design-core": "0.1.39",
+    "@ledgerhq/lumen-design-core": "0.1.40",
     "@tailwindcss/vite": "^4.1.17",
     "tailwindcss": "^4.1.17"
   },
