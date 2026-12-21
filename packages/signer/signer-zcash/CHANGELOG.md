@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+### Minor Changes
+
+- [#2334](https://github.com/LedgerHQ/device-sdk-ts/pull/2334) [`d94cf83`](https://github.com/LedgerHQ/device-sdk-ts/commit/d94cf835942e74d74fa207957db656f8ba317409) Thanks [@cted-ledger](https://github.com/cted-ledger)! - Schedule NU8 in the consensus branch id table at its ZIP 280 activation heights
+
 ## 0.12.0
 
 ### Minor Changes
