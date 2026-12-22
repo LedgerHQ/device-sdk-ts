@@ -33,7 +33,7 @@ runs:
         NPM_REGISTRY_TOKEN: ${{ steps.jfrog-login.outputs.oidc-token }}
         NPM_REGISTRY: ${{ inputs.npm-registry }}
       run: |
-        cat << EOF | tee .npmrc
+        cat << EOF > .npmrc
         enable-pre-post-scripts=true
         registry=https://${NPM_REGISTRY}/
         //${NPM_REGISTRY}/:_authToken=${NPM_REGISTRY_TOKEN}
