@@ -86,57 +86,63 @@ export function DeviceCard({
 
   return (
     <div className="bg-base flex flex-col rounded-lg">
-      <div className="flex flex-wrap items-center gap-16 p-16">
-        <Spot icon={model?.icon ?? LedgerDevices} size={40} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-8">
-            <p className="body-1-semi-bold text-base">{device.name}</p>
-            {enabled ? null : (
-              <Tag size="sm" appearance="gray" label="Disabled" />
-            )}
-            {device.onboarded === false ? (
-              <Tag size="sm" appearance="warning" label="Not onboarded" />
-            ) : null}
+      <div className="flex flex-col gap-12 p-16 sm:flex-row sm:flex-wrap sm:items-center sm:gap-16">
+        <div className="flex min-w-0 flex-1 items-center gap-16">
+          <Spot icon={model?.icon ?? LedgerDevices} size={40} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-8">
+              <p className="body-1-semi-bold text-base break-words">
+                {device.name}
+              </p>
+              {enabled ? null : (
+                <Tag size="sm" appearance="gray" label="Disabled" />
+              )}
+              {device.onboarded === false ? (
+                <Tag size="sm" appearance="warning" label="Not onboarded" />
+              ) : null}
+            </div>
+            <p className="body-4 text-muted">{summary}</p>
           </div>
-          <p className="body-4 text-muted">{summary}</p>
         </div>
-        {/* Disabled: apps do not discover the device and cannot connect to it. */}
-        <label className="body-3 text-muted flex items-center gap-8">
-          Enabled
-          <Switch
+        <div className="flex flex-wrap items-center gap-x-16 gap-y-8">
+          {/* Disabled: apps do not discover the device and cannot connect to it. */}
+          <label className="body-3 text-muted flex items-center gap-8">
+            Enabled
+            <Switch
+              size="sm"
+              selected={enabled}
+              disabled={busy}
+              onChange={(next) => void update(() => onEnabledChange(next))}
+            />
+          </label>
+          <label className="body-3 text-muted flex items-center gap-8">
+            Connected
+            <Switch
+              size="sm"
+              selected={enabled && device.connected}
+              disabled={busy || !enabled}
+              onChange={(next) =>
+                void update(() => api.setConnected(token, device.id, next))
+              }
+            />
+          </label>
+          <Button
+            appearance={interacting ? "base" : "gray"}
             size="sm"
-            selected={enabled}
-            disabled={busy}
-            onChange={(next) => void update(() => onEnabledChange(next))}
-          />
-        </label>
-        <label className="body-3 text-muted flex items-center gap-8">
-          Connected
-          <Switch
+            disabled={!enabled}
+            onClick={onInteract}
+          >
+            {interacting ? "Close screen" : "Interact"}
+          </Button>
+          <IconButton
+            appearance="no-background"
             size="sm"
-            selected={enabled && device.connected}
-            disabled={busy || !enabled}
-            onChange={(next) =>
-              void update(() => api.setConnected(token, device.id, next))
-            }
+            tooltip
+            aria-label="Device settings"
+            icon={Settings}
+            onClick={onEdit}
           />
-        </label>
-        <Button
-          appearance={interacting ? "base" : "gray"}
-          size="sm"
-          disabled={!enabled}
-          onClick={onInteract}
-        >
-          {interacting ? "Close screen" : "Interact"}
-        </Button>
-        <IconButton
-          appearance="no-background"
-          size="sm"
-          tooltip
-          aria-label="Device settings"
-          icon={Settings}
-          onClick={onEdit}
-        />
+        </div>
       </div>
 
       <button

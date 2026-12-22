@@ -81,7 +81,7 @@ export function LandingPage({ notice, onEnter }: LandingPageProps) {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-24 py-64">
+    <main className="flex min-h-screen flex-col items-center px-16 py-32 sm:px-24 sm:py-64">
       <div className="flex w-full max-w-[640px] flex-col gap-32">
         <header className="flex flex-col items-center gap-12 text-center">
           <MockServerLogo size={56} className="text-base" />
@@ -214,7 +214,7 @@ export function LandingPage({ notice, onEnter }: LandingPageProps) {
           </div>
         ) : null}
 
-        <div className="bg-surface flex flex-col gap-12 rounded-lg p-24">
+        <div className="bg-surface flex flex-col gap-12 rounded-lg p-16 sm:p-24">
           <h2 className="heading-5 text-base">How it works</h2>
           <ol className="flex flex-col gap-12">
             {STEPS.map((step, index) => (

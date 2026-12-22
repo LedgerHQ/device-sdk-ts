@@ -107,7 +107,7 @@ export function MocksPanel({
 
         {mocks.length === 0 ? null : (
           <div className="bg-muted-transparent overflow-hidden rounded-md">
-            <div className="border-muted-subtle flex items-center gap-12 border-b px-12 py-6">
+            <div className="border-muted-subtle hidden items-center gap-12 border-b px-12 py-6 sm:flex">
               <span className="body-4 text-muted w-96 shrink-0">Prefix</span>
               <span className="body-4 text-muted flex-1">Responses</span>
               <span className="w-64 shrink-0" />
@@ -115,18 +115,18 @@ export function MocksPanel({
             {mocks.map((mock) => (
               <div
                 key={mock.id}
-                className={`border-muted-subtle flex items-center gap-12 border-b px-12 py-8 last:border-b-0 ${
+                className={`border-muted-subtle flex flex-wrap items-center gap-x-12 gap-y-6 border-b px-12 py-8 last:border-b-0 sm:flex-nowrap ${
                   editingId === mock.id ? "bg-muted-transparent-hover" : ""
                 }`}
               >
-                <span className="body-3 text-base w-96 shrink-0 font-mono">
+                <span className="body-3 text-base min-w-0 flex-1 font-mono break-all sm:w-96 sm:flex-none sm:shrink-0">
                   {mock.prefix}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-6">
+                <div className="order-last flex w-full min-w-0 flex-wrap items-center gap-6 sm:order-none sm:w-auto sm:flex-1">
                   {mock.responses.map((response, index) => (
                     <span
                       key={`${index}-${response}`}
-                      className="bg-muted body-4 text-base rounded-xs px-6 py-2 font-mono"
+                      className="bg-muted body-4 text-base rounded-xs px-6 py-2 font-mono break-all"
                     >
                       {response}
                     </span>

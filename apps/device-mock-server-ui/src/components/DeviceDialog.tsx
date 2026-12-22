@@ -270,7 +270,7 @@ export function DeviceDialog({
             ) : null}
 
             {device ? (
-              <div className="flex items-center gap-8">
+              <div className="flex flex-wrap items-center gap-8">
                 <p className="body-4 text-muted">Device id</p>
                 <span className="body-4 text-base font-mono break-all">
                   {device.id}
@@ -365,8 +365,8 @@ export function DeviceDialog({
             </div>
 
             {onRemove ? (
-              <div className="bg-muted-transparent flex items-center gap-12 rounded-md p-16">
-                <p className="body-3 text-base flex-1">
+              <div className="bg-muted-transparent flex flex-wrap items-center gap-12 rounded-md p-16">
+                <p className="body-3 text-base min-w-0 flex-1">
                   {confirmingRemove
                     ? "Remove this device and its mocks?"
                     : "Remove this device from the session."}
@@ -592,7 +592,7 @@ function AppsField({
                   }
                 />
               </div>
-              <div className="w-128">
+              <div className="w-96 sm:w-128">
                 <TextInput
                   placeholder="Version"
                   value={app.version}
