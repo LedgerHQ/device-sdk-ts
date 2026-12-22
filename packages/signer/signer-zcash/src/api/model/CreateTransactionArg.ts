@@ -56,12 +56,13 @@ export type LegacyCreateTransactionArg = {
   expiryHeight?: Uint8Array;
   network?: ZcashNetwork;
   /**
-   * NU8 activation height on `network`, for as long as no release of this
-   * package carries it. From that height, the target transaction and each
-   * previous transaction are signed under the NU8 branch id. It applies only
-   * when the transaction's height is known: `blockHeight` for the target, the
-   * fifth element of its input for a previous transaction. It must be an
-   * integer above the network's latest built-in activation height.
+   * Replaces the scheduled NU8 activation height on `network` (3,685,000 on
+   * mainnet, 4,726,000 on testnet). From that height, the target transaction
+   * and each previous transaction are signed under the NU8 branch id. It
+   * applies only when the transaction's height is known: `blockHeight` for the
+   * target, the fifth element of its input for a previous transaction. It must
+   * be an integer above the network's NU7 activation height. Without a height,
+   * the transaction is signed under NU8, the latest scheduled upgrade.
    */
   nu8ActivationHeight?: number;
 };

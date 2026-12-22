@@ -82,6 +82,13 @@ export const openapiDefinition: OAS3Definition = {
               "onboarding simulation (the device reports itself as not " +
               "onboarded and auto-advances through the onboarding steps).",
           },
+          enabled: {
+            type: "boolean",
+            description:
+              "Omitted or true for a normal device. False: the device keeps " +
+              "its settings and mocks, but `GET /devices` leaves it out and " +
+              "it cannot connect or receive APDUs.",
+          },
         },
         required: ["id", "name", "device_type", "connectivity_type"],
       },
@@ -117,6 +124,10 @@ export const openapiDefinition: OAS3Definition = {
             description:
               "Whether the device is onboarded. Omit (or true) for a normal " +
               "onboarded device; false starts the onboarding simulation.",
+          },
+          enabled: {
+            type: "boolean",
+            description: "False disables the device, true enables it again.",
           },
         },
       },
@@ -280,6 +291,14 @@ export const openapiDefinition: OAS3Definition = {
       },
       NotFound: {
         description: "Resource not found.",
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/Error" },
+          },
+        },
+      },
+      DeviceDisabled: {
+        description: "The device is disabled.",
         content: {
           "application/json": {
             schema: { $ref: "#/components/schemas/Error" },

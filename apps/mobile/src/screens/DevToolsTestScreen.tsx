@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, TextInput } from "react-native";
+import { ScrollView } from "react-native";
+import { BottomSafeAreaView } from "_components/BottomSafeAreaView";
 import { useDevToolsConnector } from "_providers/devToolsConnectorProvider";
 import { type Connector } from "@ledgerhq/device-management-kit-devtools-core";
 import type { Message } from "@ledgerhq/device-management-kit-devtools-rozenite/src/shared/PluginEvents";
-import { Button, Flex, Text } from "@ledgerhq/native-ui";
+import { Box, Button, Text, TextInput } from "@ledgerhq/lumen-ui-rnative";
 
 export function DevToolsTestScreen() {
   const connector = useDevToolsConnector();
   if (!connector) {
-    return <Text>Connector loading...</Text>;
+    return <Text lx={{ color: "base" }}>Connector loading...</Text>;
   }
   return (
-    <Flex flex={1}>
-      <Text>DevToolsTestScreen</Text>
+    <BottomSafeAreaView style={{ flex: 1 }}>
+      <Text lx={{ color: "base" }}>DevToolsTestScreen</Text>
       <Dashboard connector={connector} />
-    </Flex>
+    </BottomSafeAreaView>
   );
 }
 
@@ -38,54 +39,66 @@ const Dashboard: React.FC<{ connector: Connector }> = ({ connector }) => {
   };
 
   return (
-    <Flex flex={1} padding="16px">
-      <Flex flexDirection="row" flex={1}>
+    <Box lx={{ flex: 1, padding: "s16" }}>
+      <Box lx={{ flexDirection: "row", flex: 1 }}>
         {/* Left Pane: Sent Messages */}
-        <Flex flex={1} marginRight="8px">
-          <Flex marginBottom="16px">
-            <Text variant="h2">Sent Messages</Text>
-          </Flex>
+        <Box lx={{ flex: 1, marginRight: "s8" }}>
+          <Box lx={{ marginBottom: "s16" }}>
+            <Text typography="heading2SemiBold" lx={{ color: "base" }}>
+              Sent Messages
+            </Text>
+          </Box>
           <MessageSender onSend={sendMessage} />
           <ScrollView style={{ flex: 1, marginTop: 16 }}>
             {sentMessages.map((msg, idx) => (
-              <Flex
+              <Box
                 key={idx}
-                marginBottom="8px"
-                padding="8px"
-                backgroundColor="neutral.c30"
-                borderRadius="4px">
-                <Text variant="body" fontWeight="bold">
+                lx={{
+                  marginBottom: "s8",
+                  padding: "s8",
+                  backgroundColor: "mutedTransparent",
+                  borderRadius: "xs",
+                }}>
+                <Text typography="body2SemiBold" lx={{ color: "base" }}>
                   {msg.type}:
                 </Text>
-                <Text variant="body">{msg.payload}</Text>
-              </Flex>
+                <Text typography="body2" lx={{ color: "base" }}>
+                  {msg.payload}
+                </Text>
+              </Box>
             ))}
           </ScrollView>
-        </Flex>
+        </Box>
 
         {/* Right Pane: Received Messages */}
-        <Flex flex={1} marginLeft="8px">
-          <Flex marginBottom="16px">
-            <Text variant="h2">Received Messages</Text>
-          </Flex>
+        <Box lx={{ flex: 1, marginLeft: "s8" }}>
+          <Box lx={{ marginBottom: "s16" }}>
+            <Text typography="heading2SemiBold" lx={{ color: "base" }}>
+              Received Messages
+            </Text>
+          </Box>
           <ScrollView style={{ flex: 1 }}>
             {receivedMessages.map((msg, idx) => (
-              <Flex
+              <Box
                 key={idx}
-                marginBottom="8px"
-                padding="8px"
-                backgroundColor="neutral.c20"
-                borderRadius="4px">
-                <Text variant="body" fontWeight="bold">
+                lx={{
+                  marginBottom: "s8",
+                  padding: "s8",
+                  backgroundColor: "surface",
+                  borderRadius: "xs",
+                }}>
+                <Text typography="body2SemiBold" lx={{ color: "base" }}>
                   {msg.type}:
                 </Text>
-                <Text variant="body">{msg.payload}</Text>
-              </Flex>
+                <Text typography="body2" lx={{ color: "base" }}>
+                  {msg.payload}
+                </Text>
+              </Box>
             ))}
           </ScrollView>
-        </Flex>
-      </Flex>
-    </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 
@@ -98,30 +111,23 @@ const MessageSender: React.FC<MessageSenderProps> = ({ onSend }) => {
   const [payload, setPayload] = useState("");
 
   return (
-    <Flex flexDirection="column" gap="8px">
+    <Box lx={{ flexDirection: "column", gap: "s8" }}>
       <TextInput
+        label="Type"
         value={type}
-        placeholder="Type"
         onChangeText={setType}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ddd",
-          padding: 8,
-          borderRadius: 4,
-        }}
+        autoCapitalize="none"
+        autoCorrect={false}
       />
       <TextInput
+        label="Payload"
         value={payload}
-        placeholder="Payload"
         onChangeText={setPayload}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ddd",
-          padding: 8,
-          borderRadius: 4,
-        }}
+        autoCapitalize="none"
+        autoCorrect={false}
       />
       <Button
+        appearance="accent"
         onPress={() => {
           if (type && payload) {
             onSend(type, payload);
@@ -131,6 +137,6 @@ const MessageSender: React.FC<MessageSenderProps> = ({ onSend }) => {
         }}>
         Send Message
       </Button>
-    </Flex>
+    </Box>
   );
 };

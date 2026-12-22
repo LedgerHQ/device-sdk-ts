@@ -1,6 +1,4 @@
 module.exports = {
-  assets: [
-    "node_modules/@ledgerhq/native-ui/lib/assets/fonts/alpha",
-    "node_modules/@ledgerhq/native-ui/lib/assets/fonts/inter",
-  ],
+  // Lumen's typography uses Inter, weights 500 to 700.
+  assets: ["./assets/fonts"],
 };

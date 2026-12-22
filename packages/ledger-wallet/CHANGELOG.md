@@ -1,5 +1,15 @@
 # @ledgerhq/dmk-ledger-wallet
 
+## 0.12.0
+
+### Minor Changes
+
+- [#2330](https://github.com/LedgerHQ/device-sdk-ts/pull/2330) [`016f9be`](https://github.com/LedgerHQ/device-sdk-ts/commit/016f9bef63e9e5ddd61de10bb3933fa360ba4faf) Thanks [@benruseau](https://github.com/benruseau)! - Add a skipDeprecatedApps input to CreateBackupDeviceAction to leave deprecated apps out of the backup
+
+### Patch Changes
+
+- [#2338](https://github.com/LedgerHQ/device-sdk-ts/pull/2338) [`84c4761`](https://github.com/LedgerHQ/device-sdk-ts/commit/84c4761618d977a710792179ad20b0c3397d4083) Thanks [@benruseau](https://github.com/benruseau)! - Fix the app storage count sent to the master consent of RestoreBackupDeviceAction to count apps with data instead of apps without data
+
 ## 0.11.0
 
 ### Minor Changes

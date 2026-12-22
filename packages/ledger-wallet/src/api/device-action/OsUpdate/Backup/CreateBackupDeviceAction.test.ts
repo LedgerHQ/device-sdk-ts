@@ -155,13 +155,16 @@ describe("BackupDeviceAction", () => {
   const setupGetLanguageId = () =>
     vi.mocked(getLanguageId).mockReturnValue(() => Promise.resolve(Right(1)));
 
-  const setupListInstalledApps = () =>
+  const setupListInstalledApps = (appNames = ["TestApp"]) =>
     vi.mocked(listInstalledApps).mockReturnValue(
       createMockActorMachine(
         Right({
-          installedApps: [
-            { name: "TestApp", hash: "abc", hash_code_data: "code", flags: 0 },
-          ],
+          installedApps: appNames.map((name) => ({
+            name,
+            hash: "abc",
+            hash_code_data: "code",
+            flags: 0,
+          })),
         }),
       ) as unknown as ReturnType<typeof listInstalledApps>,
     );
@@ -192,10 +195,11 @@ describe("BackupDeviceAction", () => {
       id: DeviceModelId.NANO_X,
     } as TransportDeviceModel);
 
-  const makeDeviceAction = () =>
+  const makeDeviceAction = (skipDeprecatedApps: string[] = []) =>
     new CreateBackupDeviceAction({
       input: {
         unlockTimeout: 30_000,
+        skipDeprecatedApps,
       },
     });
 
@@ -281,6 +285,44 @@ describe("BackupDeviceAction", () => {
             },
             onError: reject,
           },
+        );
+      }));
+
+    it("should not back up the deprecated apps to skip", () =>
+      new Promise<void>((resolve, reject) => {
+        vi.mocked(isAppStorageSupported).mockReturnValue(false);
+        setupWaitForAppAndVersion();
+        setupGoToDashboard();
+        setupGetIsOnboarded();
+        setupGetLanguageId();
+        setupListInstalledApps(["TestApp", "DeprecatedApp", "OtherApp"]);
+        setupDownloadCls();
+        setupStaxModel();
+
+        const expectedStates: CreateBackupDAState[] = [
+          pendingState(CreateBackupSteps.WaitForAppAndVersion),
+          pendingState(CreateBackupSteps.WaitForAppAndVersion),
+          pendingState(CreateBackupSteps.GetIsOnboarded),
+          pendingState(CreateBackupSteps.GetLanguage),
+          pendingState(CreateBackupSteps.ListInstalledApps),
+          pendingState(CreateBackupSteps.ListInstalledApps),
+          pendingState(CreateBackupSteps.DownloadCustomLockScreen),
+          pendingState(CreateBackupSteps.DownloadCustomLockScreen),
+          completedState({
+            languageId: 1,
+            installedApps: [
+              { appName: "TestApp", data: undefined },
+              { appName: "OtherApp", data: undefined },
+            ],
+            clsHexImage: "0x0102",
+          }),
+        ];
+
+        testDeviceActionStates(
+          makeDeviceAction(["DeprecatedApp"]),
+          expectedStates,
+          makeDeviceActionInternalApiMock(),
+          { onDone: resolve, onError: reject },
         );
       }));
 

@@ -39,7 +39,7 @@ import {
   type UninstallAppDAOutput,
   UninstallAppDeviceAction,
 } from "@ledgerhq/device-management-kit";
-import { Flex, LegendInput } from "@ledgerhq/native-ui";
+import { TextInput } from "@ledgerhq/lumen-ui-rnative";
 
 const UNLOCK_TIMEOUT = 60 * 1000; // 1 minute
 
@@ -69,13 +69,13 @@ export const getDeviceActions = (
     },
     deviceModelId,
     FormComponent: ({ values, setValue }) => (
-      <Flex>
-        <LegendInput
-          legend="App name"
-          value={values.appName}
-          onChange={appName => setValue("appName", appName)}
-        />
-      </Flex>
+      <TextInput
+        label="App name"
+        value={values.appName}
+        onChangeText={appName => setValue("appName", appName)}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
     ),
   } satisfies DeviceActionProps<
     OpenAppDAOutput,
@@ -194,13 +194,13 @@ export const getDeviceActions = (
     initialValues: { appName: "", unlockTimeout: UNLOCK_TIMEOUT },
     deviceModelId,
     FormComponent: ({ values, setValue }) => (
-      <Flex>
-        <LegendInput
-          legend="App name"
-          value={values.appName}
-          onChange={appName => setValue("appName", appName)}
-        />
-      </Flex>
+      <TextInput
+        label="App name"
+        value={values.appName}
+        onChangeText={appName => setValue("appName", appName)}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
     ),
   } satisfies DeviceActionProps<
     InstallAppDAOutput,
@@ -226,13 +226,13 @@ export const getDeviceActions = (
     initialValues: { appName: "", unlockTimeout: UNLOCK_TIMEOUT },
     deviceModelId,
     FormComponent: ({ values, setValue }) => (
-      <Flex>
-        <LegendInput
-          legend="App name"
-          value={values.appName}
-          onChange={appName => setValue("appName", appName)}
-        />
-      </Flex>
+      <TextInput
+        label="App name"
+        value={values.appName}
+        onChangeText={appName => setValue("appName", appName)}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
     ),
   } satisfies DeviceActionProps<
     UninstallAppDAOutput,

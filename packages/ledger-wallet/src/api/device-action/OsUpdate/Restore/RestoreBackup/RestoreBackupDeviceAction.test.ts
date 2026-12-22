@@ -512,6 +512,81 @@ describe("RestoreBackupDeviceAction", () => {
         );
       }));
 
+    it("should only count apps with data as app storages in the master consent", () =>
+      new Promise<void>((resolve, reject) => {
+        setupWaitForAppAndVersion();
+        setupGetIsOnboarded();
+        setupDeviceModel(DeviceModelId.STAX);
+        const requestMasterConsentHandler = vi
+          .fn()
+          .mockResolvedValue(Right(RequestMasterConsentResult.REJECTED));
+        vi.mocked(requestMasterConsent).mockReturnValue(
+          requestMasterConsentHandler,
+        );
+
+        const backup = makeBackup({
+          installedApps: [
+            { appName: "App1", data: "0xaa" },
+            { appName: "App2", data: undefined },
+            { appName: "App3", data: "0xbb" },
+          ],
+        });
+
+        const expectedStates: RestoreBackupDAState[] = [
+          pendingState(RestoreBackupSteps.WaitForAppAndVersion),
+          pendingState(RestoreBackupSteps.WaitForAppAndVersion),
+          pendingState(RestoreBackupSteps.GetIsOnboarded),
+          pendingState(
+            RestoreBackupSteps.RequestMasterConsent,
+            UserInteractionRequired.GrantConsent,
+          ),
+          completedState({
+            restoreStatus: RestoreBackupStatus.PARTIAL,
+            restoredLanguage: undefined,
+            restoredCLS: undefined,
+            restoredApps: [
+              {
+                appName: "App1",
+                restoredApp: false,
+                restoredAppStorage: false,
+              },
+              {
+                appName: "App2",
+                restoredApp: false,
+                restoredAppStorage: undefined,
+              },
+              {
+                appName: "App3",
+                restoredApp: false,
+                restoredAppStorage: false,
+              },
+            ],
+          }),
+        ];
+
+        testDeviceActionStates(
+          makeDeviceAction(backup),
+          expectedStates,
+          makeDeviceActionInternalApiMock(),
+          {
+            onDone: () => {
+              expect(requestMasterConsentHandler).toHaveBeenCalledWith(
+                expect.objectContaining({
+                  input: {
+                    languagePackConsentEnabled: true,
+                    lockScreenPictureConsentEnabled: true,
+                    appNumber: 3,
+                    appStorageNumber: 2,
+                  },
+                }),
+              );
+              resolve();
+            },
+            onError: reject,
+          },
+        );
+      }));
+
     it("should skip InstallOrUpdateApps and RestoreAppsStorage when the backup has no app", () =>
       new Promise<void>((resolve, reject) => {
         setupWaitForAppAndVersion();

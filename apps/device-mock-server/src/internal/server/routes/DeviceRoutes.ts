@@ -16,7 +16,10 @@ import {
 } from "@internal/server/validation/requests";
 import { type SessionRepository } from "@internal/session/data/SessionRepository";
 import { sessionTypes } from "@internal/session/di/sessionTypes";
-import { type SpeculosProxySession } from "@internal/session/model/SessionModels";
+import {
+  type SessionRecord,
+  type SpeculosProxySession,
+} from "@internal/session/model/SessionModels";
 import { type SpeculosOperatorDataSource } from "@internal/speculos/data/SpeculosOperatorDataSource";
 import { speculosTypes } from "@internal/speculos/di/speculosTypes";
 import { type ReleaseDeadProxyUseCase } from "@internal/speculos/use-case/ReleaseDeadProxyUseCase";
@@ -52,7 +55,9 @@ export class DeviceRoutes {
      *     summary: List devices
      *     responses:
      *       200:
-     *         description: Devices owned by the session.
+     *         description: >-
+     *           Devices owned by the session. Disabled devices are left out,
+     *           so apps stop finding them.
      *         content:
      *           application/json:
      *             schema:
@@ -128,6 +133,10 @@ export class DeviceRoutes {
      *   patch:
      *     tags: [Devices]
      *     summary: Edit a device
+     *     description: >-
+     *       Send `enabled: false` to disable the device: it keeps its id,
+     *       settings and mocks, is disconnected, and apps lose it. Send
+     *       `enabled: true` to bring it back.
      *     parameters:
      *       - { name: id, in: path, required: true, schema: { type: string } }
      *     responses:
@@ -156,10 +165,17 @@ export class DeviceRoutes {
       decodeDeviceConfig(req.body ?? {}).caseOf({
         Left: (error) => res.status(400).json({ error }),
         Right: (config) => {
+          const id = req.params["id"] ?? "";
+          const session = getSession(req);
           const device = this.repository
-            .editDevice(getSession(req), req.params["id"] ?? "", config)
+            .editDevice(session, id, config)
             .extract();
           if (!device) return this.notFound(res, "Device not found");
+          if (config.enabled === false) {
+            this.repository
+              .deleteProxy(session, id)
+              .ifJust((p) => void this.operator?.release(p.runId).run());
+          }
           return res.json(device);
         },
       });
@@ -187,12 +203,14 @@ export class DeviceRoutes {
      *       200: { description: Connection state. }
      *       404:
      *         $ref: '#/components/responses/NotFound'
+     *       409:
+     *         $ref: '#/components/responses/DeviceDisabled'
      */
     router.post("/devices/:id/connect", (req: AuthedRequest, res: Response) => {
       const id = req.params["id"] ?? "";
-      const device = this.repository
-        .setConnected(getSession(req), id, true)
-        .extract();
+      const session = getSession(req);
+      if (this.isDisabled(session, id)) return this.disabled(res);
+      const device = this.repository.setConnected(session, id, true).extract();
       if (!device) return this.notFound(res, "Device not found");
       logger.info(`Device connected: ${device.name} (${id})`);
       res.json({ device, connected: true });
@@ -248,6 +266,8 @@ export class DeviceRoutes {
      *             schema: { $ref: '#/components/schemas/ApduResponse' }
      *       404:
      *         $ref: '#/components/responses/NotFound'
+     *       409:
+     *         $ref: '#/components/responses/DeviceDisabled'
      */
     router.post(
       "/devices/:id/apdu",
@@ -256,6 +276,7 @@ export class DeviceRoutes {
         const session = getSession(req);
         const device = this.repository.findDevice(session, id).extract();
         if (!device) return this.notFound(res, "Device not found");
+        if (device.enabled === false) return this.disabled(res);
         const apdu = String((req.body as { apdu?: unknown })?.apdu ?? "");
         try {
           const response = await this.resolver.resolve(session, device, apdu);
@@ -493,6 +514,16 @@ export class DeviceRoutes {
 
   private notFound(res: Response, message: string): void {
     res.status(404).json({ error: message });
+  }
+
+  private isDisabled(session: SessionRecord, deviceId: string): boolean {
+    return this.repository
+      .findDevice(session, deviceId)
+      .mapOrDefault(({ enabled }) => enabled === false, false);
+  }
+
+  private disabled(res: Response): void {
+    res.status(409).json({ error: "Device is disabled" });
   }
 
   private noInstance(res: Response): void {

@@ -4,30 +4,21 @@ appId: com.ledger.dmk.samplern
 ---
 - launchApp:
     clearState: true
-# A debug build downloads its bundle from Metro again after a state reset. The
-# default session's status is not awaited: CI can't reach the hosted mock
-# server, and the request then hangs.
+    arguments:
+      mockServerUrl: ${MOCK_SERVER_URL}
+      mockServerToken: ${TOKEN}
+# A debug build downloads its bundle from Metro again after a state reset.
 - extendedWaitUntil:
     visible:
-      id: "mock-server-url-input"
+      id: "CTA_route-to-/devices"
     timeout: 120000
-- tapOn:
-    id: "mock-server-url-input"
-- eraseText: 100
-- inputText: ${MOCK_SERVER_URL}
-- hideKeyboard
-- tapOn:
-    id: "mock-server-token-input"
-- eraseText: 100
-- inputText: ${TOKEN}
-- hideKeyboard
-- tapOn: "Use this session"
-# The panel names the token once the app has rebuilt on that session.
+# Listening needs the app on the session first: the transports chip then
+# names the mock server devices.
 - extendedWaitUntil:
-    visible: "(?s).*#token=${TOKEN}.*"
+    visible: "Mock server devices"
     timeout: 30000
-- tapOn: "Connect to a device"
-- tapOn: "Scan mock server devices"
+- tapOn:
+    id: "CTA_listen"
 - extendedWaitUntil:
     visible: "${DEVICE_NAME}.*"
     timeout: 30000

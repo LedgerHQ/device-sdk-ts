@@ -25,9 +25,12 @@ type BranchIdEntry = {
   branchId: number;
 };
 
+const NU8_BRANCH_ID = 0x42e13092;
+
 // Ordered from the latest network upgrade to the earliest.
 const ZCASH_BRANCH_IDS: Record<ZcashNetwork, readonly BranchIdEntry[]> = {
   mainnet: [
+    { activationHeight: 3685000, branchId: NU8_BRANCH_ID }, // NU8
     { activationHeight: 3543405, branchId: 0x77190ad9 }, // NU7
     { activationHeight: 3428143, branchId: 0x37a5165b }, // NU6.3
     { activationHeight: 3364600, branchId: 0x5437f330 }, // NU6.2
@@ -40,6 +43,7 @@ const ZCASH_BRANCH_IDS: Record<ZcashNetwork, readonly BranchIdEntry[]> = {
     { activationHeight: 419200, branchId: 0x76b809bb }, // Sapling
   ],
   testnet: [
+    { activationHeight: 4726000, branchId: NU8_BRANCH_ID }, // NU8
     { activationHeight: 4465026, branchId: 0x77190ad9 }, // NU7
     { activationHeight: 4134000, branchId: 0x37a5165b }, // NU6.3
     { activationHeight: 4052000, branchId: 0x5437f330 }, // NU6.2
@@ -54,18 +58,20 @@ const ZCASH_BRANCH_IDS: Record<ZcashNetwork, readonly BranchIdEntry[]> = {
 };
 
 const OVERWINTER_BRANCH_ID = 0x5ba81b19;
-const NU8_BRANCH_ID = 0x42e13092;
+
+const preNu8BranchIds = (network: ZcashNetwork): readonly BranchIdEntry[] =>
+  ZCASH_BRANCH_IDS[network].filter((entry) => entry.branchId !== NU8_BRANCH_ID);
 
 /**
  * Whether `height` can stand for the NU8 activation height on `network`: an
- * integer above every activation height the network's table holds.
+ * integer above the activation height of every upgrade before NU8.
  */
 export const isValidNu8ActivationHeight = (
   height: number,
   network: ZcashNetwork = "mainnet",
 ): boolean =>
   Number.isSafeInteger(height) &&
-  height > ZCASH_BRANCH_IDS[network][0]!.activationHeight;
+  height > preNu8BranchIds(network)[0]!.activationHeight;
 
 export type InternalTransactionInput = {
   prevout: Uint8Array;
@@ -366,10 +372,14 @@ export const getZcashBranchId = (
     // compared without one, so it does not apply here.
     return uint32ToBytesLE(entries[0]!.branchId);
   }
-  if (nu8ActivationHeight !== undefined && blockHeight >= nu8ActivationHeight) {
-    return uint32ToBytesLE(NU8_BRANCH_ID);
-  }
-  const entry = entries.find((e) => blockHeight >= e.activationHeight);
+  const scheduled =
+    nu8ActivationHeight === undefined
+      ? entries
+      : [
+          { activationHeight: nu8ActivationHeight, branchId: NU8_BRANCH_ID },
+          ...preNu8BranchIds(network),
+        ];
+  const entry = scheduled.find((e) => blockHeight >= e.activationHeight);
   return uint32ToBytesLE(entry ? entry.branchId : OVERWINTER_BRANCH_ID);
 };
 
