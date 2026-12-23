@@ -8,6 +8,7 @@ import {
 } from "@api/LedgerKeyringProtocolV2Builder";
 import { type SecureKeyStore } from "@api/SecureKeyStore";
 
+import { treeModuleFactory } from "./tree/di/treeModule";
 import { useCasesModuleFactory } from "./use-cases/di/useCasesModule";
 import { externalTypes } from "./externalTypes";
 
@@ -33,7 +34,12 @@ export const makeContainer = ({
       .toConstantValue(mode.dmk);
   }
 
-  container.loadSync(useCasesModuleFactory(mode.mode));
+  container.loadSync(
+    treeModuleFactory(
+      mode.mode === lkrpV2Modes.KEYPAIR ? mode.rootId : undefined,
+    ),
+    useCasesModuleFactory(mode.mode),
+  );
 
   return container;
 };
