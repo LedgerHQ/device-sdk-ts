@@ -169,6 +169,7 @@ runs:
             sed -n '/SCENARIO RESULTS/,/^└/p' /tmp/cs-tester-output.log
             echo ""
             sed -n '/FAILED SCENARIOS/,/^$/p' /tmp/cs-tester-output.log
+            sed -n '/NEEDING MAINTENANCE/,/^$/p' /tmp/cs-tester-output.log
             sed -n '/RUN SUMMARY/,/^└/p' /tmp/cs-tester-output.log
             echo '```'
           else
