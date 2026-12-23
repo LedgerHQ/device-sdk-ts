@@ -108,9 +108,10 @@ A brief overview of this project's packages:
 
 ### Trusted Apps
 
-| Name                                                     | Path                                          | Description                            |
-| -------------------------------------------------------- | --------------------------------------------- | -------------------------------------- |
-| @ledgerhq/device-trusted-app-kit-ledger-keyring-protocol | packages/trusted-apps/ledger-keyring-protocol | Ledger Keyring Protocol implementation |
+| Name                                                        | Path                                             | Description                                     |
+| ----------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| @ledgerhq/device-trusted-app-kit-ledger-keyring-protocol    | packages/trusted-apps/ledger-keyring-protocol    | Ledger Keyring Protocol implementation          |
+| @ledgerhq/device-trusted-app-kit-ledger-keyring-protocol-v2 | packages/trusted-apps/ledger-keyring-protocol-v2 | Ledger Keyring Protocol v2 implementation (WIP) |
 
 ### Developer Tools
 
