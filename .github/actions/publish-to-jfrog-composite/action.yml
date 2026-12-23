@@ -48,7 +48,12 @@ runs:
       run: |
         cd "$DIST_PATH"
         shopt -s nullglob
-        published=0
+        tarballs=(*.tgz)
+
+        if [ ${#tarballs[@]} -eq 0 ]; then
+          echo "❌ No packages found in $DIST_PATH"
+          exit 1
+        fi
 
         # Build publish arguments with optional tag
         publish_args=(--registry "https://${NPM_REGISTRY}/" --no-git-checks)
@@ -56,16 +61,17 @@ runs:
           publish_args+=(--tag "$NPM_TAG")
         fi
 
-        for tarball in *.tgz; do
-          if pnpm publish "$tarball" "${publish_args[@]}"; then
-            published=$((published + 1))
-          else
-            echo "⚠️ Failed to publish $tarball"
+        # Try every package so all failures are reported, then fail the job if any failed
+        failed=0
+        for tarball in "${tarballs[@]}"; do
+          if ! pnpm publish "$tarball" "${publish_args[@]}"; then
+            echo "::error::Failed to publish $tarball"
+            failed=$((failed + 1))
           fi
         done
 
-        if [ $published -eq 0 ]; then
-          echo "❌ No packages were successfully published"
+        if [ $failed -gt 0 ]; then
+          echo "❌ $failed of ${#tarballs[@]} package(s) failed to publish"
           exit 1
         fi
-        echo "✅ Successfully published $published package(s)"
+        echo "✅ Successfully published ${#tarballs[@]} package(s)"
