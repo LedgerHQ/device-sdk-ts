@@ -116,7 +116,7 @@ export function SessionPage({ token, onLeave, onSwitch }: SessionPageProps) {
   return (
     <>
       <header className="border-muted bg-canvas sticky top-0 z-10 border-b">
-        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center gap-12 px-24 py-16">
+        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center gap-12 px-16 py-16 sm:px-24">
           <MockServerLogo size={24} className="text-base" />
           <p className="body-2-semi-bold text-base">Device Mock Server</p>
           <ServerStatus />
@@ -144,7 +144,7 @@ export function SessionPage({ token, onLeave, onSwitch }: SessionPageProps) {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-[1040px] flex-col gap-24 px-24 py-32">
+      <main className="mx-auto flex max-w-[1040px] flex-col gap-24 px-16 py-24 sm:px-24 sm:py-32">
         {error ? (
           <Banner
             appearance="error"
