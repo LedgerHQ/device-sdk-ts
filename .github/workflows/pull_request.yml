@@ -193,7 +193,7 @@ jobs:
         continue-on-error: true
         run: pnpm turbo run test:coverage --affected
 
-      - uses: sonarsource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+      - uses: sonarsource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v8
         # UNTRUSTED matches Dependabot PRs by author, so a maintainer's push to
         # one never exposes SONAR_TOKEN to the dependencies run in this job.
         if: ${{ steps.test.outcome == 'success' && env.UNTRUSTED != 'true' }}
