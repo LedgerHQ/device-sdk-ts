@@ -41,6 +41,7 @@ import { UserAddressRefusedError } from "@internal/app-binder/command/utils/User
 import { type ZcashErrorCodes } from "@internal/app-binder/command/utils/zcashApplicationErrors";
 import {
   isAppVersionAtLeast,
+  MIN_APP_VERSION_FOR_ACCOUNT_AND_USER_ADDRESS,
   MIN_APP_VERSION_FOR_OUTPUT_ACCOUNT,
   MIN_APP_VERSION_FOR_USER_ADDRESS,
 } from "@internal/app-binder/task/utils/appVersion";
@@ -97,7 +98,8 @@ const mapUserAddressRefusal = (
 
 /**
  * The receiver lists of a pool, without those of the actions that declare an
- * account: the device accepts one of the two extensions per output.
+ * account: an app older than 3.11.3 accepts one of the two extensions per
+ * output.
  */
 const withoutDeclared = (
   receivers: (Uint8Array | undefined)[],
@@ -140,8 +142,10 @@ const mapOutputAccountRefusal = (
  *    (`GetAppConfig`): a declared account needs 3.10.0 or later, else the task
  *    fails before any PCZT APDU; the receiver lists are dropped below 3.11.0 or
  *    when the version is unreadable (the transaction then signs as without
- *    lists). An action declaring an account never carries its receiver list:
- *    the device refuses both on one output, and proves the account instead;
+ *    lists). From 3.11.3, an action declaring an account also carries its
+ *    receiver list, and the device shows the address the user entered; an
+ *    older app refuses both on one output, so the action carries the account
+ *    only;
  * 1. streams the PCZT bundle in the fixed order — `PCZT_HEADER`,
  *    `PCZT_TRANSPARENT_INPUT`, `PCZT_TRANSPARENT_OUTPUT`, `PCZT_ORCHARD_ACTION`,
  *    and for V6: `PCZT_IRONWOOD_ACTION` (a null Ironwood bundle on a V6
@@ -209,8 +213,8 @@ export class SignPcztTransactionTask {
       return DmkResultFactory({ error: resolved });
     }
     let userTransparent = resolved.transparent;
-    let userOrchard = withoutDeclared(resolved.orchard, declared.orchard);
-    let userIronwood = withoutDeclared(resolved.ironwood, declared.ironwood);
+    let userOrchard = resolved.orchard;
+    let userIronwood = resolved.ironwood;
     if (declared.count > 0 || resolved.count > 0) {
       const configResult = await this.api.sendCommand(
         new GetAppConfigCommand(),
@@ -231,6 +235,14 @@ export class SignPcztTransactionTask {
         userTransparent = [];
         userOrchard = [];
         userIronwood = [];
+      } else if (
+        !isAppVersionAtLeast(
+          version,
+          MIN_APP_VERSION_FOR_ACCOUNT_AND_USER_ADDRESS,
+        )
+      ) {
+        userOrchard = withoutDeclared(userOrchard, declared.orchard);
+        userIronwood = withoutDeclared(userIronwood, declared.ironwood);
       }
     }
 
