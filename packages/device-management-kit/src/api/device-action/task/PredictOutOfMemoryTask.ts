@@ -5,10 +5,11 @@ import {
   type CustomImage,
   DeviceSessionStateType,
   type FirmwareUpdateContext,
-  type FirmwareVersion,
   type InstalledLanguagePackage,
 } from "@api/device-session/DeviceSessionState";
 import type { Application } from "@internal/manager-api/model/Application";
+
+import { bytesToBlocks, getMemoryConstants } from "./MemoryBlocks";
 
 export type PredictOutOfMemoryTaskArgs = {
   installPlan: Application[];
@@ -56,8 +57,10 @@ export class PredictOutOfMemoryTask {
       return { error: new UnknownDAError("Device metadata not fetched") };
     }
 
-    const { blockSize, totalMemoryBlocks } =
-      this.getMemoryConstants(firmwareVersion);
+    const { blockSize, totalMemoryBlocks } = getMemoryConstants(
+      this.deviceModel,
+      firmwareVersion.os,
+    );
 
     const currentMemoryBlocksUsage = this.getCurrentMemoryBlocksUsage({
       firmwareUpdateContext,
@@ -78,19 +81,6 @@ export class PredictOutOfMemoryTask {
     };
   }
 
-  private getMemoryConstants(firmwareVersion: FirmwareVersion): {
-    blockSize: number;
-    totalMemoryBlocks: number;
-  } {
-    const blockSize = this.deviceModel.getBlockSize({
-      firmwareVersion: firmwareVersion.os,
-    });
-    const totalMemoryBlocks = Math.floor(
-      this.deviceModel.memorySize / blockSize,
-    );
-    return { blockSize, totalMemoryBlocks };
-  }
-
   private getCurrentMemoryBlocksUsage({
     firmwareUpdateContext,
     customImage,
@@ -104,17 +94,17 @@ export class PredictOutOfMemoryTask {
     installedLanguages: InstalledLanguagePackage[];
     blockSize: number;
   }): number {
-    const bytesToBlocks = (size: number) => Math.ceil(size / blockSize);
     const firmwareBlocks = bytesToBlocks(
       firmwareUpdateContext.currentFirmware.bytes || 0,
+      blockSize,
     );
-    const customImageBlocks = bytesToBlocks(customImage.size || 0);
+    const customImageBlocks = bytesToBlocks(customImage.size || 0, blockSize);
     const applicationsBlocks = installedApps.reduce(
-      (size, app) => size + bytesToBlocks(app.bytes || 0),
+      (size, app) => size + bytesToBlocks(app.bytes || 0, blockSize),
       0,
     );
     const languagesBlocks = installedLanguages.reduce(
-      (size, lang) => size + bytesToBlocks(lang.size),
+      (size, lang) => size + bytesToBlocks(lang.size, blockSize),
       0,
     );
     return (
@@ -126,9 +116,8 @@ export class PredictOutOfMemoryTask {
     installPlan: Application[],
     blockSize: number,
   ): number {
-    const bytesToBlocks = (size: number) => Math.ceil(size / blockSize);
     return installPlan.reduce(
-      (size, app) => size + bytesToBlocks(app.bytes || 0),
+      (size, app) => size + bytesToBlocks(app.bytes || 0, blockSize),
       0,
     );
   }
