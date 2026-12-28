@@ -76,6 +76,11 @@ import {
   type CleanDeviceDAIntermediateValue,
   type CleanDeviceDAOutput,
   CleanDeviceDeviceAction,
+  type ComputeDeviceContextDAError,
+  type ComputeDeviceContextDAInput,
+  type ComputeDeviceContextDAIntermediateValue,
+  type ComputeDeviceContextDAOutput,
+  ComputeDeviceContextDeviceAction,
   type CreateBackupDAError,
   type CreateBackupDAIntermediateValue,
   type CreateBackupDAOutput,
@@ -511,6 +516,28 @@ export const AllDeviceActions: React.FC<{ sessionId: string }> = ({
         ResolveOsUpdatePathDAInput,
         ResolveOsUpdatePathDAError,
         ResolveOsUpdatePathDAIntermediateValue
+      >,
+      {
+        title: `${SECURE_CHANNEL_ICON} Compute device context`,
+        description:
+          "Gather the device context: metadata, storage, firmware, languages, apps and custom lock screen",
+        executeDeviceAction: ({ unlockTimeout }, inspect) => {
+          const deviceAction = new ComputeDeviceContextDeviceAction({
+            input: { unlockTimeout },
+            inspect,
+          });
+          return dmk.executeDeviceAction({
+            sessionId,
+            deviceAction,
+          });
+        },
+        initialValues: { unlockTimeout: UNLOCK_TIMEOUT },
+        deviceModelId,
+      } satisfies DeviceActionProps<
+        ComputeDeviceContextDAOutput,
+        ComputeDeviceContextDAInput,
+        ComputeDeviceContextDAError,
+        ComputeDeviceContextDAIntermediateValue
       >,
       {
         title: `${SECURE_CHANNEL_ICON} Get deprecated apps`,
