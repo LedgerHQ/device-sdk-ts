@@ -10,6 +10,8 @@ import {
   type GetBatteryStatusArgs,
   GetBatteryStatusCommand,
   type GetBatteryStatusResponse,
+  GetDeviceNameCommand,
+  type GetDeviceNameResponse,
   GetOsVersionCommand,
   type GetOsVersionResponse,
   type ListAppsArgs,
@@ -23,6 +25,8 @@ import {
   type OpenAppArgs,
   OpenAppCommand,
   type OpenAppErrorCodes,
+  type SetDeviceNameArgs,
+  SetDeviceNameCommand,
 } from "@ledgerhq/device-management-kit";
 import {
   BackupAppStorageCommand,
@@ -145,6 +149,30 @@ export const CommandsView: React.FC<{ sessionId: string }> = ({
           statusType: BatteryStatusType.BATTERY_CURRENT,
         },
       } satisfies CommandProps<GetBatteryStatusArgs, GetBatteryStatusResponse>,
+      {
+        title: "Get device name",
+        description: "Get the name of the device",
+        sendCommand: () => {
+          const command = new GetDeviceNameCommand();
+          return dmk.sendCommand({
+            sessionId: selectedSessionId,
+            command,
+          });
+        },
+        initialValues: undefined,
+      } satisfies CommandProps<void, GetDeviceNameResponse>,
+      {
+        title: "Set device name",
+        description: "Set the name of the device (requires confirmation)",
+        sendCommand: ({ name }) => {
+          const command = new SetDeviceNameCommand({ name });
+          return dmk.sendCommand({
+            sessionId: selectedSessionId,
+            command,
+          });
+        },
+        initialValues: { name: "" },
+      } satisfies CommandProps<SetDeviceNameArgs, void>,
       {
         title: "Get app storage info",
         description: "Get the app storage info of the device",
