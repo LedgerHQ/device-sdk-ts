@@ -141,6 +141,10 @@ export {
   InvalidGetFirmwareMetadataResponseError,
 } from "@api/device-action/task/Errors";
 export {
+  bytesToBlocks,
+  getMemoryConstants,
+} from "@api/device-action/task/MemoryBlocks";
+export {
   type DeviceActionStateMachine,
   XStateDeviceAction,
 } from "@api/device-action/xstate-utils/XStateDeviceAction";
@@ -220,3 +224,8 @@ export {
   hexaStringToBuffer,
   isHexaString,
 } from "@api/utils/HexaString";
+export {
+  type Application,
+  AppType,
+} from "@internal/manager-api/model/Application";
+export type { LanguagePackage } from "@internal/manager-api/model/Language";
