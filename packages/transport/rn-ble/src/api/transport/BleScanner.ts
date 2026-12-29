@@ -7,10 +7,10 @@ import { type LoggerPublisherService } from "@ledgerhq/device-management-kit";
 import { Observable, type Subscriber } from "rxjs";
 
 import {
-  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
+  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL_MS,
   CONNECTION_LOST_DELAY,
-  SCAN_STOP_DELAY,
-  SCAN_TICK_INTERVAL,
+  SCAN_STOP_DELAY_MS,
+  SCAN_TICK_INTERVAL_MS,
 } from "@api/model/Const";
 
 export type ScannedDevice = {
@@ -100,7 +100,7 @@ export class BleScanner {
           state.stopTimer ??= setTimeout(() => {
             this._stopNativeScan("stopped");
             this._startOrStopScan();
-          }, SCAN_STOP_DELAY);
+          }, SCAN_STOP_DELAY_MS);
         }
         break;
     }
@@ -166,7 +166,7 @@ export class BleScanner {
         if (this._state.name !== "throttled") return;
         this._state = { name: "stopped", lastStop: this._state.lastStop };
         this._startOrStopScan();
-      }, ANDROID_SCAN_THROTTLE_RETRY_INTERVAL);
+      }, ANDROID_SCAN_THROTTLE_RETRY_INTERVAL_MS);
     }
     this._startOrStopScan();
   }
@@ -195,7 +195,7 @@ function startNativeScan(params: {
     lastUpdateAt = now;
     params.onUpdate();
   };
-  const tick = setInterval(update, SCAN_TICK_INTERVAL);
+  const tick = setInterval(update, SCAN_TICK_INTERVAL_MS);
 
   const start = async () => {
     if (isStopped) return;

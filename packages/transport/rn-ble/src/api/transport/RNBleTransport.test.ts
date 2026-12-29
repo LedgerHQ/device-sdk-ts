@@ -20,7 +20,7 @@ import { Left, Right } from "purify-ts";
 import { firstValueFrom, Subject, Subscription } from "rxjs";
 import { beforeEach, expect } from "vitest";
 
-import { CONNECTION_LOST_DELAY, SCAN_STOP_DELAY } from "@api/model/Const";
+import { CONNECTION_LOST_DELAY, SCAN_STOP_DELAY_MS } from "@api/model/Const";
 import {
   BleNotSupported,
   BlePermissionsNotGranted,
@@ -1832,7 +1832,7 @@ describe("RNBleTransport", () => {
       expect(listener.state.isCompleted).toBe(false);
     });
 
-    it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes", async () => {
+    it("should stop the scan SCAN_STOP_DELAY_MS after the last listener unsubscribes", async () => {
       // GIVEN
       vi.useFakeTimers();
       const { transport, stopDeviceScan } = buildTransport();
@@ -1841,22 +1841,22 @@ describe("RNBleTransport", () => {
 
       // WHEN
       listener.sub.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS);
 
       // THEN
       expect(stopDeviceScan).toHaveBeenCalledTimes(1);
     });
 
-    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY", async () => {
+    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY_MS", async () => {
       // GIVEN
       vi.useFakeTimers();
       const { transport, startDeviceScan, stopDeviceScan } = buildTransport();
       listen(transport).sub.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS - 1);
 
       // WHEN
       subscription = listen(transport).sub;
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS * 2);
 
       // THEN
       expect(stopDeviceScan).not.toHaveBeenCalled();

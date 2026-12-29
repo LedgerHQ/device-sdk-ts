@@ -4,10 +4,10 @@ import { type Subscription } from "rxjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
+  ANDROID_SCAN_THROTTLE_RETRY_INTERVAL_MS,
   CONNECTION_LOST_DELAY,
-  SCAN_STOP_DELAY,
-  SCAN_TICK_INTERVAL,
+  SCAN_STOP_DELAY_MS,
+  SCAN_TICK_INTERVAL_MS,
 } from "@api/model/Const";
 
 import {
@@ -38,7 +38,7 @@ const SCAN_THROTTLE_ERROR = {
   reason:
     "Undocumented scan throttle (code 2147483646), suggested retry date is Mon Dec 14 15:58:43 GMT+01:00 2026",
 };
-const RETRY = ANDROID_SCAN_THROTTLE_RETRY_INTERVAL;
+const RETRY = ANDROID_SCAN_THROTTLE_RETRY_INTERVAL_MS;
 
 function setup() {
   const scanCallbacks: ScanCallback[] = [];
@@ -130,7 +130,7 @@ describe("BleScanner", () => {
     const listener = track(listen(scanner));
 
     // WHEN
-    await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL * 3);
+    await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL_MS * 3);
 
     // THEN
     expect(listener.state.emissions).toHaveLength(4);
@@ -143,7 +143,7 @@ describe("BleScanner", () => {
     await scanner.claimRadio();
 
     // WHEN
-    await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL * 3);
+    await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL_MS * 3);
 
     // THEN
     expect(listener.state.emissions).toHaveLength(1);
@@ -172,7 +172,7 @@ describe("BleScanner", () => {
 
       // WHEN
       release();
-      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
+      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL_MS);
 
       // THEN the timestamp is refreshed, so the device is not dropped as lost
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(2);
@@ -193,7 +193,7 @@ describe("BleScanner", () => {
       // WHEN
       const release = await scanner.claimRadio();
       release();
-      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
+      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL_MS);
 
       // THEN
       expect(listener.lastIds()).toEqual(["present"]);
@@ -238,7 +238,7 @@ describe("BleScanner", () => {
         }),
       );
       listen(scanner).subscription.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS);
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
 
       // WHEN
@@ -306,7 +306,7 @@ describe("BleScanner", () => {
       // WHEN
       listener.subscription.unsubscribe();
       release();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS * 2);
 
       // THEN the scan stays stopped and the devices are forgotten
       expect(manager.startDeviceScan).toHaveBeenCalledTimes(1);
@@ -325,7 +325,7 @@ describe("BleScanner", () => {
       // WHEN
       oldScanCallback(null, { id: "late" });
       oldScanCallback(new Error("late error"), null);
-      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
+      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL_MS);
 
       // THEN
       expect(listener.lastIds()).toEqual([]);
@@ -334,7 +334,7 @@ describe("BleScanner", () => {
   });
 
   describe("last listener", () => {
-    it("should stop the scan SCAN_STOP_DELAY after the last listener unsubscribes, and forget the devices", async () => {
+    it("should stop the scan SCAN_STOP_DELAY_MS after the last listener unsubscribes, and forget the devices", async () => {
       // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
@@ -342,7 +342,7 @@ describe("BleScanner", () => {
 
       // WHEN
       listener.subscription.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS - 1);
 
       // THEN
       expect(manager.stopDeviceScan).not.toHaveBeenCalled();
@@ -356,7 +356,7 @@ describe("BleScanner", () => {
       expect(next.state.emissions[0]).toEqual([]);
     });
 
-    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY", async () => {
+    it("should reuse the running scan for a listener that subscribes within SCAN_STOP_DELAY_MS", async () => {
       // GIVEN
       const { scanner, manager, lastScanCallback } = setup();
       const listener = listen(scanner);
@@ -364,9 +364,9 @@ describe("BleScanner", () => {
 
       // WHEN
       listener.subscription.unsubscribe();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY - 1);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS - 1);
       const next = track(listen(scanner));
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS * 2);
 
       // THEN
       expect(manager.stopDeviceScan).not.toHaveBeenCalled();
@@ -374,7 +374,7 @@ describe("BleScanner", () => {
       expect(next.lastIds()).toEqual(["A"]);
     });
 
-    it("should stop the scan at once for a radio claim during SCAN_STOP_DELAY", async () => {
+    it("should stop the scan at once for a radio claim during SCAN_STOP_DELAY_MS", async () => {
       // GIVEN
       const { scanner, manager } = setup();
       listen(scanner).subscription.unsubscribe();
@@ -387,7 +387,7 @@ describe("BleScanner", () => {
 
       // WHEN
       release();
-      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY * 2);
+      await vi.advanceTimersByTimeAsync(SCAN_STOP_DELAY_MS * 2);
 
       // THEN
       expect(manager.stopDeviceScan).toHaveBeenCalledTimes(1);
