@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
+  CONNECTION_LOST_DELAY,
   SCAN_STOP_DELAY,
   SCAN_TICK_INTERVAL,
 } from "@api/model/Const";
@@ -179,6 +180,23 @@ describe("BleScanner", () => {
         { device: { id: "A" }, timestamp: NOW.getTime() + 10e3 },
       ]);
       expect(listener.state.error).toBeUndefined();
+    });
+
+    it("should not list again a device that was lost before the claim", async () => {
+      // GIVEN
+      const { scanner, lastScanCallback } = setup();
+      const listener = track(listen(scanner));
+      lastScanCallback()(null, { id: "lost" });
+      await vi.advanceTimersByTimeAsync(CONNECTION_LOST_DELAY);
+      lastScanCallback()(null, { id: "present" });
+
+      // WHEN
+      const release = await scanner.claimRadio();
+      release();
+      await vi.advanceTimersByTimeAsync(SCAN_TICK_INTERVAL);
+
+      // THEN
+      expect(listener.lastIds()).toEqual(["present"]);
     });
 
     it("should resolve only when the native scan is stopped", async () => {

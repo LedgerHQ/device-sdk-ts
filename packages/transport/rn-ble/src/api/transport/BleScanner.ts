@@ -8,6 +8,7 @@ import { Observable, type Subscriber } from "rxjs";
 
 import {
   ANDROID_SCAN_THROTTLE_RETRY_INTERVAL,
+  CONNECTION_LOST_DELAY,
   SCAN_STOP_DELAY,
   SCAN_TICK_INTERVAL,
 } from "@api/model/Const";
@@ -138,6 +139,15 @@ export class BleScanner {
     this._options.logger.debug(`[scan] stop (${next})`);
     clearTimeout(state.stopTimer);
     this._state = { name: next, lastStop: state.scan.stop() };
+    this._forgetLostDevices();
+  }
+
+  /** Else the next scan start refreshes their timestamp and lists them again. */
+  private _forgetLostDevices(): void {
+    const lostBefore = Date.now() - CONNECTION_LOST_DELAY;
+    this._devicesById.forEach(({ timestamp }, id) => {
+      if (timestamp <= lostBefore) this._devicesById.delete(id);
+    });
   }
 
   private _onScanError(error: unknown): void {
