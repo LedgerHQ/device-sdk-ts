@@ -42,6 +42,11 @@ export {
   type GetBatteryStatusResponse,
 } from "@api/command/os/GetBatteryStatusCommand";
 export {
+  GetDeviceNameCommand,
+  type GetDeviceNameCommandResult,
+  type GetDeviceNameResponse,
+} from "@api/command/os/GetDeviceNameCommand";
+export {
   GetOsVersionCommand,
   type GetOsVersionCommandResult,
   type GetOsVersionResponse,
@@ -69,6 +74,11 @@ export {
   type OpenAppArgs,
   OpenAppCommand,
 } from "@api/command/os/OpenAppCommand";
+export {
+  type SetDeviceNameArgs,
+  SetDeviceNameCommand,
+  type SetDeviceNameCommandResult,
+} from "@api/command/os/SetDeviceNameCommand";
 export { isCommandErrorCode } from "@api/command/utils/CommandErrors";
 export { CommandUtils } from "@api/command/utils/CommandUtils";
 export {
