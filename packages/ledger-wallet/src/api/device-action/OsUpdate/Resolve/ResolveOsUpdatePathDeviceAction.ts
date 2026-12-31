@@ -30,7 +30,7 @@ export class ResolveOsUpdatePathDeviceAction extends XStateDeviceAction<
   ResolveOsUpdatePathDAIntermediateValue,
   ResolveOsUpdatePathDAInternalState
 > {
-  protected override makeStateMachine(
+  override makeStateMachine(
     internalApi: InternalApi,
   ): DeviceActionStateMachine<
     ResolveOsUpdatePathDAOutput,

@@ -91,6 +91,23 @@ export {
   type RestoreAppStorageCommandErrorCodes,
   type RestoreAppStorageCommandResult,
 } from "./api/command/OsUpdate/Restore/RestoreAppStorageCommand";
+export { ComputeDeviceContextDeviceAction } from "./api/device-action/ComputeDeviceContext/ComputeDeviceContextDeviceAction";
+export {
+  ComputeDeviceContextError,
+  GetDeviceNameError,
+} from "./api/device-action/ComputeDeviceContext/ComputeDeviceContextDeviceActionErrors";
+export type {
+  ComputeDeviceContextBlockedReason,
+  ComputeDeviceContextDAError,
+  ComputeDeviceContextDAInput,
+  ComputeDeviceContextDAIntermediateValue,
+  ComputeDeviceContextDAOutput,
+  ComputeDeviceContextDARequiredInteraction,
+  ComputeDeviceContextDAState,
+  DeviceContext,
+  DeviceStorage,
+} from "./api/device-action/ComputeDeviceContext/types";
+export { ComputeDeviceContextSteps } from "./api/device-action/ComputeDeviceContext/types";
 export { DownloadCustomLockScreenDeviceAction } from "./api/device-action/DownloadCustomLockScreen/DownloadCustomLockScreenDeviceAction";
 export type {
   DownloadCustomLockScreenDAError,
